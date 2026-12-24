@@ -1,5 +1,5 @@
 """Makes print/style-A/dual-pi4-case-125mm.3mf: a Bambu Studio project for the P1S (0.4 mm nozzle, PCTG).
-Print plates 1 to 3, then only ONE of plates 4 to 6.
+The shell and base use the slide lock. Print plates 1 to 3, then only ONE of plates 4 to 6 (4 is the default).
 Uses the 3D-Fuel PCTG Pro presets if Bambu Studio has them, else Generic PCTG. Needs Bambu Studio on macOS."""
 import glob, json, os, subprocess, sys, tempfile, zipfile
 import numpy as np, trimesh
@@ -49,11 +49,11 @@ board,gauge=sorted(t,key=lambda m:-m.extents[0])
 def part(m): m=m.copy(); b=m.bounds; m.apply_translation([-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2,-b[0][2]]); return m
 plates=[
   plate('1 Test print first',obj('test-plate',part(board),[(128,115)]),obj('groove-gauge',part(gauge),[(150,165)])),
-  plate('2 Shell',obj('shell',load(A+'shell.stl',90),[(128,128)])),
-  plate('3 Base and look-only button',obj('base',load(A+'base.stl',90),[(128,128)],**BRIM(5)),obj('button-look-only',load(A+'accent-button-look-only.stl'),[(200,128)])),
+  plate('2 Shell with slide lock',obj('shell',load(A+'shell-slide.stl',90),[(128,128)])),
+  plate('3 Base with slide lock and look-only button',obj('base',load(A+'base-slide.stl',90),[(128,128)],**BRIM(5)),obj('button-look-only',load(A+'accent-button-look-only.stl'),[(200,128)])),
   *[plate(f'{4+i} Sleds for {t}',*[obj(f'sled-{m}-{j}',load(f'print/shared/sled-{m}-2x.stl'),[(128,y)]) for j,y in ((1,80),(2,160))],
           *([obj(f'cap-{j}',load('print/shared/cap-for-snap-sled-2x.stl'),[(128,y)],sparse_infill_density='100%') for j,y in ((1,215),(2,232))] if m=='snap' else []))
-    for i,(m,t) in enumerate((('screws','screws'),('rivets','push rivets'),('snap','snap caps')))],
+    for i,(m,t) in enumerate((('snap','snap caps'),('screws','screws'),('rivets','push rivets')))],
 ]
 for n,d in (('machine',machine),('process',proc),('filament',fil),('list',dict(plates=plates))): json.dump(d,open(f'{tmp}/{n}.json','w'),indent=1)
 cmd=[APP+'/MacOS/BambuStudio','--datadir',tmp+'/data','--debug','2','--load-settings',f'{tmp}/machine.json;{tmp}/process.json','--load-filaments',f'{tmp}/filament.json',

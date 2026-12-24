@@ -99,20 +99,20 @@ The exit is a separate plate. You can change it later and keep the shell and bas
 With the cable bay, you must remove the shell to connect or disconnect a cable. The cable bay is not tested in print.
 
 ## Print
-**Bambu Lab P1S:** open [`dual-pi4-case-125mm.3mf`](print/style-A/dual-pi4-case-125mm.3mf) in Bambu Studio. It has the parts and settings for the 125 mm case with the look-only button. Its shell and base use the screw lock. For the slide lock, use the STL files. The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
+**Bambu Lab P1S:** open [`dual-pi4-case-125mm.3mf`](print/style-A/dual-pi4-case-125mm.3mf) in Bambu Studio. It has the parts and settings for the 125 mm case with the look-only button. Its shell and base use the slide lock, so the case needs no screws with the snap caps. For the screw lock, use the STL files. The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
 
 | Plate | Time | Filament |
 |---|---|---|
 | 1. Test print | 48 min | 13 g |
-| 2. Shell | 6 h 55 min | 125 g |
-| 3. Base and look-only button | 3 h 26 min | 58 g |
-| 4. Sleds for screws | 1 h | 19 g |
-| 5. Sleds for push rivets | 1 h 1 min | 19 g |
-| 6. Sleds and caps for the snap mount | 1 h 21 min | 24 g |
+| 2. Shell with slide lock | 6 h 52 min | 120 g |
+| 3. Base with slide lock and look-only button | 3 h 33 min | 60 g |
+| 4. Sleds and caps for the snap mount (default) | 1 h 21 min | 24 g |
+| 5. Sleds for screws | 1 h | 19 g |
+| 6. Sleds for push rivets | 1 h 1 min | 19 g |
 
 Print plate 1 first and do the [test print checks](BUILD.md#test-print). Then print plates 2 and 3, and only **one** of plates 4, 5 and 6.
 
-**Other printers, the 117 mm case, the slide lock or the cable bay:** use the STL files.
+**Other printers, the 117 mm case, the screw lock or the cable bay:** use the STL files.
 
 1. Print [`fit-and-port-test.stl`](print/test-print/fit-and-port-test.stl). Do the [test print checks](BUILD.md#test-print).
 2. Select a height. Do not mix shells and bases from different heights.

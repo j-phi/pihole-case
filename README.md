@@ -14,7 +14,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - Nothing touches the heat sinks. The model reserves 8 mm for them and at least 14 mm to the next part.
 - The front button can be a working power button or a look-only cap. The same shell fits both.
 - Two heights: 125 mm (default) and 117 mm.
-- Six screws hold it together. There is no glue and there are no inserts.
+- You can hold the boards with screws, push rivets or a printed snap cap. There is no glue and there are no inserts.
 
 ## Screenshots
 
@@ -31,6 +31,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 
 - Drag to rotate. Scroll to zoom.
 - **Explode** opens the case. Click it again to close the case.
+- **Board mount** changes how the boards are held. The model takes the sleds out and puts the new ones in.
 - **Wiring** connects the cables. Use the checkboxes to select cables.
 - **Height** changes between 125 mm and 117 mm.
 - **Filament** changes the material and color of each part.
@@ -41,9 +42,23 @@ To use the viewer offline, download [`docs/index.html`](docs/index.html) and ope
 
 ## What you need
 - PCTG filament, about 230 g or less
-- 6 M2.5 x 8 mm pan-head machine screws, head diameter 5 mm maximum
+- M2.5 x 8 mm machine screws with a flat underside, head diameter 5 mm maximum: 10 for the screw mount, 2 for the other mounts
+- For the rivet mount only: 8 Essentra SR-2655 nylon snap rivets (hole 2.7 to 2.8 mm, grip 3.4 to 4.3 mm)
 - 2 Raspberry Pi 4 Model B boards with heat sinks 8 mm high or less
 - For the working button only: 1 C&K 8225SHZBE switch and 4 female jumper leads, about 150 mm long
+
+## Select a board mount
+![The same board held by four screws, push rivets and a snap cap](docs/img/mounts.jpg)
+
+| Mount | For each board | Advantages | Disadvantages |
+|---|---|---|---|
+| **Four screws** | 4 screws | Strongest. Comes apart cleanly. | More screws to buy. |
+| **Push rivets** | 4 rivets | Fast. No tools to install. | A small amount of play. The rivets wear. |
+| **Snap cap** | 1 printed cap | No hardware. Fast board changes. | If an arm breaks, you must print the sled again. |
+
+The rivet and snap mounts are not tested in print. The three sleds fit the same base and shell, so you can change the mount later.
+
+The snap sled has two pins that only locate the board. Lips on the two edges opposite the ports take the force when you push a plug in. Two hooks hold the lower edge. When you pull a rear plug out, the pins and the friction of the cap take the force.
 
 ## Print
 1. Print [`fit-and-port-test.stl`](print/test-print/fit-and-port-test.stl). Do the [test print checks](BUILD.md#test-print).
@@ -60,14 +75,17 @@ To use the viewer offline, download [`docs/index.html`](docs/index.html) and ope
 |---|---|
 | `shell.stl` | 1 |
 | `base.stl` | 1 |
-| `sled-print-2x.stl` | 2 |
+| One sled type from [`print/shared/`](print/shared): `sled-screws-2x.stl`, `sled-rivets-2x.stl` or `sled-snap-2x.stl` | 2 |
+| For the snap sled only: `cap-for-snap-sled-2x.stl` | 2 |
 | `accent-button-look-only.stl` or `accent-button-cap.stl` | 1 |
-| [`pins-4-plus-2-spare.stl`](print/shared/pins-4-plus-2-spare.stl) | 1 |
 
-Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print the pins at 100 % infill. You do not need supports. The files are already in print orientation.
+Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print the snap caps at 100 % infill. You do not need supports. The files are already in print orientation.
 
 ## Assemble
-1. Put each board on a sled. Install two pegs, then two screws.
+1. Attach each board to its sled:
+   - **Screws:** install four screws. Stop when the head touches the board.
+   - **Rivets:** put four rivets through the board and the sled. Push the center pins in.
+   - **Snap cap:** put the lower edge of the board under the two hooks. Lower the board onto the two pins. Push the cap down until the two arms click. To release it, bend the arms outward and lift the cap.
 2. Lower the sleds into the grooves in the base.
 3. Connect the USB-C, HDMI and audio cables. Route them out of the rear.
 4. For the look-only button, push it into the front hole. For the working button, install the switch and [connect the four leads](BUILD.md#front-button-in-two-phases).
@@ -102,6 +120,7 @@ Edit the parameters at the top of `case.py`. Then run these commands from the pr
 .venv/bin/python case.py          # makes the STL and GLB files
 .venv/bin/python check.py --all   # checks for collisions
 .venv/bin/python check_cables.py  # checks cable routes and bend radii
+.venv/bin/python check_snap.py    # checks that the board and cap go into the snap sled
 .venv/bin/python thermal.py       # calculates temperatures
 .venv/bin/python web/pack.py      # builds the viewer
 ```

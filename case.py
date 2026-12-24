@@ -1,6 +1,6 @@
 """Fanless dual Raspberry Pi 4B case. Units mm. X=depth (front->rear), Y=across, Z=up.
 Board x -> X, board y -> Z, components face -Y. Run: .venv/bin/python case.py"""
-import numpy as np, trimesh, os, json, math
+import numpy as np, trimesh, os, json, math, re
 from manifold3d import Manifold as M, CrossSection as CS, JoinType
 import manifold3d
 from matplotlib.textpath import TextPath
@@ -15,21 +15,24 @@ PITCH    = 35.0
 YA       = 22.0   # component face of board A from inner wall
 ZB       = 48.0   # height of the port edge: 42 mm below audio jack for plugs
 FIT      = 0.2    # sliding clearance per side
-PIN_D    = 2.45   # printed peg; tune with the test print
 WALL     = 3.0
 SCREW_PILOT, SCREW_CLR = 2.1, 2.9
 X0, X1   = -11.0, 86.0       # cavity
 XR       = 88.4              # rear outer face
 YIN      = YA+PITCH+15       # cavity width (72)
 ZF, ZRI, ZTOP = 3.0, 114.0, 117.0
-RAISE    = {'A':8.0,'A look-only button':8.0}         # extra height under the boards, for gentler bottom-cable bends (A-117mm, B, C: 0)
+RAISE    = {'A':8.0}         # extra height under the boards, for gentler bottom-cable bends (A-117mm, B, C: 0)
 DZ       = 0.0
 def set_raise(style):        # moves boards, sleds, posts, roof and button together
     global DZ,ZB,ZRI,ZTOP,BTN_Z
-    DZ=RAISE.get(style,0.0); ZB,ZRI,ZTOP,BTN_Z=48.0+DZ,114.0+DZ,117.0+DZ,105.6+DZ
+    DZ=RAISE.get(style.split(' ')[0],0.0); ZB,ZRI,ZTOP,BTN_Z=48.0+DZ,114.0+DZ,117.0+DZ,105.6+DZ
 YP = [YA, YA+PITCH]
 HOLES = [(3.5,3.5),(61.5,3.5),(3.5,52.5),(61.5,52.5)]   # official drawing
-PINS, SCREWS = [HOLES[0],HOLES[3]], [HOLES[1],HOLES[2]]
+MOUNTS = ('screws','rivets','snap')   # how a board is held on its sled
+# rivets: Essentra SR-2655, hole 2.7-2.8, grip 3.4-4.3, head dia 5.0, anchor 6.4. Grip here = board 1.4 + 2.5 plastic
+RIV_HOLE, RIV_GRIP, RIV_POCKET = 2.75, 3.9, 5.6
+# snap: two printed pins locate the board (2.7 holes), lips take the plug forces, a cap with two spring arms holds it down
+PINS = [HOLES[2],HOLES[3]]; PIN_D = 2.3; LIP = .15; CAP_T = 3.0; ARM_X = (18,44); ARM_W = 8; ARM_T = 1.6
 SEG=48
 # ---------------- helpers ----------------
 def box(x0,x1,y0,y1,z0,z1): return M.cube((x1-x0,y1-y0,z1-z0)).translate((x0,y0,z0))
@@ -63,9 +66,10 @@ def board(yp):
     metal=[c(66.6,88,37.95,53.5,13.5),c(70.5,88,20.4,33.6,16),c(70.5,88,2.4,15.6,16),
            c(6.9,15.5,-1.2,6.2,3.2),c(22.9,29.1,-1.4,6.5,3),c(36.4,42.6,-1.4,6.5,3)]
     dark=[c(50.5,57.5,0,12.5,6),cylZ(54,yp-3,ZB-2.5,ZB,6),c(7.1,57.9,50,55,8.5),
-          c(1.5,5.5,16.8,39.2,5.5),c(45,49,.3,22.7,5.5),
+          c(0,5.5,16.8,39.2,5.5),c(58.9,64.1,44.8,50,8.5),   # display connector and PoE header: from a photo
+          c(45,49,.3,22.7,5.5),
           c(-2.5,12,22.5,33.5,-PCB_T-.2,-PCB_T-1.2)]   # microSD, underside, ASSUMED
-    chips=[c(21.75,36.75,25,40,2.4),c(39,50.5,25,40,1.2),c(55.5,61.5,35,41,1),c(55.5,63.5,20,28,1)]
+    chips=[c(21.75,36.75,25,40,2.4),c(39,50.5,25,40,1.2),c(55.5,61.5,35,41,1),c(55.5,63.5,20,28,1),c(5.4,16.8,37.5,50,2)]
     tails=[c(68,80,2.5,53.5,-PCB_T,-PCB_T-3)]   # solder tail zone ASSUMED
     def sink(cx,cz,w,d,b):
         s=c(cx-w/2,cx+w/2,cz-d/2,cz+d/2,b+1.5,b)
@@ -87,20 +91,46 @@ def plugs(yp):   # plug housing envelopes, all at once (ASSUMED sizes)
       usbL=box(88.05,128,yp-17.5,yp-.2,ZB+9-8,ZB+9+8), usbR=box(88.05,128,yp-17.5,yp-.2,ZB+27-8,ZB+27+8),
       rj45=box(88.05,128,yp-15.5,yp+.5,ZB+45.75-8,ZB+45.75+8))
 # ---------------- shared internals ----------------
-def sled(yp):
+def sled(yp,mount='screws'):
     y0,y1=yp+PCB_T+STANDOFF, yp+PCB_T+STANDOFF+SLED_T
     s=onY(rrect(-6.6,83,44+DZ,107+DZ,1.5),y0,y1)
     s-=onY(rrect(-20,54.5,ZB+15,ZB+42,3),y0-1,y1+1)      # air window + microSD finger notch
     s-=onY(rrect(11,54.5,57.5+DZ,95+DZ,3),y0-1,y1+1)
     s-=onY(rrect(68,79,57.5+DZ,95+DZ,3),y0-1,y1+1)
     for h in HOLES: s+=cylY(h[0],ZB+h[1],yp+PCB_T,y0+.1,6)
-    for h in SCREWS: s-=cylY(h[0],ZB+h[1],yp-1,y1+1,SCREW_PILOT)
-    for h in PINS:   s-=cylY(h[0],ZB+h[1],yp-1,y1+1,2.5)
+    if mount=='screws':
+        for h in HOLES: s-=cylY(h[0],ZB+h[1],yp-1,y1+1,SCREW_PILOT)
+    if mount=='rivets':
+        for h in HOLES:   # wide boss with a pocket behind, so that a short rivet can grip
+            s+=cone(h,yp+PCB_T,yp+PCB_T+1.3,6,8.8)+cylY(h[0],ZB+h[1],yp+PCB_T+1.3,y0+.1,8.8)
+            s-=cylY(h[0],ZB+h[1],yp-1,y1+1,RIV_HOLE)+cylY(h[0],ZB+h[1],yp+RIV_GRIP,y1+1,RIV_POCKET)
+    if mount=='snap': s+=snap_features(yp,y0)
     return s
-def pin(d=PIN_D,length=None):   # printed lying down: layers run along the shank. axis = +Y from y=0 (under head)
-    L=length or PCB_T+STANDOFF+SLED_T-.2
-    p=cylY(0,0,0,L-.6,d)+M.cylinder(.6,d/2,d/2-.35,SEG).rotate((-90,0,0)).translate((0,L-.6,0))+cylY(0,0,-1.6,0,5)
-    return p^box(-5,5,-5,40,-d/2+.2,d/2+2)
+def cone(h,y0,y1,d0,d1): return M.cylinder(y1-y0,d0/2,d1/2,SEG).rotate((-90,0,0)).translate((h[0],y0,ZB+h[1]))
+def yz(pts,x0,x1): return onX(poly(pts),x0,x1)      # (Y,Z) outline -> prism along X
+def snap_features(yp,y0):
+    f=[]; r=y0+.1
+    for h in PINS: f+=[cylY(h[0],ZB+h[1],yp-1.9,yp+PCB_T+.1,PIN_D),cone(h,yp-2.5,yp-1.9,PIN_D-.8,PIN_D)]
+    z=ZB+56                                          # top edge, opposite USB-C, HDMI and audio
+    for x0,x1 in ((1,13),(29,41),(55,65)): f.append(box(x0,x1,yp,r,z+LIP,z+3))
+    f+=[box(-3.2,-LIP,yp,r,ZB+z0,ZB+z1) for z0,z1 in ((3.5,13),(43,52))]   # front edge, opposite USB and Ethernet
+    for x0,x1 in ((1,4.9),(60.2,69)):                # fixed hooks: the board edge goes under these first
+        w=-.25; f.append(yz([(r,ZB+w),(yp+.05,ZB+w),(yp-1.2,ZB+w+1.25),(yp-2.2,ZB+w+1.25),(yp-2.2,ZB-1.6),(yp-1.2,ZB-2.8),(r,ZB-2.8)][::-1],x0,x1))
+    zi=z+3-ARM_T; c=yp-CAP_T-.15; tip=z+.6           # spring arms with a catch over the cap
+    for x in ARM_X: f.append(yz([(r,z+3),(c-1.7,z+3),(c-1.7,zi-.1),(c-.5,tip),(c,tip),(c,zi),(y0-1.2,zi),(y0,zi-1.2),(r,zi-1.2)],x,x+ARM_W))
+    return U(f)
+def cap(yp):     # one per board, prints flat. Rests on the board edge and on the two pads at the pin holes
+    z=ZB+56; y0=yp-CAP_T; ze=z+1.2
+    c=onY(rrect(.4,65.4,z-.6,ze,.5),y0,yp)
+    c+=onY(rrect(.4,6.6,z-5.4,ze,1),y0,yp)+onY(rrect(58.6,65.4,z-5.4,ze,1),y0,yp)
+    c+=onY(rrect(28,42,z-.6,z+3,1),y0,yp-.2)         # thumb pad
+    for h in PINS: c-=cylY(h[0],ZB+h[1],y0-1,yp+1,PIN_D+.4)
+    return c
+def rivet(h,yp):  # display and check model of SR-2655, closed: body, then push pin
+    b=cylY(h[0],ZB+h[1],yp-1.4,yp,5)+cylY(h[0],ZB+h[1],yp,yp+4.2,2.6)+cone(h,yp+4.2,yp+4.9,2.6,3.9)+cone(h,yp+4.9,yp+6.4,3.9,2.2)
+    b-=cylY(h[0],ZB+h[1],yp-2,yp+7,1.3)+box(h[0]-.25,h[0]+.25,yp+2.2,yp+7,ZB+h[1]-3,ZB+h[1]+3)+box(h[0]-3,h[0]+3,yp+2.2,yp+7,ZB+h[1]-.25,ZB+h[1]+.25)
+    p=cylY(h[0],ZB+h[1],yp-1.9,yp-1.4,3.4)+cylY(h[0],ZB+h[1],yp-1.5,yp+6.1,1.25)
+    return b,p
 def screwpart(x,y,z,dirn):  # M2.5x8 pan head display, axis +/-Y, y = under-head plane
     s=cylY(0,0,0,8,2.4)+M.batch_hull([cylY(0,0,-1.0,0,4.8),cylY(0,0,-1.45,-1,4.4),cylY(0,0,-1.7,-1.4,3.7)])-box(-1.8,1.8,-2,-1,-.35,.35)-box(-.35,.35,-2,-1,-1.8,1.8)
     if dirn<0: s=s.rotate((0,0,180))
@@ -244,8 +274,7 @@ def coupon():
     # board plane = XY here. plate 3, bosses 5: same as the sled
     p=rrect(-4,83,-4,58,2).extrude(3)-rrect(10,55,10,46,3).extrude(9).translate((0,0,-3))-rrect(67,79,10,46,3).extrude(9).translate((0,0,-3))
     for h in HOLES: p+=M.cylinder(5.1,3,3,SEG).translate((h[0],h[1],2.9))
-    for h in SCREWS: p-=M.cylinder(20,SCREW_PILOT/2,SCREW_PILOT/2,SEG).translate((h[0],h[1],-1))
-    for h in PINS: p-=M.cylinder(20,1.25,1.25,SEG).translate((h[0],h[1],-1))
+    for h in HOLES: p-=M.cylinder(20,SCREW_PILOT/2,SCREW_PILOT/2,SEG).translate((h[0],h[1],-1))
     # rear window gauge at the true shell position (x 86-88.4)
     p+=box(82,88.4,-4,60,0,3)+box(86,88.4,-4,60,0,8+PCB_T-2.6)+box(86,88.4,57,60,0,8+PCB_T+19)
     for x in (11.2,26,39.5,54): p-=poly([(x-1.5,-5),(x+1.5,-5),(x,-1.5)]).extrude(9).translate((0,0,-1))
@@ -259,14 +288,19 @@ def tm(m):
 def onbed(m): 
     b=m.bounding_box(); return m.translate((-(b[0]+b[3])/2,-(b[1]+b[4])/2,-b[2]))
 def hexrgb(h): return [((v+.055)/1.055)**2.4 if v>.04 else v/12.92 for v in (int(h[i:i+2],16)/255 for i in (1,3,5))]+[1.0]
-def build(styles=None):
+def mount_parts(i,yp,mount,col):   # sled and fasteners for one board
+    p=[(f'sled-{i+1}',sled(yp,mount),col)]
+    for j,h in enumerate(HOLES):
+        if mount=='screws': p.append((f'screw-{i+1}{j+1}',screwpart(h[0],yp,ZB+h[1],1),'#b9bcc0'))
+        if mount=='rivets': b,q=rivet(h,yp); p+=[(f'rivet-body-{i+1}{j+1}',b,'#1d1e20'),(f'rivet-pin-{i+1}{j+1}',q,'#1d1e20')]
+    if mount=='snap': p.append((f'cap-{i+1}',cap(yp),col))
+    return p
+def build(styles=None,mount='screws'):
     out={}
     for k,(name,fn) in (styles or STYLES).items():
         set_raise(k); st=fn(); parts=[('shell',st['shell'],st['colors']['shell']),('base',chassis(st),st['colors']['base'])]
         for i,yp in enumerate(YP):
-            parts.append((f'sled-{i+1}',sled(yp),st['colors']['sled']))
-            for j,h in enumerate(PINS): parts.append((f'pin-{i+1}{j+1}',pin().translate((h[0],yp,ZB+h[1])),st['colors']['accent']))
-            for j,h in enumerate(SCREWS): parts.append((f'screw-{i+1}{j+1}',screwpart(h[0],yp,ZB+h[1],1),'#b9bcc0'))
+            parts+=mount_parts(i,yp,mount,st['colors']['sled'])
         parts.append(('screw-case-1',screwpart(SX,-1.5,SZ,1),'#b9bcc0')); parts.append(('screw-case-2',screwpart(SX,YIN+1.5,SZ,-1),'#b9bcc0'))
         for a in st['accents']: parts.append((a[0],a[1],a[3] if len(a)>3 else st['colors']['accent']))
         out[k]=parts
@@ -278,15 +312,14 @@ if __name__=='__main__':
     for k,parts in allp.items():
         set_raise(k); d=f'print/style-{k}'; os.makedirs(d,exist_ok=True)
         for n,m,c in parts:
-            if n.startswith(('screw','switch')) or (n.startswith('pin')) or n=='sled-2': continue
+            if n.startswith(('screw','switch')) or n in('sled-1','sled-2'): continue
             if n.startswith('label'):
                 tm(m.translate((-39,3.8,-66)).rotate((90,0,0))).export(f'{d}/{n}.stl'); continue
             if n=='shell': p=m.rotate((180,0,0))
-            elif n=='sled-1': p=m.rotate((-90,0,0))
             elif n=='base': p=m
             elif n=='wood-panel': p=m.rotate((0,90,0))
             else: p=m.rotate((0,-90,0))    # face discs down
-            tm(onbed(p)).export(f"{d}/{n.replace('sled-1','sled-print-2x')}.stl")
+            tm(onbed(p)).export(f"{d}/{n}.stl")
         sc=trimesh.Scene()
         def add(n,m,c,metal=0.0,rough=.75):
             t=tm(m); t.unmerge_vertices()
@@ -302,20 +335,22 @@ if __name__=='__main__':
     set_raise('A'); keep=dict(AREA); look=style_A(False)['accents'][0][1]; AREA.clear(); AREA.update(keep)
     tm(onbed(look.rotate((0,-90,0)))).export('print/style-A/accent-button-look-only.stl')
     if 'A-117mm' in allp: tm(onbed(look.rotate((0,-90,0)))).export('print/style-A-117mm/accent-button-look-only.stl')
+    os.makedirs('print/shared',exist_ok=True)      # the sleds fit every style and both heights
+    for mt in MOUNTS: tm(onbed(sled(YA,mt).rotate((-90,0,0)))).export(f'print/shared/sled-{mt}-2x.stl')
+    tm(onbed(cap(YA).rotate((90,0,0)))).export('print/shared/cap-for-snap-sled-2x.stl')
     # compact geometry for the viewer, three.js axes (x, z, -y)
     import base64
     def pk(m):
         q=m.to_mesh(); v=q.vert_properties[:,:3][:,[0,2,1]]*np.array([1,1,-1]); 
         return dict(p=base64.b64encode(v.astype('<f4').tobytes()).decode(),i=base64.b64encode(q.tri_verts.astype('<u4').tobytes()).decode(),cm3=round(m.volume()/1000,1))
-    g={n:pk(m) for n,m,c in allp['A'] if n!='switch'}; g['accent-button-look-only']=pk(look)
-    json.dump(dict(tall=g,low={n:pk(m) for n,m,c in allp['A-117mm'] if n in('shell','base')}),open('web/geom.json','w'))
-    os.makedirs('print/shared',exist_ok=True); os.makedirs('print/test-print',exist_ok=True)
-    pins=U([pin().translate((9*i,0,0)) for i in range(6)]); tm(onbed(pins)).export('print/shared/pins-4-plus-2-spare.stl')
-    ps=[pin(d).translate((9*i,0,d/2-.2)) for i,d in enumerate((2.35,2.45,2.55))]
-    tp=onbed(coupon())+onbed(U(ps)).translate((-20,42,0))+onbed(groove_gauge()).translate((25,42,0))
+    g={n:pk(m) for n,m,c in allp['A'] if n!='switch' and not n.startswith('sled') and not re.match(r'screw-\d',n)}; g['accent-button-look-only']=pk(look)
+    mt={k:{n:pk(m) for i,yp in enumerate(YP) for n,m,c in mount_parts(i,yp,k,'')} for k in MOUNTS}
+    json.dump(dict(tall=g,mount=mt,low={n:pk(m) for n,m,c in allp['A-117mm'] if n in('shell','base')}),open('web/geom.json','w'))
+    os.makedirs('print/test-print',exist_ok=True)
+    tp=onbed(coupon())+onbed(groove_gauge()).translate((25,42,0))
     tm(tp).export('print/test-print/fit-and-port-test.stl')
     json.dump(AREA,open('models/vent_area_mm2.json','w'))
     for k,parts in allp.items():
         for n,m,c in parts:
-            if n[:3] in('she','bas','sle','woo','dis','acc'): print(k,n,'vol cm3 %.1f'%(m.volume()/1000),'pieces',len(m.decompose()),[round(b,1) for b in m.bounding_box()])
+            if n[:3] in('she','bas','sle','cap','woo','dis','acc'): print(k,n,'vol cm3 %.1f'%(m.volume()/1000),'pieces',len(m.decompose()),[round(b,1) for b in m.bounding_box()])
     print(AREA)

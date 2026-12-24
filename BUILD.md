@@ -4,7 +4,7 @@ This file has the full dimensions, wiring and print data. For an overview, see [
 
 Style A is the selected design. Styles B and C stay in `print/` and `models/` for reference. Nothing has been printed yet.
 
-Style A has two heights. The sled, pegs and button are the same for both. The shell and base are different, so do not mix them.
+Style A has two heights. The sleds, caps and button are the same for both. The shell and base are different, so do not mix them.
 
 | Height | STLs | Bottom cable bend radius |
 |---|---|---|
@@ -34,22 +34,29 @@ Style A has two heights. The sled, pegs and button are the same for both. The sh
 | Plug housings | HDMI 13 x 9, USB-C 12 x 7, audio dia 10 | ASSUMED: compare with your cables |
 
 ## Hardware (each case)
-- 6 x M2.5 x 8 mm pan-head machine screws, head diameter 5 mm maximum. Two hold each board. Two hold the shell.
-- 4 printed PCTG pegs. Two locate each board.
+- M2.5 x 8 mm machine screws with a flat underside, head diameter 5 mm maximum. Two hold the shell. With the screw mount, four more hold each board.
+- Rivet mount only: 8 x Essentra SR-2655 snap rivets. Datasheet values: hole 2.7 to 2.8 mm, grip 3.4 to 4.3 mm, head diameter 5 mm. The sled gives a 2.75 mm hole and a 3.9 mm grip.
 - No inserts, magnets, or glue for the case. The printed holes are plain 2.1 mm pilot holes. The screws form the threads.
 - Phase 2 only: 1 x C&K 8225SHZBE switch (DPDT, momentary) with its nut, 4 female jumper leads of about 150 mm.
 
 ## Material
-- PCTG: shell, base, two sleds, pegs, style A button, style B label plate.
+- PCTG: shell, base, two sleds, snap caps, style A button, style B label plate.
 - PLA: style B number discs, style C wood-look panel. These parts fit mechanically.
 
 ## Print settings (starting points)
 - 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid infill. Dry the PCTG.
 - No supports. The shell prints with its roof on the bed. Slot ends are short bridges.
 - Use a 5 mm brim on the base.
-- Print the pegs on their side, as supplied, 100 % infill. The layers then run along the peg.
-- `sled-print-2x.stl`: print two.
+- `print/shared/sled-*-2x.stl`: select one type and print two. `cap-for-snap-sled-2x.stl`: print two, 100 % infill.
 - Style B label: import the three `label-*.stl` files together as one object with three parts. Only the first 0.6 mm uses three colors.
+
+## Snap mount
+- Two pins of 2.3 mm locate the board in its 2.7 mm holes at the upper edge.
+- Lips with a 0.15 mm gap stop the board at the upper edge and the front edge. These edges are opposite the ports.
+- Two fixed hooks hold the lower edge. They also take the force when you pull out a bottom plug.
+- The cap rests on the board edge. Two arms hold the cap. Each arm bends 0.6 mm, which is a calculated strain of 1.6 %.
+- There is no lip at the rear edge, because the USB and Ethernet ports fill it. When you pull out a rear plug, the two pins take the force. Hold the board or the case when you pull a tight plug.
+- The display connector and PoE header positions come from a photo of the board. ASSUMED: compare them with your board.
 
 ## Front button in two phases
 The shell is the same for both phases. You do not print it again.
@@ -89,15 +96,15 @@ ASSUMED: switch travel of about 2.3 mm. Measure it before you print the cap.
 ## Test print
 1. Print `fit-and-port-test.stl`.
 2. Put a board on the four standoffs.
-3. Try the three pegs (2.35, 2.45, 2.55 mm). Select the peg that needs a light push. Set `PIN_D`.
-4. Install two screws in the small holes. Make sure that they form a thread and do not strip.
+3. Make sure that all four holes align with the holes in the board.
+4. Install screws in the four holes. Make sure that they form a thread and do not strip.
 5. Make sure that USB and Ethernet go through the rear gauge.
 6. Make sure that each notch on the long edge aligns with a port centre.
 7. Slide the short groove gauge on the plate edge. It must move freely.
 8. Measure the heat sinks from the board surface. Set `SINK_H` if the height is more than 8 mm.
 
 ## Assembly
-1. Put a board on a sled. Install the two pegs, then the two screws.
+1. Attach each board to its sled. See [the three mounts](README.md#assemble).
 2. Lower each sled into its grooves.
 3. Connect the bottom cables. Route them out the rear.
 4. Phase 2 only: connect the four button leads.

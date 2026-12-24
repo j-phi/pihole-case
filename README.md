@@ -38,7 +38,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - **Wiring** connects the cables. Use the checkboxes to select cables.
 - **Height** changes between 125 mm and 117 mm.
 - **Shell lock** changes between the slide lock and screws.
-- **Shell off** unlocks the shell first, and then lifts it.
+- **Shell off** unlocks the shell first, and then lifts it. The shell stays off when you select **Wiring**.
 - **Rear** adds the cable bay. **Cable exit** changes the size of the opening.
 - **Filament** changes the material and color of each part.
 - **Render quality** and **Setting** change the detail and the room.
@@ -191,6 +191,8 @@ Edit the parameters at the top of `case.py`. Then run these commands from the pr
 .venv/bin/python thermal.py       # calculates temperatures
 .venv/bin/python web/pack.py      # builds the viewer
 ```
+
+To test the viewer motion, load `web/motion-test.js` in the page and run `motionTest()`. It switches between all modes and lists each shell move.
 
 GitHub Pages serves the `docs/` folder on `main`. A push updates the site.
 

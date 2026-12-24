@@ -135,7 +135,7 @@ function poseLead(l,shellY,on,shellX=0){ l.g.visible=on; if(!on)return; const u=
   if(near>.02&&e>.5){const kk=near*smooth((e-.5)*2);l.mid.forEach((q,j)=>{const a=v3(q),b=K[1].clone().lerp(back,(j+1)/(l.mid.length+1));K.push(b.lerp(a,kk))})} else K.push(K[1].clone().lerp(back,.5).add(new THREE.Vector3(7,-3,0)));
   K.push(back,pos); const cv=new THREE.CatmullRomCurve3(K,false,'centripetal'); l.t.set(cv.getPoints(l.t.n)) }
 // ---------------- animation ----------------
-const A={ex:{v:0},lift:{v:0},ghost:{v:0},hide:{v:0},press:{v:0},btn:{v:1},clr:{v:0},cs:{v:0},h:{v:1},mt:{v:0},bay:{v:0},gate:{v:0},rt:{v:1},gl:{v:1}}; for(const k of ['lift','ghost','cs','gate'])A[k].line=1; const live=new Set(); let now=0;
+const A={ex:{v:0},lift:{v:0},ghost:{v:0},hide:{v:0},press:{v:0},btn:{v:1},clr:{v:0},cs:{v:0},h:{v:1},mt:{v:0},bay:{v:0},gate:{v:0},rt:{v:1},gl:{v:1}}; for(const k of ['lift','ghost','cs','gate'])A[k].line=1; A.gl.line=1; const live=new Set(); let now=0;
 const halt=(...l)=>l.forEach(a=>{a.q=[];live.delete(a)});
 const tween=(a,to,delay,dur,ease=x=>x)=>{const t0=now+(REDUCED?0:delay);if(a.line&&live.has(a)&&t0>a.t0){(a.q??=[]).push([to,t0,REDUCED?.01:dur,ease]);wake();return}a.q=[];a.to=to;a.from=null;a.t0=now+(REDUCED?0:delay);a.dur=REDUCED?.01:dur;a.ease=ease;live.add(a);wake()};
 function step(){for(const a of live){if(now<a.t0)continue;if(a.from===null)a.from=a.v;const k=clamp((now-a.t0)/a.dur);a.v=a.from+(a.to-a.from)*a.ease(k);if(k>=1){const n=a.q?.shift();if(n){[a.to,a.t0,a.dur,a.ease]=n;a.from=null}else live.delete(a)}}}
@@ -144,7 +144,7 @@ try{const q=JSON.parse(localStorage.getItem('pi-case-a')||'null');if(q?.fil)q.fi
 const save=()=>{try{localStorage.setItem('pi-case-a',JSON.stringify({v:2,fil:S.fil,pre:S.pre,quality:S.quality,button:S.button,tall:S.tall,mount:S.mount,lock:S.lock,bay:S.bay,gate:S.gate,set:S.set}))}catch{}};
 const fam=k=>/^usb[23]/.test(k)?k.slice(0,4):k, wants=c=>!!S.on[fam(c.kind)];
 // timed changes, for example a part that is replaced while the shell is up
-const TQ=[], after=(t,f)=>{TQ.push([now+(REDUCED?0:t),f]);wake()}, runTQ=all=>{for(let i=0;i<TQ.length;)if(all||now>=TQ[i][0])TQ.splice(i,1)[0][1]();else i++};
+const TQ=[], after=(t,f,mode)=>{TQ.push([now+(REDUCED?0:t),f,mode]);wake()}, runTQ=all=>{for(let i=0;i<TQ.length;)if(all&&!TQ[i][2]||now>=TQ[i][0])TQ.splice(i,1)[0][1]();else i++};
 let lockAt=S.lock, gateAt=S.gate; const RT={a:'',b:''}, wantRoute=()=>S.bay?S.gate:'';
 function routeTo(k,t,d){ RT.a=RT.b; RT.b=k; halt(A.rt); A.rt.v=0; tween(A.rt,1,t,d,smooth) }
 function routeNow(){ RT.a=RT.b=wantRoute(); halt(A.rt); A.rt.v=1; gateAt=S.gate; hAt=-1; wake() }
@@ -160,18 +160,20 @@ const PUSH=motion(0,SLIDE,.25,1.05,.85,900,42,1250,SLIDE), CLICK=motion(SLIDE,0,
 function raise(t){ const c=1-A.cs.v, l=1-A.lift.v; if(A.lift.v<.01&&c>.01){ if(lockAt=='slide'){tween(A.cs,1,t,PUSH.T,PUSH);t+=PUSH.T+.18}else{tween(A.cs,1,t,1.9*c+.01);t+=1.9*c+.05} } else A.cs.v=1; if(l>.01){tween(A.lift,1,t,LIFT.T*l,LIFT);t+=LIFT.T*l*.85} return t }
 function lower(t){ if(A.lift.v>0||live.has(A.lift)){tween(A.lift,0,t,LOWER.T,LOWER);t+=LOWER.T} if(A.cs.v>0||live.has(A.cs)){ if(S.lock=='slide'){t+=.2;tween(A.cs,0,t,CLICK.T,CLICK);t+=CLICK.T}else tween(A.cs,0,t,1.9) } return t }
 let endAt=0; const status=(t)=>{$('#status').textContent=t};
-function plugAll(d,open){ // staged like the real job: lift shell, bottom cables, button leads, close, rear cables
-  const b=cables.filter(c=>(S.bay||c.where=='bottom')&&wants(c)).sort((p,q)=>(p.where=='rear')-(q.where=='rear')), r=S.bay?[]:cables.filter(c=>c.where=='rear'&&wants(c)), gap=Math.min(.3,2.8/b.length), ld=S.button&&S.on.lead?lead:[]; let t=d; tween(A.ghost,0,d,.3);
-  if(b.length||ld.length){if(!open)t=raise(t);b.forEach((c,i)=>tween(c.a,1,t+i*gap,1.9));if(b.length)t+=(b.length-1)*gap+1.75;if(ld.length){tween(A.ghost,1,Math.max(d+.31,t-1.1),.6,smooth);if(!b.length)t+=.5;ld.forEach((l,i)=>tween(l.a,1,t-.5+i*.35,1.3));t+=1.9}tween(A.ghost,1,t+.75,.8,smooth);t=lower(t)}
+function plugAll(d,open,off){ // staged like the real job: lift shell, bottom cables, button leads, close, rear cables
+  const b=cables.filter(c=>(S.bay||c.where=='bottom')&&(wants(c)?c.a.v<.999:c.a.v>0)).sort((p,q)=>(p.where=='rear')-(q.where=='rear')), r=S.bay?[]:cables.filter(c=>c.where=='rear'&&(wants(c)?c.a.v<.999:c.a.v>0)), gap=Math.min(.3,2.8/b.length), ld=S.button&&S.on.lead?lead.filter(l=>l.a.v<.999):[], to=c=>wants(c)?1:0; let t=d; if(!off)tween(A.ghost,0,d,.3);
+  if(off){if(S.bay&&b.length)exitUp(d);b.forEach((c,i)=>tween(c.a,to(c),t+i*gap,1.9));if(b.length)t+=(b.length-1)*gap+1.75;if(S.bay)tween(A.gl,0,t+.1,.7,smooth);ld.forEach((l,i)=>tween(l.a,1,t+i*.1,.5))} else
+  if(b.length||ld.length){if(!open)t=raise(t);b.forEach((c,i)=>tween(c.a,to(c),t+i*gap,1.9));if(b.length)t+=(b.length-1)*gap+1.75;if(ld.length){tween(A.ghost,1,Math.max(d+.31,t-1.1),.6,smooth);if(!b.length)t+=.5;ld.forEach((l,i)=>tween(l.a,1,t-.5+i*.35,1.3));t+=1.9}tween(A.ghost,1,t+.75,.8,smooth);t=lower(t)}
   else {tween(A.ghost,1,t,.8,smooth);t=lower(t)}
-  r.forEach((c,i)=>tween(c.a,1,t+i*.2,1.7)); return t+(r.length?(r.length-1)*.2+1.7:.3) }
-function unplugAll(d){ const r=cables.filter(c=>!S.bay&&c.where=='rear'&&c.a.v>0),b=cables.filter(c=>(S.bay||c.where=='bottom')&&c.a.v>0); let t=d; r.forEach((c,i)=>tween(c.a,0,t+i*.06,1.1)); if(r.length)t+=.5; tween(A.ghost,0,t,.5,smooth); const ld=lead.filter(l=>l.a.v>0);
+  r.forEach((c,i)=>tween(c.a,to(c),t+i*.2,1.7)); return t+(r.length?(r.length-1)*.2+1.7:.3) }
+const exitUp=t=>{if(S.bay)tween(A.gl,1,t,.5,smooth)};
+function unplugAll(d){ const r=cables.filter(c=>!S.bay&&c.where=='rear'&&c.a.v>0),b=cables.filter(c=>(S.bay||c.where=='bottom')&&c.a.v>0); let t=d; r.forEach((c,i)=>tween(c.a,0,t+i*.06,1.1)); if(r.length)t+=.5; if(S.shell!='off')tween(A.ghost,0,t,.5,smooth); else exitUp(0); const ld=lead.filter(l=>l.a.v>0);
   if(b.length||ld.length){t=raise(t+.1);ld.forEach((l,i)=>tween(l.a,0,t+i*.06,.6));b.forEach((c,i)=>tween(c.a,0,t+.1+i*.07,1.15));t+=b.length?1.75:.7} return t }
 // open the shell, do the work, close it again. The work starts at the given time and returns how long it takes
 function opened(work){ runTQ(true); halt(A.lift,A.cs); const sh=S.shell!='off'&&S.mode!='explode'; let t=0;
   if(sh)t=raise(0);
-  t+=work(t); for(const c of [...cables,...lead])if(live.has(c.a))t=Math.max(t,c.a.t0-now+c.a.dur-.05);
-  if(sh)lower(t); else if(S.mode=='explode'){A.lift.v=0;A.cs.v=0} }
+  if(S.shell=='off'){exitUp(0);if(S.bay)t+=.4} t+=work(t); for(const c of [...cables,...lead])if(live.has(c.a))t=Math.max(t,c.a.t0-now+c.a.dur-.05);
+  if(sh)lower(t); else if(S.shell=='off')tween(A.gl,0,t,.7,smooth); }
 function swapGate(t){ tween(A.gate,1,t,.6,smooth); after(t+.62,()=>gateAt=S.gate); tween(A.gate,0,t+.66,.6,smooth); routeTo(wantRoute(),t+.15,1); return 1.2 }
 function setLock(l){ if(l==S.lock)return; S.lock=l; S.msg=''; const f=()=>lockAt=S.lock; if(S.mode=='explode'||S.shell=='off'){f();wake()} else opened(t=>{after(t+.15,f);return .4}); save(); sync() }
 const inPlace=()=>cables.some(c=>c.a.v>0||live.has(c.a));
@@ -184,22 +186,31 @@ function setGate(k){ if(k==S.gate)return; S.gate=k; S.keep=null; S.msg=''; const
   opened(t=>{const d=S.mode=='wiring'?flip(off,t):0;return d+swapGate(t+d)}); save(); sync() }
 function setCables(on){ S.keep=null; S.msg=''; const ch=[]; for(const k in S.on){const v=on[k]?1:0;if(!!S.on[k]!=!!v){S.on[k]=v;ch.push([k,v])}} const grow=S.bay&&S.gate!='all'&&!fits(S.on); if(grow){S.gate='all';S.msg='The Server exit has six places. Changed to the Everything exit.';save()}
   if(S.bay&&ch.some(c=>c[0]!='lead'))opened(t=>{const d=grow?swapGate(t):0;return d+flip(ch,t+d)}); else flip(ch,0); sync() }
-function setMode(m){ if(m==S.mode)m='closed'; const was=S.mode; S.mode=m; S.msg=''; endSwap(); runTQ(true); if(m=='wiring'&&S.bay&&!fits(S.on))S.gate='all'; if(!inPlace())routeNow(); let t=0,open=A.lift.v>.95; halt(A.lift,A.ghost,A.cs); if(A.gl.v<1)tween(A.gl,1,0,.5,smooth);
-  if(was=='wiring'||cables.some(c=>c.a.v>0||live.has(c.a))||lead.some(l=>l.a.v>0||live.has(l.a))){ if(m!='wiring')t=unplugAll(0) }
-  if(m=='explode'){tween(A.ghost,0,t,.4);const up=A.lift.v>0||t>0; if(up&&A.ex.v<.24)A.ex.v=.24; const dur=6*(1-A.ex.v)+.01; tween(A.lift,0,t+(up?2.2:0),.6,smooth);tween(A.cs,0,t+(up?1:0),.1);tween(A.ex,1,t,dur);S.shell='solid';tween(A.hide,0,0,.3);view('explode',t?.1:0,2.6);endAt=t+dur}
-  else { if(A.ex.v>0||live.has(A.ex)){const dur=4.8*A.ex.v+.01;tween(A.ex,0,t,dur);if(m=='wiring'){open=A.ex.v>.28;if(open){A.cs.v=1;tween(A.lift,1,t,.9,smooth);t+=dur*.64}else t+=dur}else t+=dur}
-    if(m=='wiring'){S.shell='ghost';tween(A.hide,0,0,.3);view('wiring',Math.max(0,t-1.4),1.7);endAt=plugAll(t+.1,open)}
-    else {const td=lower(t);S.shell='solid';tween(A.ghost,0,t,.4);tween(A.hide,0,0,.3);view('front',Math.max(0,t-1.2),1.6);endAt=Math.max(t+1.6,td)} }
+function setMode(m){ if(m==S.mode)m='closed'; const was=S.mode; S.mode=m; S.msg=''; endSwap(); for(let i=TQ.length;i--;)if(TQ[i][2])TQ.splice(i,1); runTQ(true); if(m=='wiring'&&S.bay&&!fits(S.on))S.gate='all';
+  for(const c of [...cables,...lead])if(live.has(c.a)&&c.a.from===null)halt(c.a); // moves that did not start yet
+  if(!inPlace())routeNow(); let t=0; const off=S.off&&m!='explode', hold=m!='wiring'&&([...cables.filter(c=>S.bay||c.where=='bottom'),...lead].some(c=>c.a.v>0||live.has(c.a)));
+  halt(A.lift,A.ghost,A.cs,A.gl,A.hide,A.ex); if(!off&&A.gl.v<1)tween(A.gl,1,0,.5,smooth);
+  // Explode that has only unlocked the shell so far: continue from there, do not close first
+  const e0=A.ex.v, early=e0>0&&e0<=.28&&m!='explode'; if(early&&(m=='wiring'||off)){A.cs.v=lockAt=='slide'?clamp(G.shell.position.x/SLIDE):Math.max(A.cs.v,lin(e0,0,.28));A.ex.v=0}
+  if(m!='wiring'&&inPlace()||lead.some(l=>m!='wiring'&&(l.a.v>0||live.has(l.a))))t=unplugAll(0);
+  if(m=='explode'){ const up=A.lift.v>0||hold; S.shell='solid'; tween(A.ghost,0,t,.4); tween(A.hide,0,0,.3);
+    const start=()=>{if(up&&A.ex.v<.24)A.ex.v=.24; if(!up&&A.cs.v>0){let u=0;if(lockAt=='slide'){while(u<1&&PUSH(u)<A.cs.v)u+=.005;u=.01+.18*Math.min(1,u)}else u=.28*A.cs.v;A.ex.v=Math.max(A.ex.v,u);A.cs.v=0} // continue a half-open lock
+      const d=6*(1-A.ex.v)+.01;tween(A.ex,1,0,d);if(up)after(2.2,()=>{A.cs.v=0;tween(A.lift,0,0,.6,smooth)},1)}; if(t)after(t,start,1);else start();
+    view('explode',t?.1:0,2.6); endAt=now+t+6 }
+  else { let open=A.lift.v>.95; if(A.ex.v>0){const d=4.8*A.ex.v+.01;tween(A.ex,0,t,d); if(m=='wiring'||off){open=true;A.cs.v=1;A.lift.v=Math.max(A.lift.v,Math.min(1,G.shell.position.y/130));tween(A.lift,1,t,.9,smooth);t+=d*.64}else t+=d}
+    if(off){ S.shell='off'; if(!open)raise(t); tween(A.hide,1,t+(open?0:1.6),.5,smooth) } else tween(A.hide,0,0,.3);
+    if(m=='wiring'){if(!off)S.shell='ghost';view('wiring',Math.max(0,t-1.4),1.7);endAt=now+plugAll(t+.1,open,off)}
+    else { let td=t; if(!off){td=lower(t);S.shell='solid';tween(A.ghost,0,t,.4)} else tween(A.gl,0,t,.7,smooth); view('front',Math.max(0,t-1.2),1.6);endAt=now+Math.max(t+1.6,td)} }
   if(m!='wiring'&&S.keep){S.on=S.keep;S.keep=null} sync() }
 function setShell(s){ const was=S.shell; let t=0; if(s==was)return t; S.shell=s;
-  if(s=='off'){ halt(A.lift,A.cs,A.hide); if(A.lift.v<.01)A.gl.v=0; else tween(A.gl,0,0,.5,smooth); t=raise(0); tween(A.hide,1,Math.max(0,t-.25),.5,smooth); t+=.15 }
+  if(s=='off'){ halt(A.lift,A.cs,A.hide); const wait=Math.max(0,...cables.filter(c=>live.has(c.a)).map(c=>c.a.t0-now+c.a.dur)); halt(A.gl); if(A.lift.v<.01&&!wait)A.gl.v=0; else tween(A.gl,0,wait,.6,smooth); t=raise(0); tween(A.hide,1,Math.max(0,t-.25),.5,smooth); t+=.15 }
   else { halt(A.ghost); tween(A.ghost,s=='ghost'?1:0,0,.55,smooth); if(was=='off'){halt(A.hide,A.lift,A.cs);tween(A.hide,0,0,.35,smooth);t=lower(.2)} }
   sync(); return t }
 // views
 const VW={front:[[-306,190,270],[0,60,0]],rear:[[335,155,220],[8,58,0]],side:[[-40,89,480],[0,61,0]],under:[[75,70,255],[-4,38,8]],top:[[-90,420,200],[0,70,0]],ports:[[215,100,58],[40,80,-6]],button:[[36,258,122],[-34,106,24]],explode:[[-468,250,478],[0,152,0]],wiring:[[300,180,435],[40,66,0]],pcb:[[30,158,280],[6,84,14]],mount:[[-70,235,270],[6,92,0]],exit:[[352,96,128],[112,24,0]]};
 const FAR=/^(front|rear|side|top|explode|wiring|under)$/, vw=n=>{let [p,t]=VW[n];if(S.bay&&FAR.test(n)){const q=[t[0]+38,t[1],t[2]];p=p.map((v,i)=>q[i]+(v-t[i])*(n=='rear'?1:1.2));t=q}return [p,t]};
 const camA={v:1}; let c0,c1; function view(n,delay=0,dur=1.3){const [p,t]=vw(n); S.view=n; const asp=cam.aspect, k=Math.max(1,1.25/asp); const T=new THREE.Vector3(...t),Pp=new THREE.Vector3(...p).sub(T).multiplyScalar(k).add(T); c1={p:Pp,t:T}; c0=null; camA.v=0; tween(camA,1,delay,dur,smooth); tween(A.clr,n=='button'?1:0,delay,.8,smooth); sync()}
-function buttonView(){ if(!S.button)return; if(S.mode!='wiring'){S.keep={...S.on};for(const k in S.on)S.on[k]=k=='lead'||k=='usbc'?1:0;setMode('wiring')}else{if(!S.on.lead){S.on.lead=1;lead.forEach((l,i)=>tween(l.a,1,.3+i*.3,1.3))}if(S.shell=='off')setShell('ghost');else{S.shell='ghost';if(!live.has(A.lift))tween(A.ghost,1,0,.5,smooth)}} view('button',.05,1.6) }
+function buttonView(){ if(!S.button)return; S.off=false; if(S.mode!='wiring'){S.keep={...S.on};for(const k in S.on)S.on[k]=k=='lead'||k=='usbc'?1:0;setMode('wiring')}else{if(!S.on.lead){S.on.lead=1;lead.forEach((l,i)=>tween(l.a,1,.3+i*.3,1.3))}if(S.shell=='off')setShell('ghost');else{S.shell='ghost';if(!live.has(A.lift))tween(A.ghost,1,0,.5,smooth)}} view('button',.05,1.6) }
 function camStep(){ if(!live.has(camA)&&camA.v>=1)return false; if(camA.from===null||camA.from===undefined)return false; if(!c0){c0={p:cam.position.clone(),t:ctl.target.clone()}} const e=camA.v; const s0=new THREE.Spherical().setFromVector3(c0.p.clone().sub(c0.t)),s1=new THREE.Spherical().setFromVector3(c1.p.clone().sub(c1.t)); let dt=s1.theta-s0.theta; dt=((dt+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; const s=new THREE.Spherical(s0.radius+(s1.radius-s0.radius)*e,s0.phi+(s1.phi-s0.phi)*e,s0.theta+dt*e); ctl.target.lerpVectors(c0.t,c1.t,e); cam.position.setFromSpherical(s).add(ctl.target); return true }
 ctl.addEventListener('start',()=>{live.delete(camA);camA.v=1;S.view='';sync()});
 const RY=new THREE.Ray(),RY2=new THREE.Ray(),HV=new THREE.Vector3();
@@ -300,7 +311,7 @@ function actuate(){ if(!leadsOn())return say('The button wires are not connected
   PW.run=!PW.run; PW.t=now; say(PW.run?'Both Pis wake up. Green shows activity.':'Both Pis shut down. Red stays on: USB-C still supplies 5 V.') }
 let ledLive=false;
 function frame(dt){ now+=dt; const busy=live.size>0; if(busy&&ptOn)endPT(); step(); runTQ(); swapStep(); const cm=camStep(); const moved=ctl.update(); ledLive=lights()&&!REDUCED; PW.clock+=dt; const tick=ledLive&&!ptOn&&!Q[S.quality].pt&&PW.clock>.045; const still=!(busy||cm||moved||dirty); if(!still||tick){ PW.clock=0; if(still)R.shadowMap.autoUpdate=false; if(ptOn)endPT(); pose(); if(Q[S.quality].ao)renderAO(1-Math.max(A.ghost.v,A.hide.v));else R.render(scene,cam); R.shadowMap.autoUpdate=true; drawLabels(); dirty=false; if(!still){idle=0; ptWait=0} } else idle+=dt;
-  if(!busy&&S.mode!='closed'&&endAt&&now>endAt){endAt=0;sync()}
+  if(!busy&&endAt&&now>endAt){endAt=0;sync()}
   if(Q[S.quality].pt&&!busy&&!moved){ptWait+=dt;if(!ptOn&&ptWait>.35)startPT();if(ptOn&&nS<PTMAX){samplePT();const n=nS;$('#samples').hidden=false;$('#samples').textContent=n<PTMAX?`Studio render ${n} / ${PTMAX}`:'Studio render done'}} }
 function loop(t){ raf=0; const dt=clamp((t-last)/1000,.001,.05); last=t; inLoop=true; try{frame(dt)}finally{inLoop=false} if(live.size||TQ.length||idle<.6||(ledLive&&!Q[S.quality].pt)||(Q[S.quality].pt&&!(ptOn&&nS>=PTMAX))||endAt)raf=requestAnimationFrame(loop) }
 // ---------------- labels ----------------
@@ -335,7 +346,7 @@ function sync(){
   const F=FIL[f],nw=$('#warn'); nw.className=F.warm||S.part=='accent'?'':'bad'; nw.textContent=F.warm?`Suitable for this part. Softens at ${F.soft}, depending on load.`:S.part=='accent'?`Usable here. Softens at ${F.soft}.`:`Preview only. Do not print this part in ${F.name}: it softens at ${F.soft} and this part is warm.`;
   $('#mass').textContent=`${Math.round(grams(S.part))} g for this part, ${Math.round(Object.keys(PARTS).reduce((s,k)=>s+grams(k),0))} g in total if printed solid`; }
 $('#fil').replaceChildren(...Object.entries(FIL).map(([k,f])=>{const o=document.createElement('option');o.value=k;o.textContent=f.name;return o})); $('#fil').onchange=e=>{S.fil[S.part][0]=e.target.value;S.pre='';applyFil();sync()}; $('#pick').oninput=e=>{S.fil[S.part][1]=e.target.value;S.pre='';applyFil();$$('#parts i').forEach((i,j)=>i.style.background=S.fil[i.parentElement.dataset.p][1])}; $('#pick').onchange=()=>sync();
-$$('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode)); $$('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view=='mount'&&S.mode=='closed'&&S.shell=='solid')setShell('off');b.dataset.view=='button'?buttonView():view(b.dataset.view)}); $$('[data-shell]').forEach(b=>b.onclick=()=>setShell(b.dataset.shell)); $$('[data-q]').forEach(b=>b.onclick=()=>{setQuality(b.dataset.q);save()});
+$$('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode)); $$('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view=='mount'&&S.mode=='closed'&&S.shell=='solid')setShell('off');b.dataset.view=='button'?buttonView():view(b.dataset.view)}); $$('[data-shell]').forEach(b=>b.onclick=()=>{S.off=b.dataset.shell=='off';setShell(b.dataset.shell)}); $$('[data-q]').forEach(b=>b.onclick=()=>{setQuality(b.dataset.q);save()});
 function setButton(on){ if(on==S.button)return; S.button=on; let t=0; lead.forEach(l=>halt(l.a)); if(!on){const l=lead.filter(l=>l.a.v>0); l.forEach((l,i)=>tween(l.a,0,i*.08,.7)); if(l.length)t=.95; if(S.view=='button')view('front',0,1.3)} tween(A.btn,on?1:0,t,1.5); if(on&&S.mode=='wiring'&&S.on.lead)lead.forEach((l,i)=>tween(l.a,1,1.6+i*.15,1.1)); save(); sync() }
 function setTall(on){ if(on==S.tall)return; S.tall=on; tween(A.h,on?1:0,0,.9,smooth); save(); sync() }
 $$('[data-mount]').forEach(b=>b.onclick=()=>setMount(b.dataset.mount)); $$('[data-tall]').forEach(b=>b.onclick=()=>setTall(b.dataset.tall=='1')); $$('[data-btn]').forEach(b=>b.onclick=()=>setButton(b.dataset.btn=='1')); $$('[data-set]').forEach(b=>b.onclick=()=>pickSet(b.dataset.set));

@@ -14,8 +14,9 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - Nothing touches the heat sinks. The model reserves 8 mm for them and at least 14 mm to the next part.
 - The front button can be a working power button or a look-only cap. The same shell fits both.
 - Two heights: 125 mm (default) and 117 mm.
-- You can hold the boards with screws, push rivets or a printed snap cap. There is no glue and there are no inserts.
-- The shell locks with side screws, or it slides forward and clicks without screws.
+- The viewer starts with the design that needs no screws: snap caps for the boards and a slide lock for the shell.
+- You can also hold the boards with screws or push rivets. There is no glue and there are no inserts.
+- The shell slides forward and clicks. You can also lock it with side screws.
 - An optional cable bay makes the case 79 mm longer. It hides all plugs and has one cable exit at the rear.
 
 ## Screenshots
@@ -36,7 +37,8 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - **Board mount** changes how the boards are held. The model takes the sleds out and puts the new ones in.
 - **Wiring** connects the cables. Use the checkboxes to select cables.
 - **Height** changes between 125 mm and 117 mm.
-- **Shell lock** changes between screws and the slide lock.
+- **Shell lock** changes between the slide lock and screws.
+- **Shell off** unlocks the shell first, and then lifts it.
 - **Rear** adds the cable bay. **Cable exit** changes the size of the opening.
 - **Filament** changes the material and color of each part.
 - **Render quality** and **Setting** change the detail and the room.
@@ -97,7 +99,7 @@ The exit is a separate plate. You can change it later and keep the shell and bas
 With the cable bay, you must remove the shell to connect or disconnect a cable. The cable bay is not tested in print.
 
 ## Print
-**Bambu Lab P1S:** open [`dual-pi4-case-125mm.3mf`](print/style-A/dual-pi4-case-125mm.3mf) in Bambu Studio. It has the parts and settings for the 125 mm case with the look-only button. The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
+**Bambu Lab P1S:** open [`dual-pi4-case-125mm.3mf`](print/style-A/dual-pi4-case-125mm.3mf) in Bambu Studio. It has the parts and settings for the 125 mm case with the look-only button. Its shell and base use the screw lock. For the slide lock, use the STL files. The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
 
 | Plate | Time | Filament |
 |---|---|---|

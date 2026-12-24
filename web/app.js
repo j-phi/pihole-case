@@ -135,13 +135,13 @@ function poseLead(l,shellY,on,shellX=0){ l.g.visible=on; if(!on)return; const u=
   if(near>.02&&e>.5){const kk=near*smooth((e-.5)*2);l.mid.forEach((q,j)=>{const a=v3(q),b=K[1].clone().lerp(back,(j+1)/(l.mid.length+1));K.push(b.lerp(a,kk))})} else K.push(K[1].clone().lerp(back,.5).add(new THREE.Vector3(7,-3,0)));
   K.push(back,pos); const cv=new THREE.CatmullRomCurve3(K,false,'centripetal'); l.t.set(cv.getPoints(l.t.n)) }
 // ---------------- animation ----------------
-const A={ex:{v:0},lift:{v:0},ghost:{v:0},hide:{v:0},press:{v:0},btn:{v:1},clr:{v:0},cs:{v:0},h:{v:1},mt:{v:0},bay:{v:0},gate:{v:0},rt:{v:1}}; for(const k of ['lift','ghost','cs','gate'])A[k].line=1; const live=new Set(); let now=0;
+const A={ex:{v:0},lift:{v:0},ghost:{v:0},hide:{v:0},press:{v:0},btn:{v:1},clr:{v:0},cs:{v:0},h:{v:1},mt:{v:0},bay:{v:0},gate:{v:0},rt:{v:1},gl:{v:1}}; for(const k of ['lift','ghost','cs','gate'])A[k].line=1; const live=new Set(); let now=0;
 const halt=(...l)=>l.forEach(a=>{a.q=[];live.delete(a)});
 const tween=(a,to,delay,dur,ease=x=>x)=>{const t0=now+(REDUCED?0:delay);if(a.line&&live.has(a)&&t0>a.t0){(a.q??=[]).push([to,t0,REDUCED?.01:dur,ease]);wake();return}a.q=[];a.to=to;a.from=null;a.t0=now+(REDUCED?0:delay);a.dur=REDUCED?.01:dur;a.ease=ease;live.add(a);wake()};
 function step(){for(const a of live){if(now<a.t0)continue;if(a.from===null)a.from=a.v;const k=clamp((now-a.t0)/a.dur);a.v=a.from+(a.to-a.from)*a.ease(k);if(k>=1){const n=a.q?.shift();if(n){[a.to,a.t0,a.dur,a.ease]=n;a.from=null}else live.delete(a)}}}
-const S={mode:'closed',set:'plain',shell:'solid',button:true,tall:true,mount:'screws',lock:'screws',bay:false,gate:'server',quality:'standard',labels:true,on:{usbc:1,eth:1,hdmi0:0,hdmi1:0,audio:0,usb2:1,usb3:0,lead:1},fil:structuredClone(PRE.Original),part:'shell',pre:'Original'};
-try{const q=JSON.parse(localStorage.getItem('pi-case-a')||'null');if(q?.fil)q.fil.cap??=q.fil.pin??PRE.Original.cap; if(q?.fil&&Object.keys(PARTS).every(k=>FIL[q.fil[k]?.[0]])){S.fil=q.fil;S.pre=q.pre;}if(['draft','standard','high'].includes(q?.quality))S.quality=q.quality;if(q?.set=='plain'||SETS[q?.set])S.set=q.set;if(typeof q?.button=='boolean')S.button=q.button;if(typeof q?.tall=='boolean')S.tall=q.tall;if(MT.includes(q?.mount))S.mount=q.mount;if(q?.lock=='slide')S.lock='slide';if(q?.bay===true)S.bay=true;if(q?.gate=='all')S.gate='all'}catch{}
-const save=()=>{try{localStorage.setItem('pi-case-a',JSON.stringify({fil:S.fil,pre:S.pre,quality:S.quality,button:S.button,tall:S.tall,mount:S.mount,lock:S.lock,bay:S.bay,gate:S.gate,set:S.set}))}catch{}};
+const S={mode:'closed',set:'plain',shell:'solid',button:true,tall:true,mount:'snap',lock:'slide',bay:false,gate:'server',quality:'standard',labels:true,on:{usbc:1,eth:1,hdmi0:0,hdmi1:0,audio:0,usb2:1,usb3:0,lead:1},fil:structuredClone(PRE.Original),part:'shell',pre:'Original'};
+try{const q=JSON.parse(localStorage.getItem('pi-case-a')||'null');if(q?.fil)q.fil.cap??=q.fil.pin??PRE.Original.cap; if(q?.fil&&Object.keys(PARTS).every(k=>FIL[q.fil[k]?.[0]])){S.fil=q.fil;S.pre=q.pre;}if(['draft','standard','high'].includes(q?.quality))S.quality=q.quality;if(q?.set=='plain'||SETS[q?.set])S.set=q.set;if(typeof q?.button=='boolean')S.button=q.button;if(typeof q?.tall=='boolean')S.tall=q.tall;if(q?.v==2){if(MT.includes(q.mount))S.mount=q.mount;if(q.lock=='screws')S.lock='screws'}if(q?.bay===true)S.bay=true;if(q?.gate=='all')S.gate='all'}catch{}
+const save=()=>{try{localStorage.setItem('pi-case-a',JSON.stringify({v:2,fil:S.fil,pre:S.pre,quality:S.quality,button:S.button,tall:S.tall,mount:S.mount,lock:S.lock,bay:S.bay,gate:S.gate,set:S.set}))}catch{}};
 const fam=k=>/^usb[23]/.test(k)?k.slice(0,4):k, wants=c=>!!S.on[fam(c.kind)];
 // timed changes, for example a part that is replaced while the shell is up
 const TQ=[], after=(t,f)=>{TQ.push([now+(REDUCED?0:t),f]);wake()}, runTQ=all=>{for(let i=0;i<TQ.length;)if(all||now>=TQ[i][0])TQ.splice(i,1)[0][1]();else i++};
@@ -149,19 +149,29 @@ let lockAt=S.lock, gateAt=S.gate; const RT={a:'',b:''}, wantRoute=()=>S.bay?S.ga
 function routeTo(k,t,d){ RT.a=RT.b; RT.b=k; halt(A.rt); A.rt.v=0; tween(A.rt,1,t,d,smooth) }
 function routeNow(){ RT.a=RT.b=wantRoute(); halt(A.rt); A.rt.v=1; gateAt=S.gate; hAt=-1; wake() }
 const ONE=['hdmi0','hdmi1','audio'], fits=on=>!on.usb2&&!on.usb3&&ONE.filter(k=>on[k]).length<2; // Server exit: 2 power, 2 Ethernet, 2 spare
+// Shell motion. A hand (spring and damper) moves a mass. The slide lock adds the force of the two spring fins on their ribs, and hard stops.
+// fin(x) is the fin deflection from the real part shapes in case.py: the rib passes the tooth at x = 0.7 mm.
+const SLIDE=3.5, fin=x=>Math.max(0,.55-1.028*Math.abs(x-.7));
+function motion(x0,x1,over,T,Th,k,c,kFin,hi){ const dt=.0005,n=Math.round(T/dt),P=new Float32Array(n+1); let x=x0,v=0,h0=x0; P[0]=x0;
+  for(let i=1;i<=n;i++){ const h=x0+(x1+over-x0)*smooth(i*dt/Th),vh=(h-h0)/dt; h0=h; v+=(k*(h-x)+c*(vh-v)+(kFin?kFin*fin(x)*1.028*Math.sign(x-.7):0))*dt; x+=v*dt; if(x<0){x=0;v=Math.abs(v)*.25} if(x>hi){x=hi;v=-Math.abs(v)*.25} P[i]=x }
+  return Object.assign(u=>{u=clamp(u);const e=(P[Math.round(u*n)]-x0)/(x1-x0);return e+(1-e)*smooth((u-.93)/.07)},{T}) }
+const PUSH=motion(0,SLIDE,.25,1.05,.85,900,42,1250,SLIDE), CLICK=motion(SLIDE,0,-1.1,1,.8,900,42,1250,SLIDE), LIFT=motion(0,130,0,1.25,.95,420,29,0,1e9), LOWER=motion(130,0,-2.5,1.2,1.05,420,29,0,1e9);
+// Two separate moves: unlock (slide to the rear, or turn the screws out), then lift. Closing: lower, then lock. Both return the time when the next step can start.
+function raise(t){ const c=1-A.cs.v, l=1-A.lift.v; if(A.lift.v<.01&&c>.01){ if(lockAt=='slide'){tween(A.cs,1,t,PUSH.T,PUSH);t+=PUSH.T+.18}else{tween(A.cs,1,t,1.9*c+.01);t+=1.9*c+.05} } else A.cs.v=1; if(l>.01){tween(A.lift,1,t,LIFT.T*l,LIFT);t+=LIFT.T*l*.85} return t }
+function lower(t){ if(A.lift.v>0||live.has(A.lift)){tween(A.lift,0,t,LOWER.T,LOWER);t+=LOWER.T} if(A.cs.v>0||live.has(A.cs)){ if(S.lock=='slide'){t+=.2;tween(A.cs,0,t,CLICK.T,CLICK);t+=CLICK.T}else tween(A.cs,0,t,1.9) } return t }
 let endAt=0; const status=(t)=>{$('#status').textContent=t};
 function plugAll(d,open){ // staged like the real job: lift shell, bottom cables, button leads, close, rear cables
   const b=cables.filter(c=>(S.bay||c.where=='bottom')&&wants(c)).sort((p,q)=>(p.where=='rear')-(q.where=='rear')), r=S.bay?[]:cables.filter(c=>c.where=='rear'&&wants(c)), gap=Math.min(.3,2.8/b.length), ld=S.button&&S.on.lead?lead:[]; let t=d; tween(A.ghost,0,d,.3);
-  if(b.length||ld.length){if(!open){const w=1.75*(1-A.cs.v);tween(A.cs,1,t,1.9*(1-A.cs.v)+.01);t+=w;tween(A.lift,1,t,1.15,smooth);t+=.95}b.forEach((c,i)=>tween(c.a,1,t+i*gap,1.9));if(b.length)t+=(b.length-1)*gap+1.75;if(ld.length){tween(A.ghost,1,Math.max(d+.31,t-1.1),.6,smooth);if(!b.length)t+=.5;ld.forEach((l,i)=>tween(l.a,1,t-.5+i*.35,1.3));t+=1.9}tween(A.lift,0,t,1.2,smooth);tween(A.ghost,1,t+.75,.8,smooth);tween(A.cs,0,t+1.15,1.9);t+=1.2}
-  else {tween(A.lift,0,t,.6,smooth);tween(A.ghost,1,t,.8,smooth);tween(A.cs,0,t+.55,1.9*A.cs.v+.01)}
+  if(b.length||ld.length){if(!open)t=raise(t);b.forEach((c,i)=>tween(c.a,1,t+i*gap,1.9));if(b.length)t+=(b.length-1)*gap+1.75;if(ld.length){tween(A.ghost,1,Math.max(d+.31,t-1.1),.6,smooth);if(!b.length)t+=.5;ld.forEach((l,i)=>tween(l.a,1,t-.5+i*.35,1.3));t+=1.9}tween(A.ghost,1,t+.75,.8,smooth);t=lower(t)}
+  else {tween(A.ghost,1,t,.8,smooth);t=lower(t)}
   r.forEach((c,i)=>tween(c.a,1,t+i*.2,1.7)); return t+(r.length?(r.length-1)*.2+1.7:.3) }
 function unplugAll(d){ const r=cables.filter(c=>!S.bay&&c.where=='rear'&&c.a.v>0),b=cables.filter(c=>(S.bay||c.where=='bottom')&&c.a.v>0); let t=d; r.forEach((c,i)=>tween(c.a,0,t+i*.06,1.1)); if(r.length)t+=.5; tween(A.ghost,0,t,.5,smooth); const ld=lead.filter(l=>l.a.v>0);
-  if(b.length||ld.length){const w=1.75*(1-A.cs.v);tween(A.cs,1,t+.1,1.9*(1-A.cs.v)+.01);t+=w;tween(A.lift,1,t+.2,.9,smooth);t+=.95;ld.forEach((l,i)=>tween(l.a,0,t+i*.06,.6));b.forEach((c,i)=>tween(c.a,0,t+.1+i*.07,1.15));t+=b.length?1.75:.7} return t }
+  if(b.length||ld.length){t=raise(t+.1);ld.forEach((l,i)=>tween(l.a,0,t+i*.06,.6));b.forEach((c,i)=>tween(c.a,0,t+.1+i*.07,1.15));t+=b.length?1.75:.7} return t }
 // open the shell, do the work, close it again. The work starts at the given time and returns how long it takes
 function opened(work){ runTQ(true); halt(A.lift,A.cs); const sh=S.shell!='off'&&S.mode!='explode'; let t=0;
-  if(sh&&A.lift.v<.99){ const c=1-A.cs.v; if(A.lift.v<.01){tween(A.cs,1,0,1.9*c+.01);t=1.75*c}else A.cs.v=1; const d=1.05*(1-A.lift.v)+.01; tween(A.lift,1,t,d,smooth); t+=d*.95 }
+  if(sh)t=raise(0);
   t+=work(t); for(const c of [...cables,...lead])if(live.has(c.a))t=Math.max(t,c.a.t0-now+c.a.dur-.05);
-  if(sh){tween(A.lift,0,t,1.15,smooth);tween(A.cs,0,t+1.1,1.9)} else {A.lift.v=0;A.cs.v=0} }
+  if(sh)lower(t); else if(S.mode=='explode'){A.lift.v=0;A.cs.v=0} }
 function swapGate(t){ tween(A.gate,1,t,.6,smooth); after(t+.62,()=>gateAt=S.gate); tween(A.gate,0,t+.66,.6,smooth); routeTo(wantRoute(),t+.15,1); return 1.2 }
 function setLock(l){ if(l==S.lock)return; S.lock=l; S.msg=''; const f=()=>lockAt=S.lock; if(S.mode=='explode'||S.shell=='off'){f();wake()} else opened(t=>{after(t+.15,f);return .4}); save(); sync() }
 const inPlace=()=>cables.some(c=>c.a.v>0||live.has(c.a));
@@ -174,19 +184,22 @@ function setGate(k){ if(k==S.gate)return; S.gate=k; S.keep=null; S.msg=''; const
   opened(t=>{const d=S.mode=='wiring'?flip(off,t):0;return d+swapGate(t+d)}); save(); sync() }
 function setCables(on){ S.keep=null; S.msg=''; const ch=[]; for(const k in S.on){const v=on[k]?1:0;if(!!S.on[k]!=!!v){S.on[k]=v;ch.push([k,v])}} const grow=S.bay&&S.gate!='all'&&!fits(S.on); if(grow){S.gate='all';S.msg='The Server exit has six places. Changed to the Everything exit.';save()}
   if(S.bay&&ch.some(c=>c[0]!='lead'))opened(t=>{const d=grow?swapGate(t):0;return d+flip(ch,t+d)}); else flip(ch,0); sync() }
-function setMode(m){ if(m==S.mode)m='closed'; const was=S.mode; S.mode=m; S.msg=''; endSwap(); runTQ(true); if(m=='wiring'&&S.bay&&!fits(S.on))S.gate='all'; if(!inPlace())routeNow(); let t=0,open=false; halt(A.lift,A.ghost,A.cs);
+function setMode(m){ if(m==S.mode)m='closed'; const was=S.mode; S.mode=m; S.msg=''; endSwap(); runTQ(true); if(m=='wiring'&&S.bay&&!fits(S.on))S.gate='all'; if(!inPlace())routeNow(); let t=0,open=A.lift.v>.95; halt(A.lift,A.ghost,A.cs); if(A.gl.v<1)tween(A.gl,1,0,.5,smooth);
   if(was=='wiring'||cables.some(c=>c.a.v>0||live.has(c.a))||lead.some(l=>l.a.v>0||live.has(l.a))){ if(m!='wiring')t=unplugAll(0) }
   if(m=='explode'){tween(A.ghost,0,t,.4);const up=A.lift.v>0||t>0; if(up&&A.ex.v<.24)A.ex.v=.24; const dur=6*(1-A.ex.v)+.01; tween(A.lift,0,t+(up?2.2:0),.6,smooth);tween(A.cs,0,t+(up?1:0),.1);tween(A.ex,1,t,dur);S.shell='solid';tween(A.hide,0,0,.3);view('explode',t?.1:0,2.6);endAt=t+dur}
   else { if(A.ex.v>0||live.has(A.ex)){const dur=4.8*A.ex.v+.01;tween(A.ex,0,t,dur);if(m=='wiring'){open=A.ex.v>.28;if(open){A.cs.v=1;tween(A.lift,1,t,.9,smooth);t+=dur*.64}else t+=dur}else t+=dur}
     if(m=='wiring'){S.shell='ghost';tween(A.hide,0,0,.3);view('wiring',Math.max(0,t-1.4),1.7);endAt=plugAll(t+.1,open)}
-    else {tween(A.lift,0,t,1,smooth);tween(A.cs,0,t+(A.lift.v>0||t?.95:0),1.9);S.shell='solid';tween(A.ghost,0,t,.4);tween(A.hide,0,0,.3);view('front',Math.max(0,t-1.2),1.6);endAt=t+2.85} }
+    else {const td=lower(t);S.shell='solid';tween(A.ghost,0,t,.4);tween(A.hide,0,0,.3);view('front',Math.max(0,t-1.2),1.6);endAt=Math.max(t+1.6,td)} }
   if(m!='wiring'&&S.keep){S.on=S.keep;S.keep=null} sync() }
-function setShell(s){S.shell=s;halt(A.ghost);tween(A.ghost,s=='ghost'?1:0,0,.55,smooth);tween(A.hide,s=='off'?1:0,0,.6,smooth);sync()}
+function setShell(s){ const was=S.shell; let t=0; if(s==was)return t; S.shell=s;
+  if(s=='off'){ halt(A.lift,A.cs,A.hide); if(A.lift.v<.01)A.gl.v=0; else tween(A.gl,0,0,.5,smooth); t=raise(0); tween(A.hide,1,Math.max(0,t-.25),.5,smooth); t+=.15 }
+  else { halt(A.ghost); tween(A.ghost,s=='ghost'?1:0,0,.55,smooth); if(was=='off'){halt(A.hide,A.lift,A.cs);tween(A.hide,0,0,.35,smooth);t=lower(.2)} }
+  sync(); return t }
 // views
 const VW={front:[[-306,190,270],[0,60,0]],rear:[[335,155,220],[8,58,0]],side:[[-40,89,480],[0,61,0]],under:[[75,70,255],[-4,38,8]],top:[[-90,420,200],[0,70,0]],ports:[[215,100,58],[40,80,-6]],button:[[36,258,122],[-34,106,24]],explode:[[-468,250,478],[0,152,0]],wiring:[[300,180,435],[40,66,0]],pcb:[[30,158,280],[6,84,14]],mount:[[-70,235,270],[6,92,0]],exit:[[352,96,128],[112,24,0]]};
 const FAR=/^(front|rear|side|top|explode|wiring|under)$/, vw=n=>{let [p,t]=VW[n];if(S.bay&&FAR.test(n)){const q=[t[0]+38,t[1],t[2]];p=p.map((v,i)=>q[i]+(v-t[i])*(n=='rear'?1:1.2));t=q}return [p,t]};
 const camA={v:1}; let c0,c1; function view(n,delay=0,dur=1.3){const [p,t]=vw(n); S.view=n; const asp=cam.aspect, k=Math.max(1,1.25/asp); const T=new THREE.Vector3(...t),Pp=new THREE.Vector3(...p).sub(T).multiplyScalar(k).add(T); c1={p:Pp,t:T}; c0=null; camA.v=0; tween(camA,1,delay,dur,smooth); tween(A.clr,n=='button'?1:0,delay,.8,smooth); sync()}
-function buttonView(){ if(!S.button)return; if(S.mode!='wiring'){S.keep={...S.on};for(const k in S.on)S.on[k]=k=='lead'||k=='usbc'?1:0;setMode('wiring')}else{if(!S.on.lead){S.on.lead=1;lead.forEach((l,i)=>tween(l.a,1,.3+i*.3,1.3))}S.shell='ghost';halt(A.hide);tween(A.hide,0,0,.4);if(!live.has(A.lift))tween(A.ghost,1,0,.5,smooth)} view('button',.05,1.6) }
+function buttonView(){ if(!S.button)return; if(S.mode!='wiring'){S.keep={...S.on};for(const k in S.on)S.on[k]=k=='lead'||k=='usbc'?1:0;setMode('wiring')}else{if(!S.on.lead){S.on.lead=1;lead.forEach((l,i)=>tween(l.a,1,.3+i*.3,1.3))}if(S.shell=='off')setShell('ghost');else{S.shell='ghost';if(!live.has(A.lift))tween(A.ghost,1,0,.5,smooth)}} view('button',.05,1.6) }
 function camStep(){ if(!live.has(camA)&&camA.v>=1)return false; if(camA.from===null||camA.from===undefined)return false; if(!c0){c0={p:cam.position.clone(),t:ctl.target.clone()}} const e=camA.v; const s0=new THREE.Spherical().setFromVector3(c0.p.clone().sub(c0.t)),s1=new THREE.Spherical().setFromVector3(c1.p.clone().sub(c1.t)); let dt=s1.theta-s0.theta; dt=((dt+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; const s=new THREE.Spherical(s0.radius+(s1.radius-s0.radius)*e,s0.phi+(s1.phi-s0.phi)*e,s0.theta+dt*e); ctl.target.lerpVectors(c0.t,c1.t,e); cam.position.setFromSpherical(s).add(ctl.target); return true }
 ctl.addEventListener('start',()=>{live.delete(camA);camA.v=1;S.view='';sync()});
 const RY=new THREE.Ray(),RY2=new THREE.Ray(),HV=new THREE.Vector3();
@@ -196,7 +209,7 @@ let dz=0,hAt=-1; const SPLIT=49.5; // everything above the plug bay moves with t
 // The bay grows out of the rear like a telescope: everything behind the ports moves back.
 let bAt=-1, rAt=-1, lAt='', pull=0; const XEND=85, BAYL=XBAY-88.4;
 function applyShape(h,b,rt){ hAt=h; bAt=b; rAt=rt; lAt=lockAt; dz=(ZLOW-ZB)*(1-h); pull=BAYL*(1-b);
-  for(const n of ['shell','base']){ const g=hull(hullKey(h>0,lockAt,b>0),n),dy=h>0?dz:0,px=b>0?pull:0,k=dy+','+px; if(g.userData.s!=k){ g.userData.s=k; const o=g.userData.b,at=g.attributes.position,q=at.array; for(let i=0;i<o.length;i+=3){const x=o[i],y=o[i+1];q[i]=px&&x>XEND?Math.max(XEND,x-px):x;q[i+1]=y>SPLIT&&(n=='shell'||x<90)?y+dy:y} at.needsUpdate=true; g.boundingSphere=null } M[n].geometry=g }
+  for(const n of ['shell','base']){ const g=hull(hullKey(h>0,lockAt,b>0),n),dy=h>0?dz:0,px=b>0?pull:0,k=dy+','+px; if(g.userData.s!=k){ g.userData.s=k; const o=g.userData.b,at=g.attributes.position,q=at.array; for(let i=0;i<o.length;i+=3){const x=o[i],y=o[i+1];q[i]=px&&x>XEND?Math.max(XEND,x-px):x;q[i+1]=y>SPLIT&&(n=='shell'||x<90)?y+dy:y} at.needsUpdate=true; g.userData.fd=0; g.boundingSphere=null } M[n].geometry=g }
   for(const n in M)if(n!='shell'&&n!='base')M[n].position.y=dz;
   SCR.forEach(s=>{if(!s.cs)s.out.position.y=s.y+dz}); BRD.forEach(b=>b.position.y=ZB+dz); G.switch.children[0].position.y=dz; lead.forEach(l=>l.g.position.y=dz);
   SCR.forEach(s=>{if(s.bay)s.out.position.x=s.x-pull}); const qa=new THREE.Vector3(),mv=RT.a!=RT.b&&rt<1; cables.forEach(c=>{const A0=c.P[RT.a],B0=c.P[RT.b];c.pts.forEach((p,i)=>{p.lerpVectors(B0[0][i],B0[1][i],h);if(mv)p.lerp(qa.lerpVectors(A0[0][i],A0[1][i],h),1-rt)});c.L=lens(c.pts);c.D=c.L.at(-1)-c.body-6;c.m.copy(c.pts[0]);c.ring.position.copy(c.m).addScaledVector(c.f,-.5)}); LB.forEach(o=>o.p.copy(o.p0).setY(o.p0.y+dz)) }
@@ -206,14 +219,18 @@ let shown=S.mount, swapRise=true, bent=0; const showMount=()=>{for(const t in MT
 function flex(d){ if(Math.abs(d-bent)<1e-4)return; bent=d; ARMS.forEach(({a,l})=>{for(const [v,y,k] of l)a.setY(v,y+d*k);a.needsUpdate=true}) }
 function endSwap(){ halt(A.mt); A.mt.v=0; if(shown!=S.mount){shown=S.mount;showMount();wake()} }
 function setMount(t){ if(t==S.mount)return; S.mount=t; if(t!='snap'&&S.part=='cap')S.part='sled'; const cab=S.mode=='wiring'||cables.some(c=>c.a.v>0||live.has(c.a)); if(!(A.mt.v>0))swapRise=!cab&&S.mode!='explode'; let d=.05;
-  if(S.mode=='closed'){ if(S.shell!='off'){setShell('off');d=.6} view('mount',0,1.5) } else if(S.mode=='explode')endSwap(); if(shown!=t||A.mt.v>0)tween(A.mt,1,d,(swapRise?2.6:1)*(1-A.mt.v)+.01); save(); sync() }
+  if(S.mode=='closed'){ if(S.shell!='off')d=setShell('off')+.05; view('mount',0,1.5) } else if(S.mode=='explode')endSwap(); if(shown!=t||A.mt.v>0)tween(A.mt,1,d,(swapRise?2.6:1)*(1-A.mt.v)+.01); save(); sync() }
 function swapStep(){ if(A.mt.v>=1&&!live.has(A.mt)){shown=S.mount;showMount();tween(A.mt,0,.12,swapRise?2.8:1.1)} }
-// slide lock: a short stiff start while the click lets go, then free travel to the rear
-const back=u=>{u=clamp(u/.86);return u<.22?.7*smooth(u/.22):u<.3?.7+.9*(u-.22)/.08:1.6+1.9*smooth((u-.3)/.7)};
+// the spring fins on the base bend inward while the ribs pass
+function bendFins(d){ const g=M.base.geometry,u=g.userData; if(lockAt!='slide'||Math.abs((u.fd??0)-d)<1e-4)return; const o=u.b,a=g.attributes.position;
+  if(!u.fins){u.fins=[];for(let i=0;i<o.length/3;i++){const x=o[i*3],y=o[i*3+1],z=-o[i*3+2];if(x>32.4&&x<42.6&&y>3.05&&y<18.1&&((z>.5&&z<4.1)||(z>67.9&&z<71.5))){const w=(y-3)/15;u.fins.push([i,(z<36?-1:1)*w*w*(3-w)/2/.7])}}}
+  u.fd=d; for(const [i,w] of u.fins)a.setZ(i,o[i*3+2]+d*w); a.needsUpdate=true }
+let exBack=false;
 function pose(){ if(A.h.v!==hAt||A.bay.v!==bAt||A.rt.v!==rAt||lockAt!==lAt)applyShape(A.h.v,A.bay.v,A.rt.v); const e=A.ex.v, L=A.lift.v*130, up=Math.max(186*sub(e,.26,.56),L); 
-  const cs=Math.max(lin(e,0,.28),A.cs.v), sx=lockAt=='slide'?back(cs):0;
-  G.shell.position.set(sx,up+90*A.hide.v,0); G.cap.position.set(sx-46*sub(e,.48,.72)+1.9*A.press.v,up+90*A.hide.v,0); G.switch.position.set(sx-24*sub(e,.48,.72),up+90*A.hide.v,0);
-  G.gate.visible=A.bay.v>.02; for(const k in GATE)GATE[k].visible=k==gateAt; G.gate.position.set(-pull+62*sub(e,.3,.56)+110*A.gate.v,.46*up+(up<30?62*smooth(A.gate.v/.3):0),0);
+  const cs=Math.max(lin(e,0,.28),A.cs.v), eu=lin(e,.01,.19); if(eu<=0)exBack=false;else if(eu>=1)exBack=true; const sx=lockAt=='slide'?SLIDE*Math.max(A.cs.v,exBack?1-CLICK(1-eu):PUSH(eu)):0; bendFins(fin(sx));
+  if(up<.5&&S.shell!='off'&&A.gl.v<1&&!live.has(A.gl))A.gl.v=1;
+  G.shell.position.set(sx,up,0); G.cap.position.set(sx-46*sub(e,.48,.72)+1.9*A.press.v,up,0); G.switch.position.set(sx-24*sub(e,.48,.72),up,0);
+  G.gate.visible=A.bay.v>.02; for(const k in GATE)GATE[k].visible=k==gateAt; G.gate.position.set(-pull+62*sub(e,.3,.56)+110*A.gate.v,.46*up*A.gl.v+(up<30?62*smooth(A.gate.v/.3):0),0);
   const si=lin(e,.64,.9); w=A.mt.v, rise=swapRise?w:0, sw=lin(w,swapRise?.4:0,swapRise?.75:1), fo=Math.max(si,sw), far=si>0||swapRise?30:11;
   SCR.forEach(s=>{if(!s.cs)return screw(s,fo,far);s.out.visible=lockAt=='screws'&&(!s.bay||A.bay.v>.3);screw(s,cs,44)}); RIV.forEach(r=>r.m.position.z=far*smooth((fo-.3)/.7)+(r.pin?4*smooth(fo/.35):0)); { const d=far*smooth(fo); CAPS.forEach(c=>c.position.z=d); flex(.6*smooth((d-.15)/.35)*(1-smooth((d-3.4)/1.6))) }
   const board=Math.max(lin(e,.86,1),lin(rise,.7,1)); for(const i of [1,2]){const y=66*Math.max(sub(e,.36,.66),sub(rise,0,.36)),z=(i==1?24:-16)*Math.max(sub(e,.46,.68),sub(rise,.2,.42));G['sled'+i].position.set(0,y,z); const p=G['pi'+i];
@@ -333,4 +350,4 @@ $$('[data-lock]').forEach(b=>b.onclick=()=>setLock(b.dataset.lock)); $$('[data-b
   stage.addEventListener('pointerdown',e=>{if(e.button||!hit(e))return;e.stopPropagation();e.preventDefault();if(!S.button)return say('This is the look-only button. Choose Working to use it.');held=true;t0=performance.now();ctl.enabled=false;tween(A.press,1,0,.15,down);setTimeout(actuate,110)},true);
   addEventListener('pointerup',release); addEventListener('pointercancel',release); el.addEventListener('pointermove',e=>{if(!e.buttons)el.style.cursor=hit(e)?'pointer':''}) }
 A.btn.v=S.button?1:0; A.h.v=S.tall?1:0; A.bay.v=S.bay?1:0; RT.a=RT.b=wantRoute(); applyFil(); resize(); {const [p,t]=vw('front');cam.position.set(...p);ctl.target.set(...t);const k=Math.max(1,1.25/cam.aspect);cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);S.view='front'} setQuality(S.quality); sync(); $('#load').remove();
-window.__app={PW,LED,actuate,S,A,cables,lead,scene,R,cam,ctl,view,setMode,setShell,setQuality,setButton,setTall,setMount,setLock,setBay,setGate,setCables,GATE,HULL,applyShape,get sets(){return SET},get shown(){return shown},ARMS,CAPS,SCR,pickSet,floor,key,dome,frame,live,get ptOn(){return ptOn},get nS(){return nS},wake,G,M};
+window.__app={PUSH,CLICK,LIFT,LOWER,PW,LED,actuate,S,A,cables,lead,scene,R,cam,ctl,view,setMode,setShell,setQuality,setButton,setTall,setMount,setLock,setBay,setGate,setCables,GATE,HULL,applyShape,get sets(){return SET},get shown(){return shown},ARMS,CAPS,SCR,pickSet,floor,key,dome,frame,live,get ptOn(){return ptOn},get nS(){return nS},wake,G,M};

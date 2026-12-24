@@ -1,0 +1,114 @@
+# Build sheet
+
+This file has the full dimensions, wiring and print data. For an overview, see [README.md](README.md).
+
+Style A is the selected design. Styles B and C stay in `print/` and `models/` for reference. Nothing has been printed yet.
+
+Style A has two heights. The sled, pegs and button are the same for both. The shell and base are different, so do not mix them.
+
+| Height | STLs | Bottom cable bend radius |
+|---|---|---|
+| 125 mm (default) | `print/style-A/` | 17 mm for USB-C and HDMI, 16 mm for audio |
+| 117 mm (compact) | `print/style-A-117mm/` | 9.5 mm for USB-C and HDMI, 8 mm for audio |
+
+## Files
+- `docs/index.html`: interactive model of style A, with a height switch. `models/style-A.glb`: file for 3D Builds.
+- `print/test-print/`: print this first. `print/style-*/` and `print/shared/`: STLs, already in print orientation.
+- `case.py`: parametric source. `check.py`: interference checks. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate.
+
+## Dimensions (mm)
+| Item | Value | Status |
+|---|---|---|
+| Board outline, corner radius | 85 x 56, R3 | Verified: official drawing |
+| Mounting holes | 58 x 49 pattern, 3.5 from edges, dia 2.7, keep-out dia 6 | Verified |
+| USB-C, HDMI0, HDMI1, audio centres along long edge | 11.2, 26.0, 39.5, 54.0 | Verified (sums of drawing values) |
+| USB, USB, Ethernet centres along short edge | 9, 27, 45.75 | Verified |
+| Connector heights | USB 16, Ethernet 13.5, audio 6, USB-C 3.2, HDMI 3 | Verified |
+| Processor centre | 29.25, 32.5; height 2.4 | Verified |
+| Connector overhang and body outlines | USB/Ethernet about 3, audio 2.5, USB-C 1.2, HDMI 1.4 | Scaled from the drawing, not dimensioned |
+| RAM and other chip positions | See `case.py` | Scaled from the drawing |
+| Board thickness | 1.4 | ASSUMED: measure |
+| Solder tails under board | 3 maximum | ASSUMED: measure |
+| microSD position and overhang | Short edge, 2.5 overhang | ASSUMED |
+| Heat sink height | 8 above board surface (`SINK_H`) | ASSUMED: measure |
+| Plug housings | HDMI 13 x 9, USB-C 12 x 7, audio dia 10 | ASSUMED: compare with your cables |
+
+## Hardware (each case)
+- 6 x M2.5 x 8 mm pan-head machine screws, head diameter 5 mm maximum. Two hold each board. Two hold the shell.
+- 4 printed PCTG pegs. Two locate each board.
+- No inserts, magnets, or glue for the case. The printed holes are plain 2.1 mm pilot holes. The screws form the threads.
+- Phase 2 only: 1 x C&K 8225SHZBE switch (DPDT, momentary) with its nut, 4 female jumper leads of about 150 mm.
+
+## Material
+- PCTG: shell, base, two sleds, pegs, style A button, style B label plate.
+- PLA: style B number discs, style C wood-look panel. These parts fit mechanically.
+
+## Print settings (starting points)
+- 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid infill. Dry the PCTG.
+- No supports. The shell prints with its roof on the bed. Slot ends are short bridges.
+- Use a 5 mm brim on the base.
+- Print the pegs on their side, as supplied, 100 % infill. The layers then run along the peg.
+- `sled-print-2x.stl`: print two.
+- Style B label: import the three `label-*.stl` files together as one object with three parts. Only the first 0.6 mm uses three colors.
+
+## Front button in two phases
+The shell is the same for both phases. You do not print it again.
+
+**Phase 1: look only.** Print `accent-button-look-only.stl`. Push it into the front hole until it stops.
+The ribs are 6.9 mm in a 6.6 mm hole. This fit is not tested. If it is too tight, sand the ribs. If it is loose, increase `LOOK_RIB`.
+
+**Phase 2: working button.**
+1. Remove the shell. Push the look-only button out from inside with a rod of 5 mm or less.
+2. Solder one lead to each of terminals 1, 2, 4 and 5 of the switch.
+3. Put the switch in the boss from inside. Install the nut from the front.
+4. Print `accent-button-cap.stl`. Push it onto the plunger.
+5. Connect the leads:
+
+| Pi | Header pin | Switch terminal |
+|---|---|---|
+| Pi 1 | 5 (GPIO3) | 2 |
+| Pi 1 | 6 (GND) | 1 |
+| Pi 2 | 5 (GPIO3) | 5 |
+| Pi 2 | 6 (GND) | 4 |
+
+6. Before you connect the Pis, do a continuity test. Terminals 1-2 and 4-5 must close only when you press. There must be no connection between the two pairs.
+7. Add `dtoverlay=gpio-shutdown` to `/boot/firmware/config.txt` on each Pi.
+8. Run `rpi-eeprom-config` on each Pi. Make sure that it shows `WAKE_ON_GPIO=1`.
+
+One press shuts down both Pis. The next press starts them. The button does not cut the 5 V supply, so the red light stays on.
+If one Pi is on and the other is off, a press changes both. GPIO3 is also the I2C clock, so I2C on pins 3 and 5 is not available.
+ASSUMED: switch travel of about 2.3 mm. Measure it before you print the cap.
+
+## Cables
+- The USB-C, HDMI and audio ports point down. You can only get to them with the shell off.
+- Their cables stay connected and leave through the rear openings below the USB ports.
+- The 125 mm case has 17 mm bends for USB-C and HDMI, and 16 mm for audio.
+- The 117 mm case has tight bends: 9.5 mm and 8 mm. Use thin, flexible cables with short plugs.
+- USB and Ethernet connect from the rear with the shell on.
+
+## Test print
+1. Print `fit-and-port-test.stl`.
+2. Put a board on the four standoffs.
+3. Try the three pegs (2.35, 2.45, 2.55 mm). Select the peg that needs a light push. Set `PIN_D`.
+4. Install two screws in the small holes. Make sure that they form a thread and do not strip.
+5. Make sure that USB and Ethernet go through the rear gauge.
+6. Make sure that each notch on the long edge aligns with a port centre.
+7. Slide the short groove gauge on the plate edge. It must move freely.
+8. Measure the heat sinks from the board surface. Set `SINK_H` if the height is more than 8 mm.
+
+## Assembly
+1. Put a board on a sled. Install the two pegs, then the two screws.
+2. Lower each sled into its grooves.
+3. Connect the bottom cables. Route them out the rear.
+4. Phase 2 only: connect the four button leads.
+5. Lower the shell. Install the two side screws.
+6. Connect the rear cables.
+
+To remove a board, remove the shell first. The cables can stay connected. In phase 2, lift the shell slowly and disconnect the button leads. Then disconnect that Pi and lift its sled. The other Pi can continue to run.
+To get to a microSD card, remove the shell. The card is at the open front.
+
+## Temperature estimate
+Chip = room + air rise in case + R x P. R = 7.7 K/W at 6.4 W, scaled by P^-0.2.
+R comes from the "Heatsink" row of Raspberry Pi's thermal white paper (70-75 C load), with a 23 C room and 6.4 W assumed.
+Ranges are the 10th to 90th percentile of 4,000 cases that vary R (+/-12 %), vent flow, air mixing, and wall loss.
+Values above 80 C show unthrottled demand. The real chip lowers its clock instead. See `thermal-results.txt`.

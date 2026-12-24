@@ -1,0 +1,321 @@
+"""Fanless dual Raspberry Pi 4B case. Units mm. X=depth (front->rear), Y=across, Z=up.
+Board x -> X, board y -> Z, components face -Y. Run: .venv/bin/python case.py"""
+import numpy as np, trimesh, os, json, math
+from manifold3d import Manifold as M, CrossSection as CS, JoinType
+import manifold3d
+from matplotlib.textpath import TextPath
+from matplotlib.font_manager import FontProperties
+# ---------------- parameters ----------------
+SINK_H   = 8.0    # heat sink reserve above board surface (ASSUMED height)
+SINK_AIR = 4.0    # minimum free air beyond the reserve (checked)
+PCB_T    = 1.4    # ASSUMED (not on drawing)
+STANDOFF = 5.0    # underside gap; solder tails ASSUMED <= 3
+SLED_T   = 3.0
+PITCH    = 35.0
+YA       = 22.0   # component face of board A from inner wall
+ZB       = 48.0   # height of the port edge: 42 mm below audio jack for plugs
+FIT      = 0.2    # sliding clearance per side
+PIN_D    = 2.45   # printed peg; tune with the test print
+WALL     = 3.0
+SCREW_PILOT, SCREW_CLR = 2.1, 2.9
+X0, X1   = -11.0, 86.0       # cavity
+XR       = 88.4              # rear outer face
+YIN      = YA+PITCH+15       # cavity width (72)
+ZF, ZRI, ZTOP = 3.0, 114.0, 117.0
+RAISE    = {'A':8.0,'A look-only button':8.0}         # extra height under the boards, for gentler bottom-cable bends (A-117mm, B, C: 0)
+DZ       = 0.0
+def set_raise(style):        # moves boards, sleds, posts, roof and button together
+    global DZ,ZB,ZRI,ZTOP,BTN_Z
+    DZ=RAISE.get(style,0.0); ZB,ZRI,ZTOP,BTN_Z=48.0+DZ,114.0+DZ,117.0+DZ,105.6+DZ
+YP = [YA, YA+PITCH]
+HOLES = [(3.5,3.5),(61.5,3.5),(3.5,52.5),(61.5,52.5)]   # official drawing
+PINS, SCREWS = [HOLES[0],HOLES[3]], [HOLES[1],HOLES[2]]
+SEG=48
+# ---------------- helpers ----------------
+def box(x0,x1,y0,y1,z0,z1): return M.cube((x1-x0,y1-y0,z1-z0)).translate((x0,y0,z0))
+def U(l): 
+    return M.batch_boolean(l, __import__('manifold3d').OpType.Add) if l else M()
+def cylY(x,z,y0,y1,d,seg=SEG): return M.cylinder(y1-y0,d/2,d/2,seg).rotate((-90,0,0)).translate((x,y0,z))
+def cylX(y,z,x0,x1,d,d2=None): return M.cylinder(x1-x0,d/2,(d2 or d)/2,SEG).rotate((0,90,0)).translate((x0,y,z))
+def rrect(x0,x1,y0,y1,r):
+    return CS.square((x1-x0-2*r,y1-y0-2*r)).offset(r,JoinType.Round,2.0,96).translate((x0+r,y0+r)) if r>0 else CS.square((x1-x0,y1-y0)).translate((x0,y0))
+def rr2(x0,x1,y0,y1,rf,rb):   # rounded rect, front (x0) and rear (x1) radii
+    c=lambda x,y,r: CS.circle(r,96).translate((x,y))
+    return CS.batch_hull([c(x0+rf,y0+rf,rf),c(x0+rf,y1-rf,rf),c(x1-rb,y0+rb,rb),c(x1-rb,y1-rb,rb)])
+def cavity(st,g=0):           # inner outline, shrunk by g
+    return rr2(X0+g,X1-g,g,YIN-g,max(st['ri']-g,.5),max(min(st['ri'],2.5)-g,.5))
+def stad(cx,cy,w,h):   # stadium section
+    r=min(w,h)/2-1e-3; return rrect(cx-w/2,cx+w/2,cy-h/2,cy+h/2,r)
+def onY(cs,y0,y1):     # section (X,Z) -> prism along Y
+    return cs.extrude(y1-y0).rotate((90,0,0)).translate((0,y1,0))
+def onX(cs,x0,x1):     # section (Y,Z) -> prism along X
+    return cs.extrude(x1-x0).transform([[0,0,1,x0],[1,0,0,0],[0,1,0,0]])
+def text(s,size,weight='bold'):
+    p=TextPath((0,0),s,size=size,prop=FontProperties(family='DejaVu Sans',weight=weight))
+    c=CS.even_odd([np.array(q[:-1] if np.allclose(q[0],q[-1]) else q) for q in p.to_polygons()])
+    b=c.bounds(); return c.translate((-(b[0]+b[2])/2,-(b[1]+b[3])/2))
+def poly(pts): return CS.non_zero([np.array(pts,float)])
+# ---------------- reference board (display + checks) ----------------
+def board(yp):
+    def c(x0,x1,z0,z1,h,y=0): return box(x0,x1,yp-h,yp-y,ZB+z0,ZB+z1)
+    pcb=onY(rrect(0,85,0,56,3),yp,yp+PCB_T).translate((0,0,ZB))
+    for h in HOLES: pcb-=cylY(h[0],ZB+h[1],yp-1,yp+3,2.7)
+    metal=[c(66.6,88,37.95,53.5,13.5),c(70.5,88,20.4,33.6,16),c(70.5,88,2.4,15.6,16),
+           c(6.9,15.5,-1.2,6.2,3.2),c(22.9,29.1,-1.4,6.5,3),c(36.4,42.6,-1.4,6.5,3)]
+    dark=[c(50.5,57.5,0,12.5,6),cylZ(54,yp-3,ZB-2.5,ZB,6),c(7.1,57.9,50,55,8.5),
+          c(1.5,5.5,16.8,39.2,5.5),c(45,49,.3,22.7,5.5),
+          c(-2.5,12,22.5,33.5,-PCB_T-.2,-PCB_T-1.2)]   # microSD, underside, ASSUMED
+    chips=[c(21.75,36.75,25,40,2.4),c(39,50.5,25,40,1.2),c(55.5,61.5,35,41,1),c(55.5,63.5,20,28,1)]
+    tails=[c(68,80,2.5,53.5,-PCB_T,-PCB_T-3)]   # solder tail zone ASSUMED
+    def sink(cx,cz,w,d,b):
+        s=c(cx-w/2,cx+w/2,cz-d/2,cz+d/2,b+1.5,b)
+        n=int(w//2.8); 
+        for i in range(n):
+            x=cx-w/2+(w-1.1)*i/(n-1); s+=c(x,x+1.1,cz-d/2,cz+d/2,SINK_H,b+1.4)
+        return s
+    sinks=[sink(29.25,32.5,14,14,2.4),sink(44.75,32.5,10,14,1.2),sink(58.5,38,9,9,1),sink(59.5,24,9,9,1)]
+    reserve=[c(22.25,36.25,25.5,39.5,SINK_H),c(39.75,49.75,25.5,39.5,SINK_H),c(54,63,33.5,42.5,SINK_H),c(55,64,19.5,28.5,SINK_H)]
+    return dict(pcb=pcb,metal=U(metal),dark=U(dark),chips=U(chips),sinks=U(sinks),reserve=U(reserve),tails=U(tails))
+def cylZ(x,y,z0,z1,d): return M.cylinder(z1-z0,d/2,d/2,SEG).translate((x,y,z0))
+def plugs(yp):   # plug housing envelopes, all at once (ASSUMED sizes)
+    L=40
+    return dict(
+      usbc=box(11.2-6,11.2+6,yp-1.6-3.5,yp-1.6+3.5,ZB-1.2-L,ZB-1.2),
+      hdmi0=box(26-6.5,26+6.5,yp-1.5-4.5,yp-1.5+4.5,ZB-1.4-L,ZB-1.4),
+      hdmi1=box(39.5-6.5,39.5+6.5,yp-1.5-4.5,yp-1.5+4.5,ZB-1.4-L,ZB-1.4),
+      audio=cylZ(54,yp-3,ZB-2.5-L,ZB-2.5,10),
+      usbL=box(88.05,128,yp-17.5,yp-.2,ZB+9-8,ZB+9+8), usbR=box(88.05,128,yp-17.5,yp-.2,ZB+27-8,ZB+27+8),
+      rj45=box(88.05,128,yp-15.5,yp+.5,ZB+45.75-8,ZB+45.75+8))
+# ---------------- shared internals ----------------
+def sled(yp):
+    y0,y1=yp+PCB_T+STANDOFF, yp+PCB_T+STANDOFF+SLED_T
+    s=onY(rrect(-6.6,83,44+DZ,107+DZ,1.5),y0,y1)
+    s-=onY(rrect(-20,54.5,ZB+15,ZB+42,3),y0-1,y1+1)      # air window + microSD finger notch
+    s-=onY(rrect(11,54.5,57.5+DZ,95+DZ,3),y0-1,y1+1)
+    s-=onY(rrect(68,79,57.5+DZ,95+DZ,3),y0-1,y1+1)
+    for h in HOLES: s+=cylY(h[0],ZB+h[1],yp+PCB_T,y0+.1,6)
+    for h in SCREWS: s-=cylY(h[0],ZB+h[1],yp-1,y1+1,SCREW_PILOT)
+    for h in PINS:   s-=cylY(h[0],ZB+h[1],yp-1,y1+1,2.5)
+    return s
+def pin(d=PIN_D,length=None):   # printed lying down: layers run along the shank. axis = +Y from y=0 (under head)
+    L=length or PCB_T+STANDOFF+SLED_T-.2
+    p=cylY(0,0,0,L-.6,d)+M.cylinder(.6,d/2,d/2-.35,SEG).rotate((-90,0,0)).translate((0,L-.6,0))+cylY(0,0,-1.6,0,5)
+    return p^box(-5,5,-5,40,-d/2+.2,d/2+2)
+def screwpart(x,y,z,dirn):  # M2.5x8 pan head display, axis +/-Y, y = under-head plane
+    s=cylY(0,0,0,8,2.4)+M.batch_hull([cylY(0,0,-1.0,0,4.8),cylY(0,0,-1.45,-1,4.4),cylY(0,0,-1.7,-1.4,3.7)])-box(-1.8,1.8,-2,-1,-.35,.35)-box(-.35,.35,-2,-1,-1.8,1.8)
+    if dirn<0: s=s.rotate((0,0,180))
+    return s.translate((x,y,z))
+SX,SZ=71,9.5   # case screw position
+def chassis(style):
+    b=style['base_cs'].extrude(ZF)
+    lip=(cavity(style,.25)-cavity(style,2.25)).extrude(6)
+    for yp in YP: lip-=box(80,100,yp-19,yp+2.6,ZF,20)
+    b+=lip
+    for yp in YP:
+        g0,g1=yp+PCB_T+STANDOFF-FIT, yp+PCB_T+STANDOFF+SLED_T+FIT
+        b+=onY(poly([(85.6,0),(85.6,104+DZ),(72,104+DZ),(45,0)]),g1,g1+2.4)
+        b+=onY(poly([(-9,0),(-9,64+DZ),(-2,64+DZ),(14,0)]),g1,g1+2.4)
+        b+=box(80.6,85.6,g0-2.4,g1+.1,0,104+DZ)-box(70,83.2,g0,g1,44+DZ,200)
+        b+=box(-9,-3.6,g0-2.4,g1+.1,0,64+DZ)-box(-6.8,5,g0,g1,44+DZ,200)
+    b+=box(SX-5,SX+5,.25,10,0,SZ+5)+box(SX-5,SX+5,YIN-10,YIN-.25,0,SZ+5)
+    b-=cylY(SX,SZ,-1,9,SCREW_PILOT)+cylY(SX,SZ,YIN-9,YIN+1,SCREW_PILOT)
+    # tongue slot for the shell's rear centre strip
+    b-=box(85.75,87.45,YP[0]+3.5,YP[1]-20,.8,ZF+.01)
+    return b
+def shell(style,vents):
+    s=style['outer']-cavity(style).extrude(ZRI-ZF+.01).translate((0,0,ZF-.01))
+    for yp in YP: s-=box(X1-6,XR+20,yp-19,yp+2.6,-1,ZB+57)
+    s-=vents
+    for yp in YP:   # hold-down ribs over the sleds
+        y=yp+PCB_T+STANDOFF
+        for x in (4,64): s+=box(x,x+10,y,y+SLED_T,107.4+DZ,ZRI+.5)
+    s+=box(X1+.05,87.2,YP[0]+3.8,YP[1]-20.3,1,ZF+1)       # rear tongue
+    s-=cylY(SX,SZ,-20,YIN+20,SCREW_CLR)+cylY(SX,SZ,-20,-1.5,5.8)+cylY(SX,SZ,YIN+1.5,YIN+20,5.8)
+    return s
+def prism(csf,prof):  # stack convex slices (inset,z)
+    pts=[]
+    for i,z in prof:
+        for p in csf(i).to_polygons()[0]: pts.append((p[0],p[1],z))
+    return M.hull_points(np.array(pts))
+AREA={}
+def vent_group(n,cs_list): AREA[n]=AREA.get(n,0)+sum(c.area() for c in cs_list)
+def sides(cs_list,depth=None):
+    c=CS.batch_boolean(cs_list,__import__('manifold3d').OpType.Add) if len(cs_list)>1 else cs_list[0]
+    if depth: return onY(c,-10,-WALL+depth)+onY(c,YIN+WALL-depth,YIN+10)
+    return onY(c,-10,2)+onY(c,YIN-2,YIN+10)
+def near_screw(x,z,r): return abs(x-SX)<r+4.2 and abs(z-SZ)<r+4.2
+def roof(cs_list): 
+    return CS.batch_boolean(cs_list,__import__('manifold3d').OpType.Add).extrude(20).translate((0,0,ZRI-1))
+def front(cs_list,x0=-30,x1=X0+1): return onX(CS.batch_boolean(cs_list,__import__('manifold3d').OpType.Add),x0,x1)
+# ---------------- styles ----------------
+# front power button: C&K 8225SHZBE (DPDT momentary). Body 12.70 x 11.43 x 10.41, terminals 3.94,
+# 1/4-40 bushing 6.35 long, plunger dia 3.10 x 5.54 (datasheet p. A-28). Body face seats at X=BX.
+BX, BTN_Y, BTN_Z = -4.0, 6.3, 105.6
+set_raise('A')
+def switch():
+    s=box(BX,BX+10.41,BTN_Y-5.715,BTN_Y+5.715,BTN_Z-6.35,BTN_Z+6.35)
+    s+=cylX(BTN_Y,BTN_Z,BX-6.35,BX+.1,6.3)+cylX(BTN_Y,BTN_Z,BX-6.35-5.54,BX,3.1)+cylX(BTN_Y,BTN_Z,BX-6.2,BX-4.02,9.1)
+    for y in (-2.415,2.415):
+        for z in (-4.7,0,4.7): s+=box(BX+10.3,BX+14.35,BTN_Y+y-1,BTN_Y+y+1,BTN_Z+z-.38,BTN_Z+z+.38)
+    return s
+LOOK_RIB=6.9   # rib diameter of the look-only button in the 6.6 hole: light press fit, tune with sandpaper
+def look_only(y,z,face,rib):
+    """Same face and height as the working cap. Bottoms on the pocket floor; push out from inside through the hole."""
+    s=face+cylX(y,z,-16.5,BX-4,11.2)+cylX(y,z,BX-4.1,BX-.2,6.3)
+    r=(cylX(y,z,BX-4.1,BX-1.2,rib)+cylX(y,z,BX-1.2,BX-.2,rib,6.2))^(box(-20,0,y-.4,y+.4,z-5,z+5)+box(-20,0,y-5,y+5,z-.4,z+.4))
+    return s+r
+def style_A(button=True):
+    f=lambda i: rrect(-14+i,XR-i,-3+i,YIN+3-i,2.5)
+    st=dict(ri=2.5,outer=prism(f,[(0,ZF),(0,ZTOP-.8),(.8,ZTOP)]),base_cs=f(0))
+    P=6.6; xs=[37.5+P*(i-6.5) for i in range(14)]; ys=[36+P*(i-4.5) for i in range(10)]
+    circ=lambda a,b:CS.circle(2.5,32).translate((a,b))
+    top=[circ(x,y) for x in xs for y in ys]
+    up=[circ(x,92.4+DZ+P*k) for x in xs for k in range(3)]
+    rows=6 if DZ>=6.6 else 5
+    lo=[circ(x,12+P*k) for x in xs for k in range(rows) if not near_screw(x,12+P*k,2.5)]
+    fr=[circ(y,12+P*k) for y in ys for k in range(rows)]
+    vent_group('A_roof',top); vent_group('A_up',up*2); vent_group('A_low',lo*2+fr)
+    v=roof(top)+sides(up)+sides(lo)+front(fr)
+    dy,dz=ys[0],92.4+DZ+2*P
+    assert abs(dy-BTN_Y)<.01 and abs(dz-BTN_Z)<.01
+    # one shell for both button versions, so the switch can be added later without a reprint
+    st['shell']=shell(st,v)+box(X0-.5,BX,-.5,13.2,BTN_Z-7.2,ZRI+.5)-cylX(dy,dz,-30,BX-4,11.6)-cylX(dy,dz,-30,BX+1,6.6)
+    face=cylX(dy,dz,-17.0,-16.5,10.2,11.2)
+    if button:
+        cap=cylX(dy,dz,-16.5,-13.0,11.2)+face-cylX(dy,dz,-15.92,-12,3.15)
+        st['accents']=[('accent-button-cap',cap,'PCTG'),('switch',switch(),None,'#30343a')]
+    else: st['accents']=[('accent-button-look-only',look_only(dy,dz,face,LOOK_RIB),'PCTG')]
+    st['colors']=dict(shell='#e9e6dc',base='#c9c6bc',accent='#4f7a52',sled='#d8d5cb'); return st
+def style_B():
+    f=lambda i: rr2(-14+i,XR-i,-3+i,YIN+3-i,8-i,4-i)
+    st=dict(ri=5,outer=prism(f,[(0,ZF),(0,ZTOP-2.4),(2.4,ZTOP)]),base_cs=rrect(-17,XR+.6,-6,YIN+6,10))
+    xs=[-2+10*i for i in range(9)]
+    top=[stad(x,y,6,29) for x in xs for y in (18.5,53.5)]
+    up=[stad(x,100,6,16) for x in xs]
+    lo=[stad(x,(23.5 if x<60 else 29),6,(29 if x<60 else 18)) for x in xs]
+    fr=[stad(y,17,6,16) for y in (11,21,31,41,51,61)]
+    vent_group('B_roof',top); vent_group('B_up',up*2); vent_group('B_low',lo*2+fr)
+    v=roof(top)+sides(up)+sides(lo)+front(fr)
+    # inlaid label plate, printed face down (3 colours, first 0.6 mm only). PCTG: it sits near Pi 1's sinks
+    acc=[]; y0=-WALL-.8
+    v+=onY(rrect(-2,80,45,87,5),-10,-WALL+1.2)
+    plate=onY(rrect(-1.8,79.8,45.2,86.8,4.8),y0,-WALL+1.1)
+    for x in (4,74):
+        v+=cylY(x,66,-10,2,6); plate+=cylY(x,66,-WALL+1,.6,5.95)
+    g=text('2×Pi4',15).translate((28,74))
+    for x,t in ((11.2,'PWR'),(26,'HDMI0'),(39.5,'HDMI1'),(54,'A/V')):
+        g+=text(t,3.9 if len(t)<5 else 3.3).translate((x,57)); g+=poly([(x-2.4,53),(x+2.4,53),(x,48.5)])
+    ar=poly([(65.5,62),(70.5,62),(70.5,71),(75,71),(68,81),(61,71),(65.5,71)])
+    g=onY(g,y0,y0+.6); ar=onY(ar,y0,y0+.6)
+    acc+=[('label-plate',plate-g-ar,'PCTG','#26292b'),('label-text',g,'PCTG','#e8e9e6'),('label-arrow',ar,'PCTG','#ff5a1f')]
+    for k,yp in enumerate(YP):
+        cy=yp-3.5
+        v+=cylX(cy,44,-30,0,12)+cylX(cy,44,-14.01,-12.6,26.4)
+        d=cylX(cy,44,-15.2,-12.7,26)+(cylX(cy,44,-12.8,-10,11.9,11.7))
+        num=text(str(2-k),17).mirror((1,0)).translate((cy,44))
+        d-=onX(num,-20,-14.2)
+        acc.append((f'disc-{2-k}',d,'PLA'))
+    st['shell']=shell(st,v); st['accents']=acc
+    st['colors']=dict(shell='#dcdedb',base='#ff5a1f',accent='#ff5a1f',sled='#9ea3a3'); return st
+def style_C():
+    XFc=-17
+    f=lambda i: rr2(XFc+i,XR-i,-3+i,YIN+3-i,14-i,5-i)
+    r=9; prof=[(0,ZF)]+[(r*(1-math.cos(t)),ZTOP-r*(math.sin(math.pi/4)-math.sin(t))) for t in np.linspace(0,math.pi/4,9)]
+    st=dict(ri=7.5,outer=prism(f,prof),base_cs=f(0))
+    P=4.8; W=2.4; xs=[37.0+P*(i-8) for i in range(17)]
+    top=[stad(x,y,W,30) for x in xs for y in (19,53)]
+    up=[stad(x,93,W,26) for x in xs]
+    lo=[stad(x,(26 if not near_screw(x,SZ,1) else 31),W,(36 if not near_screw(x,SZ,1) else 26)) for x in xs]
+    vent_group('C_roof',top); vent_group('C_up',up*2); vent_group('C_low',lo*2)
+    groove=[stad(x,(8+106)/2,W,98) if not near_screw(x,SZ,1) else stad(x,(18+106)/2,W,88) for x in xs]
+    v=roof(top)+sides(up)+sides(lo)+sides(groove,1.2)
+    # dovetail channel, open at the bottom; base plate retains the wood-look panel
+    def dove(g): # section in X,Y
+        return poly([(XFc-.01,36-22-g),(XFc-.01,36+22+g),(XFc+3+g,36+24+g),(XFc+3+g,36-24-g)])
+    v+=dove(.2).extrude(83-ZF+1).translate((0,0,ZF-1))
+    st['shell']=shell(st,v)
+    pnl=dove(0).extrude(79.6).translate((0,0,ZF+.1))
+    for y in range(18,58,6): pnl-=box(XFc-1,XFc+.7,y-.4,y+.4,0,90)   # plank grooves
+    st['accents']=[('wood-panel',pnl,'PLA')]
+    st['colors']=dict(shell='#1c1c1d',base='#1c1c1d',accent='#a8703f',sled='#2b2b2d'); return st
+STYLES={'A-117mm':('Rams grid, compact',style_A),'A':('Rams grid',style_A),'B':('Teenage',style_B),'C':('Terra slats',style_C)}
+# ---------------- test print ----------------
+def coupon():
+    # board plane = XY here. plate 3, bosses 5: same as the sled
+    p=rrect(-4,83,-4,58,2).extrude(3)-rrect(10,55,10,46,3).extrude(9).translate((0,0,-3))-rrect(67,79,10,46,3).extrude(9).translate((0,0,-3))
+    for h in HOLES: p+=M.cylinder(5.1,3,3,SEG).translate((h[0],h[1],2.9))
+    for h in SCREWS: p-=M.cylinder(20,SCREW_PILOT/2,SCREW_PILOT/2,SEG).translate((h[0],h[1],-1))
+    for h in PINS: p-=M.cylinder(20,1.25,1.25,SEG).translate((h[0],h[1],-1))
+    # rear window gauge at the true shell position (x 86-88.4)
+    p+=box(82,88.4,-4,60,0,3)+box(86,88.4,-4,60,0,8+PCB_T-2.6)+box(86,88.4,57,60,0,8+PCB_T+19)
+    for x in (11.2,26,39.5,54): p-=poly([(x-1.5,-5),(x+1.5,-5),(x,-1.5)]).extrude(9).translate((0,0,-1))
+    return p
+def groove_gauge():
+    w=SLED_T+2*FIT
+    return box(0,8,0,w+4.8,0,15)-box(2.4,9,2.4,2.4+w,-1,16)
+# ---------------- export ----------------
+def tm(m):
+    q=m.to_mesh(); return trimesh.Trimesh(q.vert_properties[:,:3],q.tri_verts,process=False)
+def onbed(m): 
+    b=m.bounding_box(); return m.translate((-(b[0]+b[3])/2,-(b[1]+b[4])/2,-b[2]))
+def hexrgb(h): return [((v+.055)/1.055)**2.4 if v>.04 else v/12.92 for v in (int(h[i:i+2],16)/255 for i in (1,3,5))]+[1.0]
+def build(styles=None):
+    out={}
+    for k,(name,fn) in (styles or STYLES).items():
+        set_raise(k); st=fn(); parts=[('shell',st['shell'],st['colors']['shell']),('base',chassis(st),st['colors']['base'])]
+        for i,yp in enumerate(YP):
+            parts.append((f'sled-{i+1}',sled(yp),st['colors']['sled']))
+            for j,h in enumerate(PINS): parts.append((f'pin-{i+1}{j+1}',pin().translate((h[0],yp,ZB+h[1])),st['colors']['accent']))
+            for j,h in enumerate(SCREWS): parts.append((f'screw-{i+1}{j+1}',screwpart(h[0],yp,ZB+h[1],1),'#b9bcc0'))
+        parts.append(('screw-case-1',screwpart(SX,-1.5,SZ,1),'#b9bcc0')); parts.append(('screw-case-2',screwpart(SX,YIN+1.5,SZ,-1),'#b9bcc0'))
+        for a in st['accents']: parts.append((a[0],a[1],a[3] if len(a)>3 else st['colors']['accent']))
+        out[k]=parts
+        if k=='A-117mm': AREA.update({k+q:AREA.pop('A'+q) for q in ('_roof','_up','_low')})
+    set_raise('A'); return out
+if __name__=='__main__':
+    os.makedirs('models',exist_ok=True)
+    allp=build(); BC=dict(pcb='#1f6b3a',metal='#c3c7cb',dark='#1b1b1d',chips='#3a3a3e',sinks='#4a4d52')
+    for k,parts in allp.items():
+        set_raise(k); d=f'print/style-{k}'; os.makedirs(d,exist_ok=True)
+        for n,m,c in parts:
+            if n.startswith(('screw','switch')) or (n.startswith('pin')) or n=='sled-2': continue
+            if n.startswith('label'):
+                tm(m.translate((-39,3.8,-66)).rotate((90,0,0))).export(f'{d}/{n}.stl'); continue
+            if n=='shell': p=m.rotate((180,0,0))
+            elif n=='sled-1': p=m.rotate((-90,0,0))
+            elif n=='base': p=m
+            elif n=='wood-panel': p=m.rotate((0,90,0))
+            else: p=m.rotate((0,-90,0))    # face discs down
+            tm(onbed(p)).export(f"{d}/{n.replace('sled-1','sled-print-2x')}.stl")
+        sc=trimesh.Scene()
+        def add(n,m,c,metal=0.0,rough=.75):
+            t=tm(m); t.unmerge_vertices()
+            t.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=n,baseColorFactor=hexrgb(c),metallicFactor=metal,roughnessFactor=rough))
+            t.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); t.apply_scale(.001)
+            sc.add_geometry(t,node_name=n,geom_name=n)
+        for n,m,c in parts: add(n,m,c)
+        for i,yp in enumerate(YP):
+            for n,m in board(yp).items():
+                if n in BC: add(f'pi{i+1}-{n}',m,BC[n])
+        sc.export(f'models/style-{k}.glb')
+        tm(U([m for n,m,c in parts])).export(f'models/style-{k}-assembled.stl')
+    set_raise('A'); keep=dict(AREA); look=style_A(False)['accents'][0][1]; AREA.clear(); AREA.update(keep)
+    tm(onbed(look.rotate((0,-90,0)))).export('print/style-A/accent-button-look-only.stl')
+    if 'A-117mm' in allp: tm(onbed(look.rotate((0,-90,0)))).export('print/style-A-117mm/accent-button-look-only.stl')
+    # compact geometry for the viewer, three.js axes (x, z, -y)
+    import base64
+    def pk(m):
+        q=m.to_mesh(); v=q.vert_properties[:,:3][:,[0,2,1]]*np.array([1,1,-1]); 
+        return dict(p=base64.b64encode(v.astype('<f4').tobytes()).decode(),i=base64.b64encode(q.tri_verts.astype('<u4').tobytes()).decode(),cm3=round(m.volume()/1000,1))
+    g={n:pk(m) for n,m,c in allp['A'] if n!='switch'}; g['accent-button-look-only']=pk(look)
+    json.dump(dict(tall=g,low={n:pk(m) for n,m,c in allp['A-117mm'] if n in('shell','base')}),open('web/geom.json','w'))
+    os.makedirs('print/shared',exist_ok=True); os.makedirs('print/test-print',exist_ok=True)
+    pins=U([pin().translate((9*i,0,0)) for i in range(6)]); tm(onbed(pins)).export('print/shared/pins-4-plus-2-spare.stl')
+    ps=[pin(d).translate((9*i,0,d/2-.2)) for i,d in enumerate((2.35,2.45,2.55))]
+    tp=onbed(coupon())+onbed(U(ps)).translate((-20,42,0))+onbed(groove_gauge()).translate((25,42,0))
+    tm(tp).export('print/test-print/fit-and-port-test.stl')
+    json.dump(AREA,open('models/vent_area_mm2.json','w'))
+    for k,parts in allp.items():
+        for n,m,c in parts:
+            if n[:3] in('she','bas','sle','woo','dis','acc'): print(k,n,'vol cm3 %.1f'%(m.volume()/1000),'pieces',len(m.decompose()),[round(b,1) for b in m.bounding_box()])
+    print(AREA)

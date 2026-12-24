@@ -1,0 +1,23 @@
+# tools and dependencies
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+
+# build output that the scripts make again
+viewer.html
+web/out.js
+web/routes.json
+web/server.pid
+models/*-assembled.stl
+
+# third-party datasheets and photos, and the scripts that only read them
+ref/
+components.py
+pdf.py
+
+# local
+.DS_Store
+.claude/
+.env*
+*.log

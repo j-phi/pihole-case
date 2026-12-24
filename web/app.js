@@ -1,0 +1,277 @@
+import * as THREE from 'three';
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
+import {toCreasedNormals} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {routes,leads,YP,ZB,ZLOW,BTN} from './cables.js';
+import {boardMaterials,makeBoard,kit,finish} from './board.js';
+import GEOM from './geom.json';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const v3=([x,y,z])=>new THREE.Vector3(x,z,-y), clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const smooth=x=>{x=clamp(x);return x*x*x*(x*(6*x-15)+10)}, sub=(e,a,b)=>smooth((e-a)/(b-a));
+import {SETS,getSet,REF} from './sets.js';
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---------------- renderer, light ----------------
+const stage=$('#stage'), BG='#d6d6d1';
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); stage.prepend(R.domElement);
+R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.02; R.shadowMap.type=THREE.PCFShadowMap;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(BG);
+const envTex=(()=>{ // studio: soft overhead panel, two side strips
+  const W=512,H=256,d=new Float32Array(W*H*4); for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=j/H,u=i/W; const up=v; let L=.28+.5*smooth((up-.25)/.6); // j=0 is the bottom
+    const pan=(u0,u1,v0,v1,k)=>{const e=.02;L+=k*smooth((u-u0)/e)*smooth((u1-u)/e)*smooth((v-v0)/e)*smooth((v1-v)/e)};
+    pan(.05,.95,.86,1.1,3.2);pan(.1,.24,.5,.8,5);pan(.56,.66,.45,.82,3.2);pan(.8,.9,.55,.74,2.2); const o=(j*W+i)*4;d[o]=L*1.01;d[o+1]=L;d[o+2]=L*.985;d[o+3]=1}
+  const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat,THREE.FloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=THREE.RepeatWrapping;t.needsUpdate=true;return t})();
+const pmrem=new THREE.PMREMGenerator(R).fromEquirectangular(envTex).texture; scene.environment=pmrem; scene.environmentIntensity=.5;
+const key=new THREE.DirectionalLight('#fff6ea',3.1); key.position.set(-190,330,250); key.target.position.set(40,60,-36); scene.add(key,key.target); key.castShadow=true;
+Object.assign(key.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:50,far:900}); key.shadow.bias=-.0003; key.shadow.normalBias=.35;
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.3})); floor.rotation.x=-Math.PI/2; floor.position.y=-.05; floor.receiveShadow=true; scene.add(floor);
+const dome=new THREE.DirectionalLight('#eef2f6',0); dome.target.position.set(40,50,-36); dome.castShadow=true; dome.visible=false; Object.assign(dome.shadow.camera,{left:-230,right:230,top:230,bottom:-230,near:50,far:900}); dome.shadow.mapSize.set(2048,2048); dome.shadow.bias=-.0004; dome.shadow.normalBias=.45; scene.add(dome,dome.target);
+const cam=new THREE.PerspectiveCamera(27,1,6,9000); const ctl=new OrbitControls(cam,R.domElement); ctl.enableDamping=true; ctl.dampingFactor=.09; ctl.minDistance=60; ctl.maxDistance=1300; ctl.maxPolarAngle=1.72;
+// ---------------- filaments ----------------
+const FIL={
+  pctg:{name:'PCTG',rho:1.23,soft:'64–76 °C',warm:true,p:{roughness:.36,clearcoat:.18,clearcoatRoughness:.35}},
+  pctgT:{name:'PCTG translucent',rho:1.23,soft:'64–76 °C',warm:true,p:{roughness:.22,clearcoat:.4,clearcoatRoughness:.2,opacity:.52}},
+  plaM:{name:'PLA matte',rho:1.32,soft:'about 57 °C',p:{roughness:.93}},
+  pla:{name:'PLA',rho:1.24,soft:'about 57 °C',p:{roughness:.5}},
+  silk:{name:'PLA silk',rho:1.24,soft:'about 57 °C',p:{roughness:.27,metalness:.42}},
+  wood:{name:'PLA wood',rho:1.2,soft:'about 57 °C',wood:1,p:{roughness:.88}}};
+const PARTS={shell:{n:'Shell',k:/^shell/,ax:[0,1,0]},base:{n:'Base',k:/^base/,ax:[0,1,0]},sled:{n:'Sleds',k:/^sled/,ax:[0,0,1]},pin:{n:'Pegs',k:/^pin/,ax:[0,1,0]},accent:{n:'Button',k:/^accent/,ax:[1,0,0]}};
+const COL=[['Off-white','#e9e6dc'],['Light gray','#c9c6bc'],['Mid gray','#85878a'],['Graphite','#3a3d41'],['Black','#19191b'],['Sand','#cdb893'],['Walnut','#7a4e30'],['Olive','#6b7350'],['Green','#4f7a52'],['Blue','#2f5c8f'],['Signal orange','#ef5a24'],['Red','#b8352c'],['Mustard','#d6a02a'],['Clear','#dfe7ea']];
+const PRE={'Original':{shell:['pctg','#e9e6dc'],base:['pctg','#c9c6bc'],sled:['pctg','#d8d5cb'],pin:['pctg','#4f7a52'],accent:['pctg','#4f7a52']},
+ 'Graphite':{shell:['pctg','#3a3d41'],base:['pctg','#19191b'],sled:['pctg','#85878a'],pin:['pctg','#ef5a24'],accent:['pctg','#ef5a24']},
+ 'Two-tone gray':{shell:['pctg','#c9c6bc'],base:['pctg','#3a3d41'],sled:['pctg','#3a3d41'],pin:['pctg','#d6a02a'],accent:['pctg','#d6a02a']},
+ 'Smoke':{shell:['pctgT','#4b5256'],base:['pctg','#19191b'],sled:['pctg','#e9e6dc'],pin:['pctg','#b8352c'],accent:['pctg','#b8352c']},
+ 'Olive':{shell:['pctg','#6b7350'],base:['pctg','#3a3d41'],sled:['pctg','#cdb893'],pin:['pctg','#e9e6dc'],accent:['pctg','#e9e6dc']},
+ 'Clear':{shell:['pctgT','#dfe7ea'],base:['pctg','#e9e6dc'],sled:['pctg','#e9e6dc'],pin:['pctg','#2f5c8f'],accent:['pctg','#2f5c8f']}};
+const uLayer={value:1};
+function printMat(ax){ const m=new THREE.MeshPhysicalMaterial(); m.userData.u={uAx:{value:new THREE.Vector3(...ax)},uLayer,uWood:{value:0},uGhost:{value:0}};
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.u);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 uAx;varying vec3 vObj;varying vec3 vAxV;').replace('#include <begin_vertex>','#include <begin_vertex>\nvObj=position;vAxV=normalize(normalMatrix*uAx);');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+uniform vec3 uAx;uniform float uLayer,uWood,uGhost;varying vec3 vObj;varying vec3 vAxV;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`)
+    .replace('#include <color_fragment>',`#include <color_fragment>
+{float along=dot(vObj,uAx);vec3 o=vObj-uAx*along;float w=n2(vec2(along*2.6,(o.x+o.y+o.z)*.09))*.6+n2(vec2(along*7.,(o.x-o.z)*.3))*.4;diffuseColor.rgb*=mix(1.,.62+.62*w,uWood);
+float L=n2(vec2(along/.2,3.));float fw0=fwidth(along/.2);diffuseColor.rgb*=1.+(L-.5)*.035*uLayer*(1.-smoothstep(.4,1.2,fw0));}`)
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{float p=dot(vObj,uAx)/.2;float f=uLayer*(1.-smoothstep(.12,.34,fwidth(p)));vec3 a=normalize(vAxV);normal=normalize(normal+a*sin(6.2832*p)*.3*f*(1.-abs(dot(normal,a))));}`)
+    .replace('#include <opaque_fragment>',`{float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.2);diffuseColor.a*=mix(1.,.075+.34*fr,uGhost);}\ngl_FragColor=vec4(outgoingLight,diffuseColor.a);`)};
+  m.customProgramCacheKey=()=>'print'; return m}
+const PM={}; for(const k in PARTS)PM[k]=printMat(PARTS[k].ax);
+const steel=new THREE.MeshStandardMaterial({color:'#b9bcc0',metalness:1,roughness:.3});
+// right-hand 60 degree thread along +z, from z0 to z1, crest radius R, pitch p
+function thread(R0,R,p,z0,z1,seg=30){ const rows=Math.ceil((z1-z0)/p*9),P=[],N=[],U=[],I=[]; const rad=(a,z)=>{const f=((z/p-a/6.28318)%1+1)%1, t=Math.min(1,Math.max(0,(1-Math.abs(2*f-1))*1.25-.1)), e=Math.min(1,(z-z0)/(p*1.2)+.15,(z1-z)/(p*.8)+.1); return R0+(R-R0)*t*e-(1-Math.min(1,(z-z0)/(p*1.2)+.4))*.3};
+  for(let i=0;i<=rows;i++)for(let j=0;j<=seg;j++){const z=z0+(z1-z0)*i/rows,a=j/seg*6.28318,r=rad(a,z),h=.012,ra=(rad(a+h,z)-rad(a-h,z))/(2*h)/r,rz=(rad(a,z+h)-rad(a,z-h))/(2*h),c=Math.cos(a),s=Math.sin(a),l=Math.hypot(1,ra,rz);P.push(c*r,s*r,z);N.push((c+s*ra)/l,(s-c*ra)/l,-rz/l);U.push(0,0);if(i<rows&&j<seg){const q=i*(seg+1)+j,w=q+seg+1;I.push(q,q+1,w,q+1,w+1,w)}}
+  const c0=P.length/3; for(const [z,n] of [[z0,-1]]){P.push(0,0,z);N.push(0,0,n);U.push(0,0);for(let j=0;j<=seg;j++){const a=j/seg*6.28318,r=rad(a,z);P.push(Math.cos(a)*r,Math.sin(a)*r,z);N.push(0,0,n);U.push(0,0);if(j<seg)I.push(c0,c0+j+2,c0+j+1)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g }
+// ---------------- case parts ----------------
+const dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer; const root=new THREE.Group(); root.position.set(-37,0,36); scene.add(root);
+const M={}, G={}; const grp=n=>{const g=new THREE.Group();g.name=n;root.add(g);return G[n]=g}; ['shell','cap','switch','base','sled1','sled2','pi1','pi2','fix1','fix2'].forEach(grp);
+const LOWG={}, SCR=[]; const load=o=>{ let g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(dec(o.p)),3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(dec(o.i)),1)); g=toCreasedNormals(g,.55);
+  g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2)); return g };
+for(const n in GEOM.low)LOWG[n]=load(GEOM.low[n]);
+const shankG=thread(1.02,1.24,.45,-8,0);
+for(const [n,o] of Object.entries(GEOM.tall)){ const g=load(o);
+  if(/^screw/.test(n)){ // head from the CAD model, modeled M2.5 x 0.45 thread; +z of the inner group points out of the head
+    g.computeBoundingBox(); const b=g.boundingBox,d=n=='screw-case-2'?-1:1,c=b.getCenter(new THREE.Vector3()),z0=d>0?b.max.z-1.7:b.min.z+1.7,p=g.attributes.position.array,q=g.attributes.normal.array,P=[],N=[];
+    for(let i=0;i<p.length;i+=9)if([2,5,8].every(k=>d*(p[i+k]-z0)>-.01))for(let k=0;k<9;k+=3){P.push(d*(p[i+k]-c.x),p[i+k+1]-c.y,d*(p[i+k+2]-z0));N.push(d*q[i+k],q[i+k+1],d*q[i+k+2])}
+    const h=new THREE.BufferGeometry();h.setAttribute('position',new THREE.Float32BufferAttribute(P,3));h.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); const out=new THREE.Group(),spin=new THREE.Group(); for(const q of [h,shankG]){const m=new THREE.Mesh(q,steel);m.castShadow=m.receiveShadow=true;spin.add(m)} out.add(spin); out.position.set(c.x,c.y,z0); if(d<0)out.rotation.y=Math.PI;
+    const cs=/case/.test(n); (cs?root:G['fix'+n[6]]).add(out); SCR.push({out,spin,cs,y:c.y}); continue }
+  const p=Object.keys(PARTS).find(k=>PARTS[k].k.test(n)); const m=new THREE.Mesh(g,p?PM[p]:steel); m.name=n; m.castShadow=m.receiveShadow=true; M[n]=m; const i=/-?(\d)\d?$/.exec(n)?.[1];
+  (/^shell/.test(n)?G.shell:/^accent/.test(n)?G.cap:n=='base'?G.base:/^sled/.test(n)?G['sled'+i]:G['fix'+i]).add(m) }
+const LED=[]; const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.18,'rgba(255,255,255,.55)');q.addColorStop(.5,'rgba(255,255,255,.12)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function halo(b,col,name){const m=b.children.find(o=>o.name.endsWith(':'+name));m.geometry.computeBoundingBox();const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));m.geometry.boundingBox.getCenter(s.position);s.position.z+=.9;s.scale.setScalar(9);s.renderOrder=5;b.add(s);return s}
+const BRD=[], BM=boardMaterials(); YP.forEach((y,i)=>{const lm={ledR:BM.ledR.clone(),ledG:BM.ledG.clone()}; const b=makeBoard({...BM,...lm},'pi'+(i+1)); LED.push({r:lm.ledR,g:lm.ledG,hr:halo(b,'#ff3a28','ledR'),hg:halo(b,'#4dff7c','ledG')}); b.position.set(0,ZB,-y); G['pi'+(i+1)].add(b); BRD.push(b)});
+// switch: C&K 8225, datasheet sizes
+{ const k=kit(); const X=-4,Y=-BTN.y,Z=BTN.z; const ax=(x0,x1,r,m,seg=28)=>k.add(m,new THREE.CylinderGeometry(r,r,x1-x0,seg),new THREE.Matrix4().makeRotationZ(Math.PI/2).premultiply(k.T((x0+x1)/2,Z,Y)));
+  k.box('switch',X+1.2,X+10.41,Z-6.2,Z+6.2,Y-5.6,Y+5.6); k.box('nickel',X,X+4.5,Z-6.35,Z+6.35,Y-5.715,Y+5.715); ax(X-6.3,X,2.9,'nickel'); k.add('nickel',thread(2.92,3.175,.635,-6.35,0,36),new THREE.Matrix4().makeRotationY(Math.PI/2).premultiply(k.T(X,Z,Y))); ax(X-6,X-4.02,4.55,'nickel',6); ax(X-11.89,X-6.3,1.55,'white');
+  for(const y of [-2.415,2.415])for(const z of [-4.7,0,4.7])k.box('gold',X+10.3,X+14.35,Z+z-.38,Z+z+.38,Y-y-1,Y-y+1); BM.switch=new THREE.MeshStandardMaterial({color:'#2d5d8a',roughness:.5}); G.switch.add(finish(k.bag,BM,'switch')) }
+// ---------------- cables ----------------
+Object.assign(BM,{rubber:new THREE.MeshStandardMaterial({color:'#1c1d20',roughness:.62}),clear:new THREE.MeshPhysicalMaterial({color:'#dfe6e8',roughness:.12,transparent:true,opacity:.42,clearcoat:.5}),bootA:new THREE.MeshStandardMaterial({color:'#2d6a96',roughness:.6}),bootB:new THREE.MeshStandardMaterial({color:'#c08a1e',roughness:.6}),usbW:new THREE.MeshStandardMaterial({color:'#e9e9e6',roughness:.5})});
+const CC={usbc:'#1b1c1e',hdmi0:'#2c2e32',hdmi1:'#2c2e32',audio:'#1b1c1e',usb2a:'#55585d',usb2b:'#55585d',usb3a:'#1f2c44',usb3b:'#1f2c44'};
+function plug(kind,pi,body){ const k=kit(),{rr,ex,T,add,box}=k; const along=(m,s,z0,d,b=0)=>add(m,ex(s,d,b,10),T(0,0,z0)); const cyl=(m,r0,r1,z0,z1,seg=24)=>add(m,new THREE.CylinderGeometry(r1,r0,z1-z0,seg),new THREE.Matrix4().makeRotationX(Math.PI/2).premultiply(T(0,0,(z0+z1)/2)));
+  const strain=(z0,len,r,rc,m='rubber')=>{for(let i=0;i<5;i++){const a=z0-i*len/5,rr0=r+(rc-r)*(i/5);cyl(m,rr0,rr0,a-len/5*.62,a);cyl(m,rc+.25,rc+.25,a-len/5,a-len/5*.55)}};
+  if(kind=='usbc'){along('nickel',rr(8.25,2.4,1.19),-.2,6.7);along('rubber',rr(12,6.65,3.3),-19.2,19.1,.5);strain(-19,10.8,2.9,2.05)}
+  else if(/hdmi/.test(kind)){along('nickel',rr(5.9,2.3,.5),-.2,6.2);along('rubber',rr(11.6,7.4,1.4),-22,21.9,.6);box('nickelIn',-3.6,3.6,3.62,3.74,-18,-6);strain(-21.9,8,3,1.85)}
+  else if(kind=='audio'){cyl('gold',1.72,1.72,-.2,8.4);cyl('black',1.74,1.74,8.4,8.8);cyl('gold',1.72,1.72,8.8,10.8);cyl('black',1.74,1.74,10.8,11.2);cyl('gold',1.6,.9,11.2,13.8);cyl('rubber',4.1,4.1,-19,-.1);cyl('nickel',3.4,3.4,-1,-.02);strain(-19,8,2.6,1.55)}
+  else if(/usb/.test(kind)){const b3=/3/.test(kind);const s=rr(12,4.5,.4);s.holes.push(new THREE.Path(rr(11.3,3.8,.3).getPoints()));along('nickel',s,-.2,11.7);box(b3?'usbBlue':'usbW',-5.6,5.6,.1,1.85,0,11.2);box('gold',-4,4,-.02,.12,8,11);box('cavity',-3.4,-1.8,-2.28,-2.2,5,7);box('cavity',1.8,3.4,-2.28,-2.2,5,7);along('rubber',rr(15.4,7.1,1.3),-25,24.9,.5);box('nickelIn',-2.4,2.4,-3.62,-3.5,-16,-10);strain(-24.9,8,3.1,b3?2.35:1.95)}
+  else {const m=pi==1?'bootA':'bootB';along('clear',rr(11.6,7.6,.3),-7,18.2,.2);for(let i=0;i<8;i++)box('gold',(i-3.5)*1.02-.2,(i-3.5)*1.02+.2,-3.95,-3.2,7.5,11);add('clear',new THREE.BoxGeometry(6,.7,13),new THREE.Matrix4().makeRotationX(.09).premultiply(T(0,4.35,4.5)));along(m,rr(11.2,8.4,1.6),-23,18,.6);strain(-23,7,3.6,2.75,m)}
+  return finish(k.bag,BM,'plug-'+kind) }
+const cableMat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.55,vertexColors:true,transparent:true,...o});
+class Tube{ // reusable tube with parallel-transport frames and an alpha fade towards the far end
+  constructor(n,rad,r,mat){this.n=n;this.k=rad;this.r=r;const g=this.g=new THREE.BufferGeometry(),c=(n+1)*(rad+1);g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(c*3),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(c*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(c*4).fill(1),4));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(c*2),2));
+    const ix=[];for(let i=0;i<n;i++)for(let j=0;j<rad;j++){const a=i*(rad+1)+j,b=a+rad+1;ix.push(a,b,a+1,b,b+1,a+1)}g.setIndex(ix);this.mesh=new THREE.Mesh(g,mat);this.mesh.castShadow=this.mesh.receiveShadow=true;this.mesh.frustumCulled=false}
+  set(P,fade){const {n,k,r,g}=this,p=g.attributes.position.array,q=g.attributes.normal.array,c=g.attributes.color.array;const t=new THREE.Vector3(),u=new THREE.Vector3(),w=new THREE.Vector3(),pt=new THREE.Vector3(),ax=new THREE.Vector3();
+    for(let i=0;i<=n;i++){t.subVectors(P[Math.min(n,i+1)],P[Math.max(0,i-1)]).normalize(); if(!i){u.set(0,1,0);if(Math.abs(t.y)>.8)u.set(0,0,1);u.addScaledVector(t,-u.dot(t)).normalize()}else{ax.crossVectors(pt,t);const s=ax.length();if(s>1e-6)u.applyAxisAngle(ax.multiplyScalar(1/s),Math.asin(Math.min(1,s)));u.addScaledVector(t,-u.dot(t)).normalize()}pt.copy(t);w.crossVectors(t,u);const al=fade?fade(P[i]):1;
+      for(let j=0;j<=k;j++){const a=j/k*Math.PI*2,x=Math.cos(a),y=Math.sin(a),o=i*(k+1)+j;const nx=u.x*x+w.x*y,ny=u.y*x+w.y*y,nz=u.z*x+w.z*y;q[o*3]=nx;q[o*3+1]=ny;q[o*3+2]=nz;p[o*3]=P[i].x+nx*r;p[o*3+1]=P[i].y+ny*r;p[o*3+2]=P[i].z+nz*r;c[o*4+3]=al}}
+    g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=g.attributes.color.needsUpdate=true}}
+let FADE0=215,FADE1=292; const fadeX=p=>1-smooth((p.x-FADE0)/(FADE1-FADE0));
+const lens=p=>{const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+p[i].distanceTo(p[i-1]));return L};
+const even=(p,n=420)=>{const L=lens(p),o=[];let k=0;for(let i=0;i<=n;i++){const d=L.at(-1)*i/n;while(k<L.length-2&&L[k+1]<d)k++;o.push(p[k].clone().lerp(p[k+1],(d-L[k])/(L[k+1]-L[k]||1)))}return o};
+const RLOW=routes(ZLOW); const cables=routes(ZB).map((c,ci)=>{ const m=v3(c.mouth),pTall=even([m.clone(),...c.path.map(v3)]),pLow=even([v3(RLOW[ci].mouth),...RLOW[ci].path.map(v3)]),pts=pTall.map(q=>q.clone()); const L=lens(pts); const D=L.at(-1)-c.body-6;
+  const g=new THREE.Group();g.visible=false;root.add(g); const pl=plug(c.kind,c.pi,c.body);g.add(pl); const mat=cableMat(c.kind=='eth'?(c.pi==1?'#2d6a96':'#c08a1e'):CC[c.kind]); const tube=new Tube(110,12,c.r,mat);g.add(tube.mesh);
+  const f=v3(c.fwd),x=c.where=='bottom'?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0),y=new THREE.Vector3().crossVectors(f,x); const q0=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,f));
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.82,1,40),new THREE.MeshBasicMaterial({color:'#2f8f4e',transparent:true,opacity:0,side:2,depthTest:false}));ring.position.copy(m).addScaledVector(f,-.5);ring.quaternion.copy(q0);ring.visible=false;ring.renderOrder=9;root.add(ring);
+  return {...c,m,pTall,pLow,pts,L,D,g,pl,tube,f,q0,ring,a:{v:0}} });
+const at=(c,d)=>{const {L,pts}=c;d=clamp(d,0,L.at(-1));let lo=0,hi=L.length-1;while(hi-lo>1){const k=(lo+hi)>>1;L[k]<=d?lo=k:hi=k}return pts[lo].clone().lerp(pts[hi],(d-L[lo])/(L[hi]-L[lo]||1))};
+const GAP=9; // free gap before the snap
+const slide=(u,D)=>{ if(u<.7)return GAP+(D-GAP)*(1-smooth(u/.7)); if(u<.78)return GAP; const w=(u-.78)/.22; if(w<.42)return GAP*(1-Math.pow(w/.42,2.4)); const z=(w-.42)/.58; return .8*Math.sin(z*Math.PI*2)**2*Math.exp(-3.2*z)};
+function poseCable(c){ const u=c.a.v; c.g.visible=u>.002; const w=(u-.78)/.22; const k=clamp((w-.42)/.58); c.ring.visible=w>.42&&w<1; if(c.ring.visible){c.ring.scale.setScalar(7+9*k);c.ring.material.opacity=.85*(1-k)} if(!c.g.visible)return;
+  const d=slide(u,c.D), h=at(c,d), t=at(c,d+c.body), f=h.clone().sub(t).normalize(); c.pl.position.copy(h); c.pl.quaternion.setFromUnitVectors(c.f,f).multiply(c.q0); const tail=h.clone().addScaledVector(f,-c.body+.6), n=c.tube.n, s0=d+c.body+1.2, end=Math.max(s0+1,c.L.at(-1)), P=[tail]; for(let i=1;i<=n;i++)P.push(at(c,s0+(end-s0)*Math.pow((i-1)/(n-1),1.25))); c.tube.set(P,fadeX); c.pl.visible=h.x<FADE1&&h.y>-30 }
+// button leads
+const LC={5:'#e8b82e',6:'#3f86d8'}; const lead=leads().map(l=>{const g=new THREE.Group();root.add(g);const t=new Tube(60,8,l.r,new THREE.MeshStandardMaterial({color:LC[l.pin],roughness:.5}));t.mesh.material.vertexColors=false;g.add(t.mesh);const k=kit();k.box('rubber',-1.25,1.25,-1.25,1.25,-14,0);k.box('gold',-.35,.35,1.2,1.3,-11,-8);const p=finish(k.bag,BM,'dupont');g.add(p);return{...l,g,t,p,a:{v:0}}});
+function poseLead(l,shellY,on){ l.g.visible=on; if(!on)return; const u=l.a.v, z=l.tail[2], w=u<.72?0:u<.82?0:(u-.82)/.18; const gap=9*(1-Math.pow(clamp(w/.5),2.2))+(w>.5?.6*Math.sin((w-.5)*2*Math.PI)**2*(1-w):0);
+  const seat=v3([l.tail[0],l.tail[1]-gap,z]); const i=(l.pi-1)*2+(l.pin==6?1:0); const stow=v3([21+i*3.4,7+i*1.2,BTN.z-13]).add(new THREE.Vector3(0,shellY,0)); const e=smooth(u/.72); const pos=stow.lerp(seat,e); pos.y+=Math.sin(e*Math.PI)*10; const fwd=new THREE.Vector3(0,-1,0).lerp(v3(l.plugFwd),smooth(e*1.15)).normalize();
+  l.p.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),fwd); l.p.position.copy(pos).addScaledVector(fwd,14); // origin = open end of the housing
+  const s=v3(l.start).add(new THREE.Vector3(0,shellY,0)); const near=clamp(1-shellY/45), K=[s,s.clone().add(new THREE.Vector3(3,0,0))]; const back=pos.clone().addScaledVector(fwd,-3.5);
+  if(near>.02&&e>.5){const kk=near*smooth((e-.5)*2);l.mid.forEach((q,j)=>{const a=v3(q),b=K[1].clone().lerp(back,(j+1)/(l.mid.length+1));K.push(b.lerp(a,kk))})} else K.push(K[1].clone().lerp(back,.5).add(new THREE.Vector3(7,-3,0)));
+  K.push(back,pos); const cv=new THREE.CatmullRomCurve3(K,false,'centripetal'); l.t.set(cv.getPoints(l.t.n)) }
+// ---------------- animation ----------------
+const A={ex:{v:0},lift:{v:0},ghost:{v:0},hide:{v:0},press:{v:0},btn:{v:1},clr:{v:0},cs:{v:0},h:{v:1}}; const live=new Set(); let now=0;
+const halt=(...l)=>l.forEach(a=>{a.q=[];live.delete(a)});
+const tween=(a,to,delay,dur,ease=x=>x)=>{const t0=now+(REDUCED?0:delay);if((a===A.lift||a===A.ghost||a===A.cs)&&live.has(a)&&t0>a.t0){(a.q??=[]).push([to,t0,REDUCED?.01:dur,ease]);wake();return}a.q=[];a.to=to;a.from=null;a.t0=now+(REDUCED?0:delay);a.dur=REDUCED?.01:dur;a.ease=ease;live.add(a);wake()};
+function step(){for(const a of live){if(now<a.t0)continue;if(a.from===null)a.from=a.v;const k=clamp((now-a.t0)/a.dur);a.v=a.from+(a.to-a.from)*a.ease(k);if(k>=1){const n=a.q?.shift();if(n){[a.to,a.t0,a.dur,a.ease]=n;a.from=null}else live.delete(a)}}}
+const S={mode:'closed',set:'plain',shell:'solid',button:true,tall:true,quality:'standard',labels:true,on:{usbc:1,eth:1,hdmi0:0,hdmi1:0,audio:0,usb2:1,usb3:0,lead:1},fil:structuredClone(PRE.Original),part:'shell',pre:'Original'};
+try{const q=JSON.parse(localStorage.getItem('pi-case-a')||'null');if(q?.fil&&Object.keys(PARTS).every(k=>FIL[q.fil[k]?.[0]])){S.fil=q.fil;S.pre=q.pre;}if(['draft','standard','high'].includes(q?.quality))S.quality=q.quality;if(q?.set=='plain'||SETS[q?.set])S.set=q.set;if(typeof q?.button=='boolean')S.button=q.button;if(typeof q?.tall=='boolean')S.tall=q.tall}catch{}
+const save=()=>{try{localStorage.setItem('pi-case-a',JSON.stringify({fil:S.fil,pre:S.pre,quality:S.quality,button:S.button,tall:S.tall,set:S.set}))}catch{}};
+const fam=k=>/^usb[23]/.test(k)?k.slice(0,4):k, wants=c=>!!S.on[fam(c.kind)];
+let endAt=0; const status=(t)=>{$('#status').textContent=t};
+function plugAll(d,open){ // staged like the real job: lift shell, bottom cables, button leads, close, rear cables
+  const b=cables.filter(c=>c.where=='bottom'&&wants(c)), r=cables.filter(c=>c.where=='rear'&&wants(c)), ld=S.button&&S.on.lead?lead:[]; let t=d; tween(A.ghost,0,d,.3);
+  if(b.length||ld.length){if(!open){const w=1.75*(1-A.cs.v);tween(A.cs,1,t,1.9*(1-A.cs.v)+.01);t+=w;tween(A.lift,1,t,1.15,smooth);t+=.95}b.forEach((c,i)=>tween(c.a,1,t+i*.3,1.9));if(b.length)t+=(b.length-1)*.3+1.75;if(ld.length){tween(A.ghost,1,Math.max(d+.31,t-1.1),.6,smooth);if(!b.length)t+=.5;ld.forEach((l,i)=>tween(l.a,1,t-.5+i*.35,1.3));t+=1.9}tween(A.lift,0,t,1.2,smooth);tween(A.ghost,1,t+.75,.8,smooth);tween(A.cs,0,t+1.15,1.9);t+=1.2}
+  else {tween(A.lift,0,t,.6,smooth);tween(A.ghost,1,t,.8,smooth);tween(A.cs,0,t+.55,1.9*A.cs.v+.01)}
+  r.forEach((c,i)=>tween(c.a,1,t+i*.2,1.7)); return t+(r.length?(r.length-1)*.2+1.7:.3) }
+function unplugAll(d){ const r=cables.filter(c=>c.where=='rear'&&c.a.v>0),b=cables.filter(c=>c.where=='bottom'&&c.a.v>0); let t=d; r.forEach((c,i)=>tween(c.a,0,t+i*.06,1.1)); if(r.length)t+=.5; tween(A.ghost,0,t,.5,smooth); const ld=lead.filter(l=>l.a.v>0);
+  if(b.length||ld.length){const w=1.75*(1-A.cs.v);tween(A.cs,1,t+.1,1.9*(1-A.cs.v)+.01);t+=w;tween(A.lift,1,t+.2,.9,smooth);t+=.95;ld.forEach((l,i)=>tween(l.a,0,t+i*.06,.6));b.forEach((c,i)=>tween(c.a,0,t+.1+i*.07,1.15));t+=b.length?1.75:.7} return t }
+function setMode(m){ if(m==S.mode)m='closed'; const was=S.mode; S.mode=m; S.msg=''; let t=0,open=false; halt(A.lift,A.ghost,A.cs);
+  if(was=='wiring'||cables.some(c=>c.a.v>0||live.has(c.a))||lead.some(l=>l.a.v>0||live.has(l.a))){ if(m!='wiring')t=unplugAll(0) }
+  if(m=='explode'){tween(A.ghost,0,t,.4);const up=A.lift.v>0||t>0; if(up&&A.ex.v<.24)A.ex.v=.24; const dur=6*(1-A.ex.v)+.01; tween(A.lift,0,t+(up?2.2:0),.6,smooth);tween(A.cs,0,t+(up?1:0),.1);tween(A.ex,1,t,dur);S.shell='solid';tween(A.hide,0,0,.3);view('explode',t?.1:0,2.6);endAt=t+dur}
+  else { if(A.ex.v>0||live.has(A.ex)){const dur=4.8*A.ex.v+.01;tween(A.ex,0,t,dur);if(m=='wiring'){open=A.ex.v>.28;if(open){A.cs.v=1;tween(A.lift,1,t,.9,smooth);t+=dur*.64}else t+=dur}else t+=dur}
+    if(m=='wiring'){S.shell='ghost';tween(A.hide,0,0,.3);view('wiring',Math.max(0,t-1.4),1.7);endAt=plugAll(t+.1,open)}
+    else {tween(A.lift,0,t,1,smooth);tween(A.cs,0,t+(A.lift.v>0||t?.95:0),1.9);S.shell='solid';tween(A.ghost,0,t,.4);tween(A.hide,0,0,.3);view('front',Math.max(0,t-1.2),1.6);endAt=t+2.85} }
+  if(m!='wiring'&&S.keep){S.on=S.keep;S.keep=null} sync() }
+function setShell(s){S.shell=s;halt(A.ghost);tween(A.ghost,s=='ghost'?1:0,0,.55,smooth);tween(A.hide,s=='off'?1:0,0,.6,smooth);sync()}
+// views
+const VW={front:[[-306,190,270],[0,60,0]],rear:[[335,155,220],[8,58,0]],side:[[-40,89,480],[0,61,0]],under:[[75,70,255],[-4,38,8]],top:[[-90,420,200],[0,70,0]],ports:[[215,100,58],[40,80,-6]],button:[[36,258,122],[-34,106,24]],explode:[[-468,250,478],[0,152,0]],wiring:[[300,180,435],[40,66,0]],pcb:[[30,158,280],[6,84,14]]};
+const camA={v:1}; let c0,c1; function view(n,delay=0,dur=1.3){const [p,t]=VW[n]; S.view=n; const asp=cam.aspect, k=Math.max(1,1.25/asp); const T=new THREE.Vector3(...t),Pp=new THREE.Vector3(...p).sub(T).multiplyScalar(k).add(T); c1={p:Pp,t:T}; c0=null; camA.v=0; tween(camA,1,delay,dur,smooth); tween(A.clr,n=='button'?1:0,delay,.8,smooth); sync()}
+function buttonView(){ if(!S.button)return; if(S.mode!='wiring'){S.keep={...S.on};for(const k in S.on)S.on[k]=k=='lead'||k=='usbc'?1:0;setMode('wiring')}else{if(!S.on.lead){S.on.lead=1;lead.forEach((l,i)=>tween(l.a,1,.3+i*.3,1.3))}S.shell='ghost';halt(A.hide);tween(A.hide,0,0,.4);if(!live.has(A.lift))tween(A.ghost,1,0,.5,smooth)} view('button',.05,1.6) }
+function camStep(){ if(!live.has(camA)&&camA.v>=1)return false; if(camA.from===null||camA.from===undefined)return false; if(!c0){c0={p:cam.position.clone(),t:ctl.target.clone()}} const e=camA.v; const s0=new THREE.Spherical().setFromVector3(c0.p.clone().sub(c0.t)),s1=new THREE.Spherical().setFromVector3(c1.p.clone().sub(c1.t)); let dt=s1.theta-s0.theta; dt=((dt+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; const s=new THREE.Spherical(s0.radius+(s1.radius-s0.radius)*e,s0.phi+(s1.phi-s0.phi)*e,s0.theta+dt*e); ctl.target.lerpVectors(c0.t,c1.t,e); cam.position.setFromSpherical(s).add(ctl.target); return true }
+ctl.addEventListener('start',()=>{live.delete(camA);camA.v=1;S.view='';sync()});
+const RY=new THREE.Ray(),HV=new THREE.Vector3();
+// screws: turn out of the thread first, then slide free. Same path in reverse on the way in, clockwise.
+const TURNS=6, THR=8.4; function screw(s,u,far){ const q=clamp(u/.72),a=q+.3*(smooth(q)-q),g=smooth((u-.72)/.28); s.spin.position.z=THR*a+(far-THR)*g; s.spin.rotation.z=6.28318*(TURNS*a+.4*g*(2-g)) }
+let dz=0,hAt=-1; const SPLIT=49.5; // everything above the plug bay moves with the height
+function applyHeight(h){ hAt=h; dz=(ZLOW-ZB)*(1-h); for(const n in M){const m=M[n]; if(!LOWG[n]){m.position.y=dz;continue} const g=m.userData.tall??=m.geometry; if(h==0){m.geometry=LOWG[n];continue} m.geometry=g; const at=g.attributes.position,b=m.userData.base??=at.array.slice(); for(let i=1;i<b.length;i+=3)at.array[i]=b[i]+(b[i]>SPLIT?dz:0); at.needsUpdate=true}
+  SCR.forEach(s=>{if(!s.cs)s.out.position.y=s.y+dz}); BRD.forEach(b=>b.position.y=ZB+dz); G.switch.children[0].position.y=dz; lead.forEach(l=>l.g.position.y=dz);
+  cables.forEach(c=>{c.pts.forEach((p,i)=>p.lerpVectors(c.pLow[i],c.pTall[i],h));c.L=lens(c.pts);c.D=c.L.at(-1)-c.body-6;c.m.copy(c.pts[0]);c.ring.position.copy(c.m).addScaledVector(c.f,-.5)}); LB.forEach(o=>o.p.copy(o.p0).setY(o.p0.y+dz)) }
+const lin=(e,a,b)=>clamp((e-a)/(b-a));
+function pose(){ if(A.h.v!==hAt)applyHeight(A.h.v); const e=A.ex.v, L=A.lift.v*130, up=Math.max(186*sub(e,.26,.56),L); 
+  G.shell.position.set(0,up+90*A.hide.v,0); G.cap.position.set(-46*sub(e,.48,.72)+1.9*A.press.v,up+90*A.hide.v,0); G.switch.position.set(-24*sub(e,.48,.72),up+90*A.hide.v,0);
+  const cs=Math.max(lin(e,0,.28),A.cs.v), si=lin(e,.64,.9); SCR.forEach(s=>s.cs?screw(s,cs,44):screw(s,si,30)); for(const n in M)if(/^pin/.test(n))M[n].position.z=30*sub(e,.7,.9);
+  for(const i of [1,2]){const y=66*sub(e,.36,.66),z=(i==1?24:-16)*sub(e,.46,.68),o=sub(e,.86,1);G['sled'+i].position.set(0,y,z);G['pi'+i].position.set(0,y,z+13*o);G['fix'+i].position.set(0,y,z)}
+  const g=A.ghost.v,hid=A.hide.v; for(const k of ['shell','accent']){const m=PM[k],f=FIL[S.fil[k][0]],gg=k=='shell'?Math.max(g,hid):hid; m.userData.u.uGhost.value=gg; const op=(f.p.opacity??1); m.transparent=op<1||gg>.01||hid>.01; m.opacity=(hid>.01?(1-hid)*op:op)*(k=='shell'?1-.3*A.clr.v*g:1); m.depthWrite=!(gg>.3||op<1); m.side=THREE.FrontSide}
+  const vis=hid<.99; G.shell.visible=G.cap.visible=vis; G.switch.visible=A.btn.v>.5&&vis; const bv=A.btn.v,CW=M['accent-button-cap'],CL=M['accent-button-look-only']; CW.visible=bv>.5; CL.visible=!CW.visible; CW.position.x=-30*(1-sub(bv,.5,1)); CL.position.x=-30*sub(bv,0,.5); const cast=g<.5&&hid<.5; M.shell.castShadow=cast&&(FIL[S.fil.shell[0]].p.opacity??1)==1;
+  if(SET){ // objects that stand between the camera and the case turn invisible, together with their shadows
+    const d=RY.direction.set(0,62,0).sub(cam.position).length()-55; // always towards the case, also after a pan
+    RY.direction.normalize(); RY.origin.copy(cam.position); for(const p of SET.props){const h=RY.intersectBox(p.box,HV); const off=p.near.containsPoint(cam.position)||(!!h&&h.distanceTo(cam.position)<d); if(off!=p.off){p.off=off;p.mats.forEach(m=>{m.colorWrite=m.depthWrite=!off});p.g.traverse(o=>{if(o.isMesh){o.userData.cs??=o.castShadow;o.castShadow=!off&&o.userData.cs}})}} }
+  cables.forEach(poseCable); lead.forEach(l=>poseLead(l,up,A.btn.v>.5&&vis&&(S.mode=='wiring'||l.a.v>.01))) }
+// ---------------- quality ----------------
+const Q={draft:{pr:1,sh:0,ly:0,ao:0},standard:{pr:1.5,sh:2048,ly:1,ao:0},high:{pr:2,sh:4096,ly:1,ao:1},studio:{pr:2,sh:4096,ly:1,ao:1,pt:1}}; let comp,ptOn=false,ptWait=0; const PTMAX=320;
+function setQuality(q){ S.quality=q; const c=Q[q]; endPT(); R.setPixelRatio(Math.min(devicePixelRatio,c.pr));comp?.dispose();comp=null; R.shadowMap.enabled=!!c.sh; key.castShadow=!!c.sh; if(c.sh&&key.shadow.mapSize.x!=c.sh){key.shadow.mapSize.set(c.sh,c.sh);key.shadow.map?.dispose();key.shadow.map=null} uLayer.value=c.ly; scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)}); lastW=0; resize(); applySet(); sync(); wake() }
+let lastW=0,lastH=0; function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||(w==lastW&&h==lastH))return;lastW=w;lastH=h;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();comp?.dispose();comp=null;dirty=true;if(ptOn)endPT()}
+new ResizeObserver(()=>{resize();wake()}).observe(stage);
+// contact shading: depth-buffer ambient occlusion, resolved with 4x MSAA colour
+const AOU={big:{value:0},sd:{value:0}}; const AOFN=`varying vec2 u;uniform sampler2D tC,tD;uniform mat4 iP,P;uniform vec2 px;uniform float k,big,sd;
+vec3 vp(vec2 q){vec4 c=iP*vec4(vec3(q,texture2D(tD,q).x)*2.-1.,1.);return c.xyz/c.w;}
+float ao(vec2 u){float d=texture2D(tD,u).x;if(d>=1.||k<.01)return 0.;vec3 p=vp(u);vec3 r=vp(u+vec2(px.x,0.)),l=vp(u-vec2(px.x,0.)),t=vp(u+vec2(0.,px.y)),b=vp(u-vec2(0.,px.y));vec3 dx=abs(r.z-p.z)<abs(l.z-p.z)?r-p:p-l,dy=abs(t.z-p.z)<abs(b.z-p.z)?t-p:p-b;vec3 n=normalize(cross(dx,dy));
+float a0=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy+sd*5.588,vec2(.06711,.00584))));vec2 sc=vec2(P[0][0],P[1][1])*.5/-p.z;float o1=0.,o2=0.;const int N=26;
+for(int i=0;i<N;i++){float f=(float(i)+.5)/float(N);float a=a0+float(i)*2.39996;vec2 e=vec2(cos(a),sin(a))*f;vec3 q=vp(u+e*sc*9.)-p;float L=length(q);o1+=max(0.,dot(n,q)/(L+.001)-.09)*smoothstep(14.4,2.7,L);
+if(big>0.){q=vp(u+e*f*sc*big)-p;L=length(q);o2+=max(0.,dot(n,q)/(L+.001)-.06)*smoothstep(big*1.5,big*.2,L);}}
+return 1.-(1.-clamp(o1/float(N)*2.1,0.,.85))*(1.-clamp(o2/float(N)*1.9,0.,.75));}`;
+const aoMat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tC:{value:null},tD:{value:null},iP:{value:cam.projectionMatrixInverse},P:{value:cam.projectionMatrix},px:{value:new THREE.Vector2()},k:{value:1},...AOU},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:AOFN+`
+void main(){vec4 c=texture2D(tC,u);gl_FragColor=vec4(c.rgb*(1.-ao(u)*k),1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`}); const aoQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),aoMat); aoQuad.frustumCulled=false; const aoScene=new THREE.Scene(); aoScene.add(aoQuad); const aoCam=new THREE.Camera();
+function composer(){ if(comp)return; const pr=R.getPixelRatio(),w=Math.round(lastW*pr),h=Math.round(lastH*pr); comp=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:4,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType)}); aoMat.uniforms.tC.value=comp.texture;aoMat.uniforms.tD.value=comp.depthTexture;aoMat.uniforms.px.value.set(1/w,1/h) }
+// mirror image of the room in the desk top
+let rt=null; const mc=new THREE.PerspectiveCamera(), BIAS=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
+function mirror(seed){ if(!SET)return; const w=comp.width>>1,h=comp.height>>1; if(!rt||rt.width!=w||rt.height!=h){rt?.dispose();rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:2,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter})}
+  cam.updateMatrixWorld(); const e=cam.matrixWorld.elements; mc.position.set(cam.position.x,-cam.position.y,cam.position.z); mc.up.set(e[4],-e[5],e[6]); mc.lookAt(cam.position.x-e[8],-(cam.position.y-e[9]),cam.position.z-e[10]); mc.fov=cam.fov; mc.aspect=cam.aspect; mc.near=cam.near; mc.far=cam.far; mc.updateProjectionMatrix(); mc.updateMatrixWorld();
+  REF.mR.value.copy(BIAS).multiply(mc.projectionMatrix).multiply(mc.matrixWorldInverse); REF.sR.value=seed; REF.tR.value=null; SET.desk.visible=false; R.setRenderTarget(rt); R.render(scene,mc); SET.desk.visible=true; REF.tR.value=rt.texture; R.shadowMap.autoUpdate=false }
+function renderAO(k){ composer(); AOU.big.value=SET?75:0; AOU.sd.value=0; if(SET)k=Math.max(k,.55); aoMat.uniforms.k.value=k; mirror(0); R.setRenderTarget(comp); R.render(scene,cam); R.shadowMap.autoUpdate=true; R.setRenderTarget(null); R.render(aoScene,aoCam) }
+// Studio: progressive average of jittered frames. Key light sampled over a disc, sky sampled over a dome, both shadowed.
+let acc=[],nS=0; const mixMat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{...aoMat.uniforms,k:{value:0},a:{value:null},w:{value:1}},vertexShader:aoMat.vertexShader,fragmentShader:AOFN+'uniform sampler2D a;uniform float w;void main(){gl_FragColor=vec4(mix(texture2D(a,u).rgb,texture2D(tC,u).rgb*(1.-ao(u)*k),w),1.);}'});
+const KEY0=key.position.clone(), KEYP=KEY0.clone(); let SET=null, ptSoft=85, ptDome=1.55, ptEnv=.3, env0=.5; 
+const rich=()=>!!Q[S.quality].ao;
+function shadowBox(c,a,f,w=a){Object.assign(c,{left:-w,right:w,top:a,bottom:-a,near:20,far:f});c.updateProjectionMatrix()}
+function applySet(){ endPT(); const id=rich()?S.set:'plain'; if(SET){scene.remove(SET.g);SET=null} $('#stage').classList.toggle('dark',!!SETS[id]?.dark);
+  if(SETS[id]){ SET=getSet(id,R,dome.shadow.camera); key.target.position.set(0,60,-150); dome.target.position.set(0,60,-150); key.shadow.radius=2.2; key.shadow.normalBias=.55; scene.add(SET.g); floor.visible=false; KEY0.copy(SET.dir).multiplyScalar(900).add(key.target.position); key.color.set(SET.key[0]); key.intensity=SET.key[1]; dome.color.set(SET.dome[0]); ptDome=SET.dome[1]; ptEnv=SET.envPt; env0=SET.env; ptSoft=SET.soft*1.6; scene.environment=SET.envTex; R.toneMappingExposure=SET.exp; shadowBox(key.shadow.camera,760,2300,1000); shadowBox(dome.shadow.camera,760,2300,1000); dome.shadow.mapSize.set(4096,4096); dome.shadow.map?.dispose(); dome.shadow.map=null; FADE0=900;FADE1=901; ctl.maxPolarAngle=1.545; ctl.maxDistance=1050 }
+  else { floor.visible=true; key.target.position.set(40,60,-36); dome.target.position.set(40,50,-36); key.shadow.radius=1; key.shadow.normalBias=.35; if(dome.shadow.mapSize.x!=2048){dome.shadow.mapSize.set(2048,2048);dome.shadow.map?.dispose();dome.shadow.map=null} KEY0.copy(KEYP); key.color.set('#fff6ea'); key.intensity=3.1; dome.color.set('#eef2f6'); ptDome=1.55; ptEnv=.3; env0=.5; ptSoft=85; scene.environment=pmrem; R.toneMappingExposure=1.02; shadowBox(key.shadow.camera,260,900); shadowBox(dome.shadow.camera,230,900); FADE0=215;FADE1=292; ctl.maxPolarAngle=1.72; ctl.maxDistance=1300 }
+  key.position.copy(KEY0); scene.environmentIntensity=env0; scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)}); wake() }
+function pickSet(id){ S.set=id; if(id!='plain'&&!rich())setQuality('high'); else applySet(); save(); sync() } const hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
+function startPT(){ composer(); const mk=()=>new THREE.WebGLRenderTarget(comp.width,comp.height,{type:THREE.FloatType,depthBuffer:false}); acc.forEach(t=>t.dispose()); acc=[mk(),mk()]; nS=0; ptOn=true; dome.visible=true; dome.intensity=ptDome; scene.environmentIntensity=ptEnv; scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial)o.material.needsUpdate=true}) }
+function samplePT(){ const i=nS+1; const r=Math.sqrt(hal(i,2))*ptSoft,t=hal(i,3)*6.2832; key.position.copy(KEY0).add(new THREE.Vector3(r*Math.cos(t),r*Math.sin(t)*.6,-r*Math.cos(t)*.5)); const z=Math.sqrt(1-hal(i,5)*.97),ph=hal(i,7)*6.2832,q=Math.sqrt(1-z*z); {const D=SET?950:420,T=dome.target.position;dome.position.set(T.x+D*q*Math.cos(ph),T.y+D*z,T.z+D*q*Math.sin(ph))}
+  // in a room, sample a small lens as well: sharp at the case, soft behind it
+  let ox=0,oy=0; const cp=cam.position.clone(); if(SET){const td=cp.distanceTo(ctl.target),lr=Math.sqrt(hal(i,11))*3.6*Math.min(1,(td/480)**2),la=hal(i,13)*6.2832,dx=lr*Math.cos(la),dy=lr*Math.sin(la),e=cam.matrixWorld.elements,D=Math.max(50,td-Math.min(38,td*.08)),pxmm=comp.height/(2*Math.tan(cam.fov*Math.PI/360)*D); cam.position.addScaledVector(new THREE.Vector3(e[0],e[1],e[2]),dx).addScaledVector(new THREE.Vector3(e[4],e[5],e[6]),dy); cam.updateMatrixWorld(); ox=-dx*pxmm; oy=dy*pxmm}
+  cam.setViewOffset(comp.width,comp.height,ox+hal(i,2)-.5,oy+hal(i,3)-.5,comp.width,comp.height); AOU.big.value=SET?75:0; mirror(i); R.setRenderTarget(comp); R.render(scene,cam); R.shadowMap.autoUpdate=true; cam.clearViewOffset(); cam.position.copy(cp); cam.updateMatrixWorld(); mixMat.uniforms.a.value=acc[0].texture;aoMat.uniforms.tC.value=comp.texture;mixMat.uniforms.k.value=SET?.6:0;AOU.sd.value=i;mixMat.uniforms.w.value=1/i; aoQuad.material=mixMat; R.setRenderTarget(acc[1]); R.render(aoScene,aoCam); acc.reverse(); aoQuad.material=aoMat; aoMat.uniforms.tC.value=acc[0].texture; aoMat.uniforms.k.value=0; R.setRenderTarget(null); if(i>5)R.render(aoScene,aoCam); aoMat.uniforms.tC.value=comp.texture; nS=i }
+function endPT(){ if(!ptOn)return; ptOn=false; key.position.copy(KEY0); dome.visible=false; scene.environmentIntensity=env0; $('#samples').hidden=true; scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial)o.material.needsUpdate=true}); dirty=true }
+let dirty=true, raf=0, last=0, idle=0; let inLoop=false; function wake(){dirty=true;ptWait=0;if(!raf&&!inLoop){last=performance.now();raf=requestAnimationFrame(loop)}}
+ctl.addEventListener('change',()=>{if(ptOn)endPT();wake()});
+// ---------------- power ----------------
+// As on a real Pi 4: red = 5 V present, green = activity. After a shutdown red stays lit, because the button does not cut the 5 V supply.
+const PW={run:true,t:0,seen:[false,false],clock:0};
+const plugged=i=>cables.some(c=>c.kind=='usbc'&&c.pi==i+1&&c.a.v>.97);
+const leadsOn=()=>S.button&&lead.every(l=>l.a.v>.97);
+function lights(){ let any=false; LED.forEach((L,i)=>{ const p=plugged(i); if(p&&!PW.seen[i]){if(!PW.seen[1-i])PW.run=true;L.t=now} PW.seen[i]=p; const age=now-(L.t??0), since=now-PW.t, up=clamp(age/.25); const w=REDUCED?0:Math.sin(now*2.1+i*.5); let red=0,grn=0;
+    if(p){any=true; red=up*(PW.run?.86+.14*w:.5); const flick=REDUCED?.5:.5+.5*Math.sin(now*17+i*2)*Math.sin(now*6.3+i); const start=Math.max(PW.t,L.t??0), busy=1-smooth((now-start-2.4)/1.6); if(PW.run)grn=age>.35?(.3+.12*w)*(1-busy)+busy*(flick>.45?.95:.12):0; else if(since<1.5)grn=REDUCED?0:(Math.sin(since*21)>0?.9:.05)}
+    L.r.emissiveIntensity=2.4*red; L.g.emissiveIntensity=2.4*grn; L.r.color.set(red>.02?'#e2574a':'#7c4a46'); L.g.color.set(grn>.02?'#48d06a':'#4c6b54'); L.hr.material.opacity=.8*red; L.hg.material.opacity=.8*grn; L.hr.visible=red>.01; L.hg.visible=grn>.01 }); return any&&(A.ghost.v>.1||A.hide.v>.1||A.lift.v>.1||(FIL[S.fil.shell[0]].p.opacity??1)<1) }
+function say(t){S.msg=t;sync()}
+function actuate(){ if(!leadsOn())return say('The button wires are not connected. Open Button wiring to connect them.'); if(!plugged(0)&&!plugged(1))return say('No power. Plug in Power, USB-C first.');
+  PW.run=!PW.run; PW.t=now; say(PW.run?'Both Pis wake up. Green shows activity.':'Both Pis shut down. Red stays on: USB-C still supplies 5 V.') }
+let ledLive=false;
+function frame(dt){ now+=dt; const busy=live.size>0; if(busy&&ptOn)endPT(); step(); const cm=camStep(); const moved=ctl.update(); ledLive=lights()&&!REDUCED; PW.clock+=dt; const tick=ledLive&&!ptOn&&!Q[S.quality].pt&&PW.clock>.045; const still=!(busy||cm||moved||dirty); if(!still||tick){ PW.clock=0; if(still)R.shadowMap.autoUpdate=false; if(ptOn)endPT(); pose(); if(Q[S.quality].ao)renderAO(1-Math.max(A.ghost.v,A.hide.v));else R.render(scene,cam); R.shadowMap.autoUpdate=true; drawLabels(); dirty=false; if(!still){idle=0; ptWait=0} } else idle+=dt;
+  if(!busy&&S.mode!='closed'&&endAt&&now>endAt){endAt=0;sync()}
+  if(Q[S.quality].pt&&!busy&&!moved){ptWait+=dt;if(!ptOn&&ptWait>.35)startPT();if(ptOn&&nS<PTMAX){samplePT();const n=nS;$('#samples').hidden=false;$('#samples').textContent=n<PTMAX?`Studio render ${n} / ${PTMAX}`:'Studio render done'}} }
+function loop(t){ raf=0; const dt=clamp((t-last)/1000,.001,.05); last=t; inLoop=true; try{frame(dt)}finally{inLoop=false} if(live.size||idle<.6||(ledLive&&!Q[S.quality].pt)||(Q[S.quality].pt&&!(ptOn&&nS>=PTMAX))||endAt)raf=requestAnimationFrame(loop) }
+// ---------------- labels ----------------
+const LB=[]; const svg=$('#leaders'); function mk(t,p,kind,cond){const d=document.createElement('div');d.className='lab';d.textContent=t;$('#labels').append(d);const l=document.createElementNS('http://www.w3.org/2000/svg','path');svg.append(l);const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',2.5);svg.append(c);LB.push({d,l,c,p,p0:p.clone(),kind,cond})}
+for(const c of cables){ if(/b$/.test(c.kind))continue; const two=/usb[23]/.test(c.kind); const n=`Pi ${c.pi}  ${c.label}${two?' ×2':''}`; mk(n,c.m.clone().addScaledVector(c.f,-9),c.where,()=>c.a.v>.97&&(c.where=='rear'?(cam.position.x>120&&(cam.position.z>0)==(c.pi==1)):(cam.position.z>0)==(c.pi==1))) }
+lead.forEach(l=>mk(`Pi ${l.pi}  pin ${l.pin} (${l.pin==5?'GPIO3':'GND'}) to switch ${l.pi*3-2+(l.pin==5?1:0)}`,v3(l.tail),'lead',()=>S.button&&l.a.v>.97&&cam.position.z>0&&(S.view=='button'||S.keep||l.pin==5)));
+function drawLabels(){ const W=lastW,H=lastH; const show=S.labels&&S.mode=='wiring'; const act=LB.filter(o=>{const on=show&&o.cond()&&(S.view!='button'||o.kind=='lead');o.d.style.display=on?'':'none';o.l.style.display=o.c.style.display=on?'':'none';return on}).map(o=>{const q=o.p.clone().add(root.position).project(cam);return{o,x:(q.x+1)/2*W,y:(1-q.y)/2*H}}); const box=G.base.children[0]; 
+  const col=(k,side)=>{const l=act.filter(a=>a.o.kind==k).sort((a,b)=>side=='down'?b.x-a.x:a.y-b.y);return l};
+  const put=(a,x,y,al)=>{const w=a.o.w??=a.o.d.offsetWidth;const X=al=='r'?x:x-w; const fx=clamp(X,8,W-w-8);a.o.d.style.transform=`translate(${fx}px,${y-12}px)`;const ex=al=='r'?fx-4:fx+w+4;a.o.l.setAttribute('d',`M${a.x} ${a.y}L${ex+(al=='r'?-14:14)} ${y}L${ex} ${y}`);a.o.c.setAttribute('cx',a.x);a.o.c.setAttribute('cy',a.y)};
+  const edge=new THREE.Box3(new THREE.Vector3(-51,0,-39),new THREE.Vector3(52,125+dz,39)); let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9; for(let i=0;i<8;i++){const q=new THREE.Vector3(i&1?edge.max.x:edge.min.x,i&2?edge.max.y:edge.min.y,i&4?edge.max.z:edge.min.z).project(cam);const x=(q.x+1)/2*W,y=(1-q.y)/2*H;mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mny=Math.min(mny,y);mxy=Math.max(mxy,y)}
+  let yy=-1e9; col('lead','x').forEach(a=>{yy=Math.max(yy+26,Math.max(20,mny-34));put(a,Math.max(mnx-24,190),yy,'l')});
+  yy=-1e9; const bt=col('bottom','x').sort((a,b)=>a.x-b.x); bt.forEach((a,i)=>{yy=Math.max(yy+27,(mny+mxy)/2+i*4);put(a,Math.max(mnx-24,150),yy,'l')});
+  yy=-1e9; col('rear','x').forEach(a=>{yy=Math.max(yy+28,Math.min(a.y-70,mny+30));put(a,Math.min(mxx+30,W-150),yy,'r')}) }
+// ---------------- UI ----------------
+const btn=(t,on,f,cls='')=>{const b=document.createElement('button');b.textContent=t;b.className=cls;b.setAttribute('aria-pressed',!!on);b.onclick=f;return b};
+function applyFil(){for(const k in PARTS){const [f,c]=S.fil[k],m=PM[k],F=FIL[f];Object.assign(m,{roughness:.5,metalness:0,clearcoat:0,clearcoatRoughness:.3},F.p);m.opacity=F.p.opacity??1;m.transparent=m.opacity<1;m.color.set(c);m.userData.u.uWood.value=F.wood||0;m.needsUpdate=true}save();wake()}
+const grams=k=>{const f=FIL[S.fil[k][0]];return Object.entries({...GEOM.tall,...(S.tall?{}:GEOM.low)}).filter(([n])=>PARTS[k].k.test(n)&&n!=(S.button?'accent-button-look-only':'accent-button-cap')).reduce((s,[,o])=>s+o.cm3,0)*f.rho};
+function sync(){
+  $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==S.mode)); $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view==S.view)); $$('[data-shell]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.shell==S.shell);b.disabled=S.mode=='explode'}); $$('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q==S.quality)); $$('[data-btn]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.btn=='1')==S.button));
+  $$('[data-tall]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.tall=='1')==S.tall)); $('#dims').textContent=`102 × 78 × ${S.tall?125:117} mm, fanless`; $('#tallnote').textContent=S.tall?'Tall. Bottom cables bend at 16 to 17 mm radius. Easier on stiff cables.':'Compact. Bottom cables bend at 8 to 10 mm radius. Use thin, flexible cables.';
+  $('#wire').hidden=S.mode!='wiring'; $$('#wire input[data-c]').forEach(i=>{i.checked=!!S.on[i.dataset.c];if(i.dataset.c=='lead')i.parentElement.hidden=!S.button}); $('#lab').checked=S.labels;
+  const t={closed:'Drag to rotate. Scroll to zoom.',explode:'Click Explode again to close the case.',wiring:'Bottom cables leave through the open bay under the USB ports.'}[S.mode]; status(S.msg||t);
+  $('#btnnote').textContent=S.button?'One press shuts down both Pis safely. Press again to wake them. Each Pi has its own pair of wires, so the two boards stay electrically separate.':'Same face, no switch and no wires. It presses into the same shell. To upgrade later, push it out from inside and fit the switch. You then print only the small cap.'; $('[data-view=button]').disabled=!S.button; $$('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set==(rich()?S.set:'plain')));
+  const P=$('#parts');P.replaceChildren(...Object.entries(PARTS).map(([k,o])=>{const b=btn(o.n,k==S.part,()=>{S.part=k;sync()});const i=document.createElement('i');i.style.background=S.fil[k][1];b.prepend(i);return b}));
+  const [f,c]=S.fil[S.part]; const sel=$('#fil');sel.value=f; $('#cols').replaceChildren(...COL.map(([n,h])=>{const b=btn('',h==c,()=>{S.fil[S.part][1]=h;S.pre='';applyFil();sync()});b.style.background=h;b.title=n;b.setAttribute('aria-label',n);return b})); $('#pick').value=c;
+  $('#pre').replaceChildren(...Object.entries(PRE).map(([n,p])=>{const b=btn(n,n==S.pre,()=>{S.fil=structuredClone(p);S.pre=n;applyFil();sync()});const s=document.createElement('span');for(const k of ['shell','base','accent']){const i=document.createElement('i');i.style.background=p[k][1];s.append(i)}b.prepend(s);return b}));
+  const F=FIL[f],nw=$('#warn'); nw.className=F.warm||S.part=='accent'?'':'bad'; nw.textContent=F.warm?`Suitable for this part. Softens at ${F.soft}, depending on load.`:S.part=='accent'?`Usable here. Softens at ${F.soft}.`:`Preview only. Do not print this part in ${F.name}: it softens at ${F.soft} and this part is warm.`;
+  $('#mass').textContent=`${Math.round(grams(S.part))} g for this part, ${Math.round(Object.keys(PARTS).reduce((s,k)=>s+grams(k),0))} g in total if printed solid`; }
+$('#fil').replaceChildren(...Object.entries(FIL).map(([k,f])=>{const o=document.createElement('option');o.value=k;o.textContent=f.name;return o})); $('#fil').onchange=e=>{S.fil[S.part][0]=e.target.value;S.pre='';applyFil();sync()}; $('#pick').oninput=e=>{S.fil[S.part][1]=e.target.value;S.pre='';applyFil();$$('#parts i').forEach((i,j)=>i.style.background=Object.values(S.fil)[j][1])}; $('#pick').onchange=()=>sync();
+$$('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode)); $$('[data-view]').forEach(b=>b.onclick=()=>b.dataset.view=='button'?buttonView():view(b.dataset.view)); $$('[data-shell]').forEach(b=>b.onclick=()=>setShell(b.dataset.shell)); $$('[data-q]').forEach(b=>b.onclick=()=>{setQuality(b.dataset.q);save()});
+function setButton(on){ if(on==S.button)return; S.button=on; let t=0; lead.forEach(l=>halt(l.a)); if(!on){const l=lead.filter(l=>l.a.v>0); l.forEach((l,i)=>tween(l.a,0,i*.08,.7)); if(l.length)t=.95; if(S.view=='button')view('front',0,1.3)} tween(A.btn,on?1:0,t,1.5); if(on&&S.mode=='wiring'&&S.on.lead)lead.forEach((l,i)=>tween(l.a,1,1.6+i*.15,1.1)); save(); sync() }
+function setTall(on){ if(on==S.tall)return; S.tall=on; tween(A.h,on?1:0,0,.9,smooth); save(); sync() }
+$$('[data-tall]').forEach(b=>b.onclick=()=>setTall(b.dataset.tall=='1')); $$('[data-btn]').forEach(b=>b.onclick=()=>setButton(b.dataset.btn=='1')); $$('[data-set]').forEach(b=>b.onclick=()=>pickSet(b.dataset.set));
+$$('#wire input[data-c]').forEach(i=>i.onchange=()=>{const k=i.dataset.c;S.keep=null;S.on[k]=i.checked;(k=='lead'?lead:cables.filter(c=>fam(c.kind)==k)).forEach((c,j)=>tween(c.a,i.checked?1:0,j*.14,i.checked?1.7:1.1));sync()}); $('#lab').onchange=e=>{S.labels=e.target.checked;wake()};
+$('#server').onclick=()=>pick(['usbc','eth','lead']); $('#allc').onclick=()=>pick(Object.keys(S.on)); function pick(l){S.keep=null;let j=0;for(const k in S.on){const on=l.includes(k);if(!!S.on[k]!=on){S.on[k]=on?1:0;(k=='lead'?(S.button?lead:[]):cables.filter(c=>fam(c.kind)==k)).forEach(c=>tween(c.a,on?1:0,(j++)*.08,on?1.7:1.1))}}sync()}
+{ // press the button: follows the finger, snaps at the switch point, springs back
+  const rc=new THREE.Raycaster(), el=R.domElement; const hit=e=>{const b=el.getBoundingClientRect();if(e.target!==el||!G.cap.visible)return false;rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const cap=S.button?M['accent-button-cap']:M['accent-button-look-only'];const l=A.ghost.v>.5||A.hide.v>.5?[cap]:[cap,M.shell];return rc.intersectObjects(l)[0]?.object==cap};
+  const down=x=>x<.55?.62*smooth(x/.55):x<.7?.62+.38*((x-.55)/.15)**2:1-.05*Math.sin((x-.7)/.3*Math.PI); // travel, click, stop
+  const back=x=>x<.45?smooth(x/.45):1+.10*Math.sin((x-.45)/.55*Math.PI*2)*(1-x)*2; let held=false,t0=0;
+  const release=()=>{if(!held)return;held=false;ctl.enabled=true;const w=Math.max(0,.2-(performance.now()-t0)/1000);setTimeout(()=>tween(A.press,0,0,.26,back),w*1000)};
+  stage.addEventListener('pointerdown',e=>{if(e.button||!hit(e))return;e.stopPropagation();e.preventDefault();if(!S.button)return say('This is the look-only button. Choose Working to use it.');held=true;t0=performance.now();ctl.enabled=false;tween(A.press,1,0,.15,down);setTimeout(actuate,110)},true);
+  addEventListener('pointerup',release); addEventListener('pointercancel',release); el.addEventListener('pointermove',e=>{if(!e.buttons)el.style.cursor=hit(e)?'pointer':''}) }
+A.btn.v=S.button?1:0; A.h.v=S.tall?1:0; applyFil(); resize(); {const [p,t]=VW.front;cam.position.set(...p);ctl.target.set(...t);const k=Math.max(1,1.25/cam.aspect);cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);S.view='front'} setQuality(S.quality); sync(); $('#load').remove();
+window.__app={PW,LED,actuate,S,A,cables,lead,scene,R,cam,ctl,view,setMode,setShell,setQuality,setButton,setTall,SCR,pickSet,floor,key,dome,frame,live,get ptOn(){return ptOn},get nS(){return nS},wake,G,M};

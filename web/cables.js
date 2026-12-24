@@ -1,0 +1,50 @@
+// Cable routes in case coordinates [x depth, y across, z up], mm. Arcs have explicit radii so bends can be checked.
+// The tall case (125 mm) has the board edge at z 56, the compact case (117 mm) at z 48.
+export const YP=[22,57], ZB=56, ZLOW=48;
+const V={a:(p,q)=>p.map((v,i)=>v+q[i]),s:(p,q)=>p.map((v,i)=>v-q[i]),m:(p,k)=>p.map(v=>v*k),d:(p,q)=>p.reduce((t,v,i)=>t+v*q[i],0),l:p=>Math.hypot(...p)};
+export {V};
+export function fillet(pts,radii,step=1.2){ // polyline with circular fillets -> evenly spaced samples
+  const out=[]; const line=(a,b)=>{const L=V.l(V.s(b,a)),n=Math.max(1,Math.ceil(L/step));for(let i=0;i<n;i++)out.push(V.a(a,V.m(V.s(b,a),i/n)))};
+  let cur=pts[0];
+  for(let i=1;i<pts.length-1;i++){
+    const A=pts[i-1],B=pts[i],C=pts[i+1]; let u=V.s(A,B),w=V.s(C,B); const lu=V.l(u),lw=V.l(w); u=V.m(u,1/lu); w=V.m(w,1/lw);
+    const th=Math.acos(Math.max(-1,Math.min(1,V.d(u,w)))); if(Math.PI-th<1e-3) continue;
+    const r=radii[i-1], t=r/Math.tan(th/2); if(t>lw+1e-6||t>V.l(V.s(B,cur))+1e-6) console.warn('fillet does not fit',i,t,lw);
+    const p=V.a(B,V.m(u,t)), q=V.a(B,V.m(w,t)); line(cur,p);
+    const bis=V.a(u,w), c=V.a(B,V.m(bis,r/Math.sin(th/2)/V.l(bis))), a0=V.s(p,c), a1=V.s(q,c), sw=Math.PI-th, n=Math.max(3,Math.ceil(r*sw/step));
+    for(let k=0;k<n;k++){const f=k/n; out.push(V.a(c,V.a(V.m(a0,Math.sin((1-f)*sw)/Math.sin(sw)),V.m(a1,Math.sin(f*sw)/Math.sin(sw)))))}
+    cur=q;
+  }
+  line(cur,pts.at(-1)); out.push(pts.at(-1)); return out;
+}
+const UP=[0,0,1], IN=[-1,0,0], END=344, DROP=-66;
+export function routes(ZB=56){
+  const R=[], T=ZB>50, B=T?17:9.5;
+  YP.forEach((y,k)=>{ const pi=k+1, id=n=>`pi${pi}-${n}`, sgn=k?1:-1;
+    const add=(n,o)=>R.push({id:id(n),kind:n,pi,...o});
+    // --- bottom ports: mouth, straight housing down, bend, lane out of the rear opening
+    const bottom=(n,x,yo,mouth,body,r,floor,lane,desk,xl,rad,o)=>{ const m=[x,y+yo,mouth], t=mouth-body;
+      add(n,{mouth:m,fwd:UP,body,r,where:'bottom',path:fillet([[x,y+yo,t],[x,y+yo,floor],[xl,y+lane,floor],[112,y+lane,floor],[150,y+desk,r+.2],[END,y+desk,r+.2],[END,y+desk,DROP]],[rad,T?17:10,T?18:14,20,24]),...o})};
+    bottom('usbc',11.2,-1.6,ZB-1.2,30,2,6.2,-9.6,-17,T?33:25,B,{label:'Power in, USB-C'});
+    bottom('hdmi0',26,-1.5,ZB-1.4,30,1.8,6.1,-5.6,-11,T?47:40,B,{label:'HDMI 0'});
+    bottom('hdmi1',39.5,-1.5,ZB-1.4,30,1.8,6.1,-1.8,0,T?60.5:54,B,{label:'HDMI 1'});
+    bottom('audio',54,-3,ZB-2.5,27,1.5,9.9,-3.7,-5.5,T?75:72,T?16:8,{label:'Audio'});
+    // --- rear ports: straight out, then droop to the desk
+    const rear=(n,z,yo,body,r,xd,lat,o)=>{ const x=88+body, yy=y+yo, yl=y+lat[k];
+      add(n,{mouth:[88,yy,z],fwd:IN,body,r,where:'rear',path:fillet([[x,yy,z],[xd,yy,z],[xd+z*.55,yl,r+.2],[END,yl,r+.2],[END,yl,DROP]],[22,30,24]),...o})};
+    rear('usb2a',ZB+9,-4.15,33,1.9,146,[-51,44],{label:'USB 2'}); rear('usb2b',ZB+9,-11.85,33,1.9,142,[-58,37],{label:'USB 2'});
+    rear('usb3a',ZB+27,-4.15,33,2.3,158,[-44+7,30],{label:'USB 3'}); rear('usb3b',ZB+27,-11.85,33,2.3,154,[-44,23],{label:'USB 3'});
+    rear('eth',ZB+45.75,-6.6,30,2.7,176,[-28,14],{label:'Ethernet'});
+  });
+  return R;
+}
+// Button leads: 28 AWG pairs. Pin 5 = GPIO3, pin 6 = GND. Switch: COM low (z-4.7), NO centre (z+0)
+export const BTN={x:10.35,y:6.3,z:113.6};
+export function leads(){
+  const px=13.45, L=[];
+  YP.forEach((y,k)=>[[5,51.23,0],[6,53.77,-4.7]].forEach(([pin,by,dz],j)=>{
+    const s=[BTN.x,BTN.y+(k?2.415:-2.415),BTN.z+dz], z=ZB+by, tail=y-2.7-14, off=j*1.5;
+    const mid=k?[[16.5+off,10,117.3+off*.6],[17.5+off,21,118.6-off*.5],[18+off,32,118.4-off*.5],[16.5,tail-1.5,114-off]]:[[17+off,3.6,114.5-dz*.2],[19+off,2.4,111.5-off],[15.5,1.9,z+.6]];
+    L.push({id:`lead-${k+1}-${pin}`,pi:k+1,pin,r:.6,start:s,mid,tail:[px,tail,z],plugFwd:[0,1,0]});
+  })); return L;
+}

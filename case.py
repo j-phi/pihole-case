@@ -23,6 +23,15 @@ YIN      = YA+PITCH+15       # cavity width (72)
 ZF, ZRI, ZTOP = 3.0, 114.0, 117.0
 RAISE    = {'A':8.0}         # extra height under the boards, for gentler bottom-cable bends (A-117mm, B, C: 0)
 DZ       = 0.0
+# shell lock: 'screws' (two side screws) or 'slide' (drop on SLIDE mm to the rear, push forward under hooks until it clicks)
+# cable bay: the case gets BAY_L longer at the rear. All plugs are inside. Cables leave through a gate that drops over them.
+LOCKS, SLIDE, BAY_L = ('screws','slide'), 3.5, 79.2      # BAY_L = 12 vent pitches
+LOCK, BAY, FINE = 'screws', False, True                  # FINE=False: fewer facets, for the viewer
+GATES, CHAN, CHAN_W = ('server','all'), (14,22,30,42,50,58), 6.2     # cable channels across Y, one row or three rows
+def set_variant(lock='screws',bay=False):
+    global LOCK,BAY,X1,XR
+    LOCK,BAY=lock,bay; X1,XR=86.0+BAY_L*bay,88.4+BAY_L*bay
+def shell_screws(): return [] if LOCK=='slide' else [SX]+[SX_BAY]*BAY
 def set_raise(style):        # moves boards, sleds, posts, roof and button together
     global DZ,ZB,ZRI,ZTOP,BTN_Z
     DZ=RAISE.get(style.split(' ')[0],0.0); ZB,ZRI,ZTOP,BTN_Z=48.0+DZ,114.0+DZ,117.0+DZ,105.6+DZ
@@ -41,9 +50,9 @@ def U(l):
 def cylY(x,z,y0,y1,d,seg=SEG): return M.cylinder(y1-y0,d/2,d/2,seg).rotate((-90,0,0)).translate((x,y0,z))
 def cylX(y,z,x0,x1,d,d2=None): return M.cylinder(x1-x0,d/2,(d2 or d)/2,SEG).rotate((0,90,0)).translate((x0,y,z))
 def rrect(x0,x1,y0,y1,r):
-    return CS.square((x1-x0-2*r,y1-y0-2*r)).offset(r,JoinType.Round,2.0,96).translate((x0+r,y0+r)) if r>0 else CS.square((x1-x0,y1-y0)).translate((x0,y0))
+    return CS.square((x1-x0-2*r,y1-y0-2*r)).offset(r,JoinType.Round,2.0,96 if FINE else 40).translate((x0+r,y0+r)) if r>0 else CS.square((x1-x0,y1-y0)).translate((x0,y0))
 def rr2(x0,x1,y0,y1,rf,rb):   # rounded rect, front (x0) and rear (x1) radii
-    c=lambda x,y,r: CS.circle(r,96).translate((x,y))
+    c=lambda x,y,r: CS.circle(r,96 if FINE else 40).translate((x,y))
     return CS.batch_hull([c(x0+rf,y0+rf,rf),c(x0+rf,y1-rf,rf),c(x1-rb,y0+rb,rb),c(x1-rb,y1-rb,rb)])
 def cavity(st,g=0):           # inner outline, shrunk by g
     return rr2(X0+g,X1-g,g,YIN-g,max(st['ri']-g,.5),max(min(st['ri'],2.5)-g,.5))
@@ -135,32 +144,80 @@ def screwpart(x,y,z,dirn):  # M2.5x8 pan head display, axis +/-Y, y = under-head
     s=cylY(0,0,0,8,2.4)+M.batch_hull([cylY(0,0,-1.0,0,4.8),cylY(0,0,-1.45,-1,4.4),cylY(0,0,-1.7,-1.4,3.7)])-box(-1.8,1.8,-2,-1,-.35,.35)-box(-.35,.35,-2,-1,-1.8,1.8)
     if dirn<0: s=s.rotate((0,0,180))
     return s.translate((x,y,z))
-SX,SZ=71,9.5   # case screw position
+SX,SZ,SX_BAY=71,9.5,147   # case screw positions
+def mir(m): return m.mirror((0,1,0)).translate((0,YIN,0))     # near side wall -> far side wall
+def both(m): return m+mir(m)
+def hook_x(): return [2,22,50,80]+[96,128,150]*BAY
+RIB_X=37.5                                                     # click point, between two vent columns
+def slide_base():     # hooks with 45 degree faces, a front stop on each, and one spring fin on each side
+    p=[]
+    for a in hook_x():
+        p+=[box(a-1.6,a+3.2,3,6,0,11.6),box(a-1.6,a,.35,3.1,0,11.6),yz([(.35,9),(3.1,6.25),(3.1,11.6),(.35,11.6)],a-1.6,a+3.2)]
+    x=RIB_X+.7
+    p+=[box(RIB_X-5,RIB_X+5,2.4,4,0,18),poly([(x-1.8,2.5),(x,.65),(x+1.8,2.5)]).extrude(11).translate((0,0,7))]
+    return both(U(p))
+def slide_shell():
+    p=[yz([(-.5,3.3),(2.7,3.3),(2.7,6.3),(0,9),(-.5,9)],a+.1,a+3.2) for a in hook_x()]
+    p.append(poly([(RIB_X-1.2,-.05),(RIB_X+1.2,-.05),(RIB_X,1.2)]).extrude(16).translate((0,0,3.3)))
+    return both(U(p))
+def bay_base():       # guides, strap fin, and the two grooved posts that hold the gate
+    g=XR-6.7; p=[]
+    fin=box(126,144,34.5,37.3,0,62)+onX(poly([(33.4,2.9),(38.6,2.9),(37.4,4.4),(34.6,4.4)]),126,144)
+    for z in (22,43): fin-=box(133,137,30,42,z,z+13)
+    p.append(fin)
+    for y in GUIDES: p.append(box(113,116,y-.7,y+.7,0,8.6))
+    for q in (0,1):
+        y0=36-33.4 if q==0 else 36+29.4
+        t=box(g-2.2,g+4.1,y0,y0+4,0,20); t-=box(g-.1,g+2.4,36-31,36+31,2.99,30); p.append(t)
+    return U(p)
+GUIDES=(10,16.2,28.5,41.4,47.7,60)      # between the bottom cables
+def gate(kind):       # drops over the cables from above; the base plate closes the channels
+    g=XR-6.7; h={'server':9.6,'all':22.2}[kind]
+    p=box(g+2.2,XR-.1,36-26.7,36+26.7,3.1,25.3)+box(g,g+2.3,36-30.8,36+30.8,3.1,27.5)
+    for y in CHAN:
+        p-=box(g-1,XR+1,y-CHAN_W/2,y+CHAN_W/2,0,h-CHAN_W/2)+cylX(y,h-CHAN_W/2,g-1,XR+1,CHAN_W)
+        p-=poly_cone(y,h,g)
+    return p
+def poly_cone(y,h,g):   # flared mouths, so that no sharp edge touches a cable
+    w=CHAN_W/2; f=lambda x0,x1,e0,e1: M.hull_points(np.array([(x,y+sg*(w+e),z) for x,e in ((x0,e0),(x1,e1)) for sg in (-1,1) for z in (0,h-w)]+[(x,y+(w+e)*math.cos(t),h-w+(w+e)*math.sin(t)) for x,e in ((x0,e0),(x1,e1)) for t in np.linspace(0,math.pi,13)]))
+    return f(g-.01,g+.8,.8,0)+f(XR-.9,XR,0,.8)
 def chassis(style):
-    b=style['base_cs'].extrude(ZF)
+    b=style['base_cs'].extrude(ZF); sl=LOCK=='slide'; fx=-8.4 if sl else -9
     lip=(cavity(style,.25)-cavity(style,2.25)).extrude(6)
-    for yp in YP: lip-=box(80,100,yp-19,yp+2.6,ZF,20)
+    if not BAY:
+        for yp in YP: lip-=box(80,100,yp-19,yp+2.6,ZF,20)
+    if sl: lip^=box(X1-2.5,X1+1,4,YIN-4,-1,20)            # the hooks locate the sides and the front
+    if BAY: lip-=box(XR-12,XR,36-33.6,36+33.6,ZF,20)          # open for the cables and the gate
     b+=lip
     for yp in YP:
         g0,g1=yp+PCB_T+STANDOFF-FIT, yp+PCB_T+STANDOFF+SLED_T+FIT
         b+=onY(poly([(85.6,0),(85.6,104+DZ),(72,104+DZ),(45,0)]),g1,g1+2.4)
-        b+=onY(poly([(-9,0),(-9,64+DZ),(-2,64+DZ),(14,0)]),g1,g1+2.4)
+        b+=onY(poly([(fx,0),(fx,64+DZ),(-2,64+DZ),(14,0)]),g1,g1+2.4)
         b+=box(80.6,85.6,g0-2.4,g1+.1,0,104+DZ)-box(70,83.2,g0,g1,44+DZ,200)
-        b+=box(-9,-3.6,g0-2.4,g1+.1,0,64+DZ)-box(-6.8,5,g0,g1,44+DZ,200)
-    b+=box(SX-5,SX+5,.25,10,0,SZ+5)+box(SX-5,SX+5,YIN-10,YIN-.25,0,SZ+5)
-    b-=cylY(SX,SZ,-1,9,SCREW_PILOT)+cylY(SX,SZ,YIN-9,YIN+1,SCREW_PILOT)
-    # tongue slot for the shell's rear centre strip
-    b-=box(85.75,87.45,YP[0]+3.5,YP[1]-20,.8,ZF+.01)
+        b+=box(fx,-3.6,g0-2.4,g1+.1,0,64+DZ)-box(-6.8,5,g0,g1,44+DZ,200)
+    for x in shell_screws(): b+=both(box(x-5,x+5,.25,10,0,SZ+5))
+    for x in shell_screws(): b-=both(cylY(x,SZ,-1,9,SCREW_PILOT))      # drilled last: the sled guides cross here
+    if sl: b+=slide_base()
+    if BAY: b+=bay_base()
+    elif sl: b+=box(85.5,XR,YP[0]+2.9,YP[1]-19.3,0,ZB+56.7)    # rear strip stands on the base, not on the shell
+    else: b-=box(85.75,87.45,YP[0]+3.5,YP[1]-20,.8,ZF+.01)     # tongue slot for the shell's rear centre strip
     return b
 def shell(style,vents):
     s=style['outer']-cavity(style).extrude(ZRI-ZF+.01).translate((0,0,ZF-.01))
-    for yp in YP: s-=box(X1-6,XR+20,yp-19,yp+2.6,-1,ZB+57)
+    if BAY: s-=box(X1-1,XR+1,36-27,36+27,-1,25.6)              # notch for the gate
+    elif LOCK=='slide': s-=box(X1-6,XR+20,YP[0]-19,YP[1]+2.6,-1,ZB+57)
+    else:
+        for yp in YP: s-=box(X1-6,XR+20,yp-19,yp+2.6,-1,ZB+57)
     s-=vents
     for yp in YP:   # hold-down ribs over the sleds
         y=yp+PCB_T+STANDOFF
         for x in (4,64): s+=box(x,x+10,y,y+SLED_T,107.4+DZ,ZRI+.5)
-    s+=box(X1+.05,87.2,YP[0]+3.8,YP[1]-20.3,1,ZF+1)       # rear tongue
-    s-=cylY(SX,SZ,-20,YIN+20,SCREW_CLR)+cylY(SX,SZ,-20,-1.5,5.8)+cylY(SX,SZ,YIN+1.5,YIN+20,5.8)
+    if not BAY and LOCK=='screws': s+=box(X1+.05,87.2,YP[0]+3.8,YP[1]-20.3,1,ZF+1)       # rear tongue
+    for x in shell_screws(): s-=cylY(x,SZ,-20,YIN+20,SCREW_CLR)+cylY(x,SZ,-20,-1.5,5.8)+cylY(x,SZ,YIN+1.5,YIN+20,5.8)
+    if LOCK=='slide':
+        s+=slide_shell()
+        for yp in YP:   # relief in the front wall: the front posts pass here before the shell slides forward
+            z=64+DZ+2.4; s-=onY(poly([(X0+.1,2),(X0+.1,z),(X0,z),(X0-1.4,z-1.4),(X0-1.4,2)]),yp+3.3,yp+12.5)
     return s
 def prism(csf,prof):  # stack convex slices (inset,z)
     pts=[]
@@ -173,7 +230,7 @@ def sides(cs_list,depth=None):
     c=CS.batch_boolean(cs_list,__import__('manifold3d').OpType.Add) if len(cs_list)>1 else cs_list[0]
     if depth: return onY(c,-10,-WALL+depth)+onY(c,YIN+WALL-depth,YIN+10)
     return onY(c,-10,2)+onY(c,YIN-2,YIN+10)
-def near_screw(x,z,r): return abs(x-SX)<r+4.2 and abs(z-SZ)<r+4.2
+def near_screw(x,z,r): return any(abs(x-q)<r+4.2 and abs(z-SZ)<r+4.2 for q in shell_screws())
 def roof(cs_list): 
     return CS.batch_boolean(cs_list,__import__('manifold3d').OpType.Add).extrude(20).translate((0,0,ZRI-1))
 def front(cs_list,x0=-30,x1=X0+1): return onX(CS.batch_boolean(cs_list,__import__('manifold3d').OpType.Add),x0,x1)
@@ -183,10 +240,10 @@ def front(cs_list,x0=-30,x1=X0+1): return onX(CS.batch_boolean(cs_list,__import_
 BX, BTN_Y, BTN_Z = -4.0, 6.3, 105.6
 set_raise('A')
 def switch():
-    s=box(BX,BX+10.41,BTN_Y-5.715,BTN_Y+5.715,BTN_Z-6.35,BTN_Z+6.35)
+    s=box(BX,BX+10.41,BTN_Y-6.35,BTN_Y+6.35,BTN_Z-5.715,BTN_Z+5.715)
     s+=cylX(BTN_Y,BTN_Z,BX-6.35,BX+.1,6.3)+cylX(BTN_Y,BTN_Z,BX-6.35-5.54,BX,3.1)+cylX(BTN_Y,BTN_Z,BX-6.2,BX-4.02,9.1)
-    for y in (-2.415,2.415):
-        for z in (-4.7,0,4.7): s+=box(BX+10.3,BX+14.35,BTN_Y+y-1,BTN_Y+y+1,BTN_Z+z-.38,BTN_Z+z+.38)
+    for z in (-2.415,2.415):      # turned 90 degrees: clears the Pi 1 lead when the shell slides
+        for y in (-4.7,0,4.7): s+=box(BX+10.3,BX+14.35,BTN_Y+y-.38,BTN_Y+y+.38,BTN_Z+z-1,BTN_Z+z+1)
     return s
 LOOK_RIB=6.9   # rib diameter of the look-only button in the 6.6 hole: light press fit, tune with sandpaper
 def look_only(y,z,face,rib):
@@ -197,19 +254,21 @@ def look_only(y,z,face,rib):
 def style_A(button=True):
     f=lambda i: rrect(-14+i,XR-i,-3+i,YIN+3-i,2.5)
     st=dict(ri=2.5,outer=prism(f,[(0,ZF),(0,ZTOP-.8),(.8,ZTOP)]),base_cs=f(0))
-    P=6.6; xs=[37.5+P*(i-6.5) for i in range(14)]; ys=[36+P*(i-4.5) for i in range(10)]
-    circ=lambda a,b:CS.circle(2.5,32).translate((a,b))
+    P=6.6; xs=[37.5+P*(i-6.5) for i in range(26 if BAY else 14)]; ys=[36+P*(i-4.5) for i in range(10)]
+    circ=lambda a,b:CS.circle(2.5,32 if FINE else 18).translate((a,b))
     top=[circ(x,y) for x in xs for y in ys]
     up=[circ(x,92.4+DZ+P*k) for x in xs for k in range(3)]
     rows=6 if DZ>=6.6 else 5
     lo=[circ(x,12+P*k) for x in xs for k in range(rows) if not near_screw(x,12+P*k,2.5)]
     fr=[circ(y,12+P*k) for y in ys for k in range(rows)]
-    vent_group('A_roof',top); vent_group('A_up',up*2); vent_group('A_low',lo*2+fr)
+    k=14/len(xs); vent_group('A_roof',top); vent_group('A_up',up*2); AREA['A_roof']*=k; AREA['A_up']*=k;   # exhaust: only the vents above the boards count
+    vent_group('A_low',lo*2+fr)
     v=roof(top)+sides(up)+sides(lo)+front(fr)
     dy,dz=ys[0],92.4+DZ+2*P
     assert abs(dy-BTN_Y)<.01 and abs(dz-BTN_Z)<.01
     # one shell for both button versions, so the switch can be added later without a reprint
     st['shell']=shell(st,v)+box(X0-.5,BX,-.5,13.2,BTN_Z-7.2,ZRI+.5)-cylX(dy,dz,-30,BX-4,11.6)-cylX(dy,dz,-30,BX+1,6.6)
+    st['shell']-=box(BX,BX+11,-.4,.1,dz-6.2,dz+6.2)      # relief for the switch body
     face=cylX(dy,dz,-17.0,-16.5,10.2,11.2)
     if button:
         cap=cylX(dy,dz,-16.5,-13.0,11.2)+face-cylX(dy,dz,-15.92,-12,3.15)
@@ -295,17 +354,17 @@ def mount_parts(i,yp,mount,col):   # sled and fasteners for one board
         if mount=='rivets': b,q=rivet(h,yp); p+=[(f'rivet-body-{i+1}{j+1}',b,'#1d1e20'),(f'rivet-pin-{i+1}{j+1}',q,'#1d1e20')]
     if mount=='snap': p.append((f'cap-{i+1}',cap(yp),col))
     return p
-def build(styles=None,mount='screws'):
-    out={}
+def build(styles=None,mount='screws',lock='screws',bay=False):
+    set_variant(lock,bay); out={}
     for k,(name,fn) in (styles or STYLES).items():
         set_raise(k); st=fn(); parts=[('shell',st['shell'],st['colors']['shell']),('base',chassis(st),st['colors']['base'])]
         for i,yp in enumerate(YP):
             parts+=mount_parts(i,yp,mount,st['colors']['sled'])
-        parts.append(('screw-case-1',screwpart(SX,-1.5,SZ,1),'#b9bcc0')); parts.append(('screw-case-2',screwpart(SX,YIN+1.5,SZ,-1),'#b9bcc0'))
+        for q,x in enumerate(shell_screws()): parts+=[(f'screw-case-{2*q+1}',screwpart(x,-1.5,SZ,1),'#b9bcc0'),(f'screw-case-{2*q+2}',screwpart(x,YIN+1.5,SZ,-1),'#b9bcc0')]
         for a in st['accents']: parts.append((a[0],a[1],a[3] if len(a)>3 else st['colors']['accent']))
         out[k]=parts
         if k=='A-117mm': AREA.update({k+q:AREA.pop('A'+q) for q in ('_roof','_up','_low')})
-    set_raise('A'); return out
+    set_raise('A'); set_variant(); return out
 if __name__=='__main__':
     os.makedirs('models',exist_ok=True)
     allp=build(); BC=dict(pcb='#1f6b3a',metal='#c3c7cb',dark='#1b1b1d',chips='#3a3a3e',sinks='#4a4d52')
@@ -338,14 +397,28 @@ if __name__=='__main__':
     os.makedirs('print/shared',exist_ok=True)      # the sleds fit every style and both heights
     for mt in MOUNTS: tm(onbed(sled(YA,mt).rotate((-90,0,0)))).export(f'print/shared/sled-{mt}-2x.stl')
     tm(onbed(cap(YA).rotate((90,0,0)))).export('print/shared/cap-for-snap-sled-2x.stl')
-    # compact geometry for the viewer, three.js axes (x, z, -y)
-    import base64
+    # shell lock and cable bay variants: shells, bases, cable exits
+    keep=dict(AREA); combos={}
+    for h in ('A','A-117mm'):
+        for lk in LOCKS:
+            for bay in (False,True):
+                AREA.clear(); ps=build({h:STYLES[h]},'screws',lk,bay)[h]; combos[h,lk,bay]={n:m for n,m,c in ps}
+                if bay and lk=='screws': keep.update({k.replace(h,h+'+bay'):v for k,v in AREA.items()})
+                sfx='-bay'*bay+'-slide'*(lk=='slide')
+                for n in ('shell','base') if sfx else (): tm(onbed(combos[h,lk,bay][n].rotate((180 if n=='shell' else 0,0,0)))).export(f'print/style-{h}/{n}{sfx}.stl')
+    AREA.clear(); AREA.update(keep); set_variant('screws',True); gates={k:gate(k) for k in GATES}; set_variant()
+    for k,n in (('server','server'),('all','everything')): tm(onbed(gates[k].rotate((0,-90,0)))).export(f'print/shared/cable-exit-{n}.stl')
+    # compact geometry for the viewer, three.js axes (x, z, -y): 16 bit positions in the bounding box, sorted, stored as differences, deflated
+    import base64, zlib
     def pk(m):
-        q=m.to_mesh(); v=q.vert_properties[:,:3][:,[0,2,1]]*np.array([1,1,-1]); 
-        return dict(p=base64.b64encode(v.astype('<f4').tobytes()).decode(),i=base64.b64encode(q.tri_verts.astype('<u4').tobytes()).decode(),cm3=round(m.volume()/1000,1))
-    g={n:pk(m) for n,m,c in allp['A'] if n!='switch' and not n.startswith('sled') and not re.match(r'screw-\d',n)}; g['accent-button-look-only']=pk(look)
+        q=m.to_mesh(); v=q.vert_properties[:,:3][:,[0,2,1]]*np.array([1,1,-1]); lo=v.min(0); sc=(v.max(0)-lo)/65535; v=np.round((v-lo)/sc).astype(int)
+        o=np.lexsort(v.T); inv=np.empty(len(o),int); inv[o]=np.arange(len(o)); t=inv[q.tri_verts]; t=t[np.argsort(t.min(1),kind='stable')]
+        a=np.diff(v[o],axis=0,prepend=0).astype('<i2').T.tobytes(); b=np.diff(t.ravel(),prepend=0).astype('<i4').reshape(-1,3).T.tobytes()
+        return dict(z=base64.b64encode(zlib.compress(a+bytes(-len(a)%4)+b,9)).decode(),n=len(v),t=len(t),o=[round(float(x),6) for x in lo],s=[float('%.8g'%x) for x in sc],cm3=round(m.volume()/1000,1))
+    g={n:pk(m) for n,m in combos['A','screws',True].items() if n not in('switch','shell','base') and not n.startswith('sled') and not re.match(r'screw-\d',n)}; g['accent-button-look-only']=pk(look)
     mt={k:{n:pk(m) for i,yp in enumerate(YP) for n,m,c in mount_parts(i,yp,k,'')} for k in MOUNTS}
-    json.dump(dict(tall=g,mount=mt,low={n:pk(m) for n,m,c in allp['A-117mm'] if n in('shell','base')}),open('web/geom.json','w'))
+    hull={('tall' if h=='A' else 'low')+'-'+lk+('-bay' if bay else ''):{n:pk(ps[n]) for n in ('shell','base')} for (h,lk,bay),ps in combos.items()}
+    json.dump(dict(parts=g,mount=mt,hull=hull,gate={k:pk(m) for k,m in gates.items()}),open('web/geom.json','w'))
     os.makedirs('print/test-print',exist_ok=True)
     tp=onbed(coupon())+onbed(groove_gauge()).translate((25,42,0))
     tm(tp).export('print/test-print/fit-and-port-test.stl')
@@ -353,4 +426,5 @@ if __name__=='__main__':
     for k,parts in allp.items():
         for n,m,c in parts:
             if n[:3] in('she','bas','sle','cap','woo','dis','acc'): print(k,n,'vol cm3 %.1f'%(m.volume()/1000),'pieces',len(m.decompose()),[round(b,1) for b in m.bounding_box()])
+    for (h,lk,bay),ps in combos.items(): print(h,lk,'bay' if bay else 'open',*[f"{n} {ps[n].volume()/1000:.1f} cm3, pieces {len(ps[n].decompose())}, size {[round(ps[n].bounding_box()[i+3]-ps[n].bounding_box()[i],1) for i in range(3)]}" for n in ('shell','base')])
     print(AREA)

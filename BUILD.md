@@ -14,7 +14,7 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 ## Files
 - `docs/index.html`: interactive model of style A, with a height switch. `models/style-A.glb`: file for 3D Builds.
 - `print/test-print/`: print this first. `print/style-*/` and `print/shared/`: STLs, already in print orientation.
-- `case.py`: parametric source. `check.py`: interference checks. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate.
+- `case.py`: parametric source. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate.
 
 ## Dimensions (mm)
 | Item | Value | Status |
@@ -34,7 +34,7 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 | Plug housings | HDMI 13 x 9, USB-C 12 x 7, audio dia 10 | ASSUMED: compare with your cables |
 
 ## Hardware (each case)
-- M2.5 x 8 mm machine screws with a flat underside, head diameter 5 mm maximum. Two hold the shell. With the screw mount, four more hold each board.
+- M2.5 x 8 mm machine screws with a flat underside, head diameter 5 mm maximum. Two hold the shell, or four with the cable bay. The slide lock uses none. With the screw mount, four more hold each board.
 - Rivet mount only: 8 x Essentra SR-2655 snap rivets. Datasheet values: hole 2.7 to 2.8 mm, grip 3.4 to 4.3 mm, head diameter 5 mm. The sled gives a 2.75 mm hole and a 3.9 mm grip.
 - No inserts, magnets, or glue for the case. The printed holes are plain 2.1 mm pilot holes. The screws form the threads.
 - Phase 2 only: 1 x C&K 8225SHZBE switch (DPDT, momentary) with its nut, 4 female jumper leads of about 150 mm.
@@ -58,6 +58,22 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 - There is no lip at the rear edge, because the USB and Ethernet ports fill it. When you pull out a rear plug, the two pins take the force. Hold the board or the case when you pull a tight plug.
 - The display connector and PoE header positions come from a photo of the board. ASSUMED: compare them with your board.
 
+## Slide lock
+- Hooks on the base go over ledges on the shell. There are 4 on each side, or 7 with the cable bay. The faces are at 45 degrees, so they print without supports.
+- Put the shell down 3.5 mm (`SLIDE`) to the rear of its final position. Push it forward. Each hook has a stop at its front end.
+- One spring fin on each side clicks over a rib on the shell. To open the case, push the shell back until the fins release it. Then lift it.
+- The click force is not tested. If it is too weak or too strong, change the rib height in `slide_shell()`.
+- Do not lift the case by the shell until you test the lock with your print.
+
+## Cable bay
+- The shell and base are 79.2 mm longer (`BAY_L`). Outer length: 182 mm.
+- The cable exit is a plate in two grooved posts on the base. It goes down over the cables, and the base closes the channels.
+- Channel centres across the case: 14, 22, 30 mm for Pi 1 and 42, 50, 58 mm for Pi 2. Channel width: 6.2 mm. The Server exit is 1 cable high. The Everything exit is 3 cables high.
+- Maximum cable diameter: about 6 mm for one cable in a channel. ASSUMED for three in a channel: Ethernet 5.4 mm, USB 3 4.6 mm, others 4 mm.
+- A fin behind the ports has two slots of 13 x 4 mm for hook-and-loop straps. Low teeth on the base keep the bottom cables in their lanes.
+- Calculated bend radii at the rear: 18 mm for USB and 15 mm or more for Ethernet. The bottom cables have the same bends as in the case with the open rear.
+- The side vents continue along the bay. Their area is larger than the rear opening that the bay closes. The temperature estimate does not change by more than 1 C.
+
 ## Front button in two phases
 The shell is the same for both phases. You do not print it again.
 
@@ -67,16 +83,16 @@ The ribs are 6.9 mm in a 6.6 mm hole. This fit is not tested. If it is too tight
 **Phase 2: working button.**
 1. Remove the shell. Push the look-only button out from inside with a rod of 5 mm or less.
 2. Solder one lead to each of terminals 1, 2, 4 and 5 of the switch.
-3. Put the switch in the boss from inside. Install the nut from the front.
+3. Put the switch in the boss from inside. Turn it so that terminals 1, 2 and 3 are in a horizontal row below terminals 4, 5 and 6. Install the nut from the front.
 4. Print `accent-button-cap.stl`. Push it onto the plunger.
 5. Connect the leads:
 
 | Pi | Header pin | Switch terminal |
 |---|---|---|
 | Pi 1 | 5 (GPIO3) | 2 |
-| Pi 1 | 6 (GND) | 1 |
+| Pi 1 | 9 (GND) | 1 |
 | Pi 2 | 5 (GPIO3) | 5 |
-| Pi 2 | 6 (GND) | 4 |
+| Pi 2 | 9 (GND) | 4 |
 
 6. Before you connect the Pis, do a continuity test. Terminals 1-2 and 4-5 must close only when you press. There must be no connection between the two pairs.
 7. Add `dtoverlay=gpio-shutdown` to `/boot/firmware/config.txt` on each Pi.
@@ -91,7 +107,7 @@ ASSUMED: switch travel of about 2.3 mm. Measure it before you print the cap.
 - Their cables stay connected and leave through the rear openings below the USB ports.
 - The 125 mm case has 17 mm bends for USB-C and HDMI, and 16 mm for audio.
 - The 117 mm case has tight bends: 9.5 mm and 8 mm. Use thin, flexible cables with short plugs.
-- USB and Ethernet connect from the rear with the shell on.
+- USB and Ethernet connect from the rear with the shell on. With the cable bay, connect them with the shell off.
 
 ## Test print
 1. Print `fit-and-port-test.stl`.
@@ -108,8 +124,8 @@ ASSUMED: switch travel of about 2.3 mm. Measure it before you print the cap.
 2. Lower each sled into its grooves.
 3. Connect the bottom cables. Route them out the rear.
 4. Phase 2 only: connect the four button leads.
-5. Lower the shell. Install the two side screws.
-6. Connect the rear cables.
+5. Close and lock the shell. See [the two locks and the cable bay](README.md#assemble).
+6. Open rear only: connect the rear cables.
 
 To remove a board, remove the shell first. The cables can stay connected. In phase 2, lift the shell slowly and disconnect the button leads. Then disconnect that Pi and lift its sled. The other Pi can continue to run.
 To get to a microSD card, remove the shell. The card is at the open front.

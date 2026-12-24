@@ -1,0 +1,46 @@
+"""Shell lock, cable bay and board mount: every combination against both boards, all plugs, and the closing motion."""
+from case import *
+import case
+import sys, subprocess, itertools
+ALL=[(h,l,b,m) for h in ('A','A-117mm') for l in LOCKS for b in ('open',)+GATES for m in MOUNTS]
+if len(sys.argv)<2:
+    from concurrent.futures import ThreadPoolExecutor
+    run=lambda a: subprocess.run([sys.executable,__file__,*a],capture_output=True,text=True)
+    with ThreadPoolExecutor(6) as ex: R=list(ex.map(run,ALL))
+    for a,r in zip(ALL,R): print(*a,'ok' if r.returncode==0 else 'FAIL\n'+r.stdout+r.stderr[-900:])
+    n=sum(r.returncode!=0 for r in R); print('VARIANT FAILURES',n,'of',len(ALL)); sys.exit(n>0)
+h,lock,bay,mt=sys.argv[1:]; gk=None if bay=='open' else bay; bad=0
+def rep(l,v,lim=.02):
+    global bad
+    if v>lim: bad+=1; print('  FAIL',l,round(v,3))
+ps=build({h:STYLES[h]},mt,lock,bool(gk))[h]; lk=build({h:('',lambda:style_A(False))},mt,lock,bool(gk))[h]
+set_variant(lock,bool(gk)); set_raise(h); d={n:m for n,m,_ in ps}
+if gk: d['gate']=gate(gk)
+B=[board(y) for y in YP]; hard=[('pcb','metal','dark','chips','sinks','reserve','tails')]
+for n in ('shell','base')+(('gate',) if gk else ()): rep('loose pieces '+n,len(d[n].decompose())-1)
+for a,b in itertools.combinations(d,2):
+    if 'screw' not in a+b and not (a.startswith('rivet') and b.startswith('rivet')): rep(f'{a} x {b}',(d[a]^d[b]).volume())
+for i in (0,1):
+    pl=plugs(YP[i])
+    if gk: pl={k:v^box(-50,121,-50,200,-50,200) for k,v in pl.items()}      # real bodies are 30 to 33 long, see cables.js
+    for n,m in d.items():
+        for k,q in {**B[i],**pl}.items():
+            if not (n=='gate' and k in('tails',)): rep(f'pi{i+1} {k} x {n}',(q^m).volume())
+for x in shell_screws():
+    for y in (-.5,YIN-8): rep(f'shell screw hole at x {x} blocked',(d['base']^cylY(x,SZ,y,y+8.5,SCREW_PILOT-.05)).volume())
+# closing motion: everything that moves with the shell, for both buttons
+fixed=U([m for n,m in d.items() if n not in('shell','accent-button-cap','switch') and 'case' not in n]+[v for b in B for k,v in b.items() if k!='tails'])
+duponts=U([box(px-1.25,px+1.25,YP[0]-16.7,YP[0]-2.7,case.ZB+50,case.ZB+52.5) for px in (13.45,18.53)])
+for name,mv,st in (('working button',U([d['shell'],d['switch'],d['accent-button-cap']]),fixed+duponts),('look-only button',U([d['shell']]+[m for n,m,_ in lk if n.startswith('accent')]),fixed)):
+    dx=SLIDE if lock=='slide' else 0
+    for z in (0,.3,1,2,4,6,8,10,12,16,20,28,40,56,64,72,80,88,96,104,112,120): rep(f'{name}: shell {z} up',(mv.translate((dx,0,z+(.01 if z==0 else 0)))^st).volume())
+    if dx:
+        for x in np.arange(0,SLIDE+.01,.25):
+            o=mv.translate((float(x),0,.01))^st; clicks=U([box(RIB_X-6,RIB_X+6,-1,3,2,20),box(RIB_X-6,RIB_X+6,YIN-3,YIN+1,2,20)]); w=(o^clicks)
+            rep(f'{name}: slide {x}',(o-clicks).volume())
+            if x in(0,SLIDE): rep(f'click free at {x}',w.volume())
+        if name[0]=='w':
+            pk=max((mv.translate((float(x),0,.01))^st^box(RIB_X-6,RIB_X+6,-1,3,2,20)).bounding_box()[4]-0 if (mv.translate((float(x),0,.01))^st^box(RIB_X-6,RIB_X+6,-1,3,2,20)).volume()>1e-4 else 0 for x in np.arange(.5,1.6,.1)); print('  click contact seen' if pk else '  NO CLICK'); bad+=not pk
+            up=(mv.translate((0,0,.8))^st).volume(); print(f'  lift .8 mm when locked: hooks hold, contact {up:.1f} mm3'); bad+=up<5
+            up=(mv.translate((-.8,0,0))^st).volume(); print(f'  push .8 mm too far: stops hold, contact {up:.1f} mm3'); bad+=up<1
+sys.exit(bad>0)

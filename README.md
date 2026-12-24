@@ -15,6 +15,8 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - The front button can be a working power button or a look-only cap. The same shell fits both.
 - Two heights: 125 mm (default) and 117 mm.
 - You can hold the boards with screws, push rivets or a printed snap cap. There is no glue and there are no inserts.
+- The shell locks with side screws, or it slides forward and clicks without screws.
+- An optional cable bay makes the case 79 mm longer. It hides all plugs and has one cable exit at the rear.
 
 ## Screenshots
 
@@ -34,6 +36,8 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - **Board mount** changes how the boards are held. The model takes the sleds out and puts the new ones in.
 - **Wiring** connects the cables. Use the checkboxes to select cables.
 - **Height** changes between 125 mm and 117 mm.
+- **Shell lock** changes between screws and the slide lock.
+- **Rear** adds the cable bay. **Cable exit** changes the size of the opening.
 - **Filament** changes the material and color of each part.
 - **Render quality** and **Setting** change the detail and the room.
 - With the USB-C power connected in **Wiring**, click the front button to turn the Pis on and off.
@@ -41,11 +45,12 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 To use the viewer offline, download [`docs/index.html`](docs/index.html) and open it in a browser.
 
 ## What you need
-- PCTG filament, about 230 g or less
-- M2.5 x 8 mm machine screws with a flat underside, head diameter 5 mm maximum: 10 for the screw mount, 2 for the other mounts
+- PCTG filament: about 230 g or less, or about 340 g or less with the cable bay
+- M2.5 x 8 mm machine screws with a flat underside, head diameter 5 mm maximum. See [the screw quantities](#select-a-shell-lock)
 - For the rivet mount only: 8 Essentra SR-2655 nylon snap rivets (hole 2.7 to 2.8 mm, grip 3.4 to 4.3 mm)
 - 2 Raspberry Pi 4 Model B boards with heat sinks 8 mm high or less
 - For the working button only: 1 C&K 8225SHZBE switch and 4 female jumper leads, about 150 mm long
+- For the cable bay only: 2 to 4 hook-and-loop cable straps, 12 mm wide or less
 
 ## Select a board mount
 ![The same board held by four screws, push rivets and a snap cap](docs/img/mounts.jpg)
@@ -60,6 +65,37 @@ The rivet and snap mounts are not tested in print. The three sleds fit the same 
 
 The snap sled has two pins that only locate the board. Lips on the two edges opposite the ports take the force when you push a plug in. Two hooks hold the lower edge. When you pull a rear plug out, the pins and the friction of the cap take the force.
 
+## Select a shell lock
+![The slide lock: lower the shell, put it down 3.5 mm to the rear, push it forward](docs/img/slide-lock.jpg)
+
+| Lock | Advantages | Disadvantages |
+|---|---|---|
+| **Screws** | Strongest. | You need a screwdriver to open the case. |
+| **Slide lock** | No screws and no tools. | It opens if you push the shell back firmly. The click points can wear. |
+
+The slide lock is not tested in print.
+
+| Screws to buy | Open rear | Cable bay |
+|---|---|---|
+| Screw mount, screw lock | 10 | 12 |
+| Screw mount, slide lock | 8 | 8 |
+| Rivets or snap cap, screw lock | 2 | 4 |
+| Rivets or snap cap, slide lock | 0 | 0 |
+
+## Select the rear
+![The cable bay with the Server exit and with the Everything exit](docs/img/cable-bay.jpg)
+
+The cable bay is part of a longer shell and base. The case is then 182 mm long, not 102 mm. All plugs and bends are inside.
+
+| Cable exit | Space |
+|---|---|
+| **Server set** | 6 cables: 2 power, 2 Ethernet and 2 spare |
+| **Everything** | 18 cables: all ports of both boards |
+
+The exit is a separate plate. You can change it later and keep the shell and base. Each place is 6.2 mm wide, and the plugs do not need to go through it. The Everything exit has six slots, and each slot holds three cables.
+
+With the cable bay, you must remove the shell to connect or disconnect a cable. The cable bay is not tested in print.
+
 ## Print
 1. Print [`fit-and-port-test.stl`](print/test-print/fit-and-port-test.stl). Do the [test print checks](BUILD.md#test-print).
 2. Select a height. Do not mix shells and bases from different heights.
@@ -73,11 +109,19 @@ The snap sled has two pins that only locate the board. Lips on the two edges opp
 
 | Part | Quantity |
 |---|---|
-| `shell.stl` | 1 |
-| `base.stl` | 1 |
+| One shell and the base with the same ending. See [the variants](#select-the-shell-and-base-files) | 1 each |
+| For the cable bay only: `cable-exit-server.stl` or `cable-exit-everything.stl` from [`print/shared/`](print/shared) | 1 |
 | One sled type from [`print/shared/`](print/shared): `sled-screws-2x.stl`, `sled-rivets-2x.stl` or `sled-snap-2x.stl` | 2 |
 | For the snap sled only: `cap-for-snap-sled-2x.stl` | 2 |
 | `accent-button-look-only.stl` or `accent-button-cap.stl` | 1 |
+
+### Select the shell and base files
+| Rear | Screws | Slide lock |
+|---|---|---|
+| Open | `shell.stl`, `base.stl` | `shell-slide.stl`, `base-slide.stl` |
+| Cable bay | `shell-bay.stl`, `base-bay.stl` | `shell-bay-slide.stl`, `base-bay-slide.stl` |
+
+The 125 mm shell and base with the cable bay print in about 15 hours. The parts without the cable bay print in about 10 hours.
 
 Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print the snap caps at 100 % infill. You do not need supports. The files are already in print orientation.
 
@@ -89,13 +133,17 @@ Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print
 2. Lower the sleds into the grooves in the base.
 3. Connect the USB-C, HDMI and audio cables. Route them out of the rear.
 4. For the look-only button, push it into the front hole. For the working button, install the switch and [connect the four leads](BUILD.md#front-button-in-two-phases).
-5. Lower the shell. Install the two side screws.
-6. Connect the USB and Ethernet cables.
+5. Close the case:
+   - **Open rear:** close the shell first. Then connect the USB and Ethernet cables.
+   - **Cable bay:** connect all cables first. Put each cable in its place at the rear. Attach the cables to the fin with straps. Push the cable exit down over the cables, into the two grooves. Then close the shell.
+6. Lock the shell:
+   - **Screws:** lower the shell. Install the side screws.
+   - **Slide lock:** lower the shell 3.5 mm behind its final position. Push it forward until it clicks.
 
 To get to a microSD card, remove the shell. The card is at the open front.
 
 ## Temperature estimate
-These values are calculated, not measured. They are for the 125 mm case.
+These values are calculated, not measured. They are for the 125 mm case, with or without the cable bay.
 
 | Power per Pi | Room at 25 °C | Room at 30 °C |
 |---|---|---|
@@ -120,6 +168,7 @@ Edit the parameters at the top of `case.py`. Then run these commands from the pr
 .venv/bin/python case.py          # makes the STL and GLB files
 .venv/bin/python check.py --all   # checks for collisions
 .venv/bin/python check_cables.py  # checks cable routes and bend radii
+.venv/bin/python check_variants.py # checks each lock, rear, height and mount, and the closing motion
 .venv/bin/python check_snap.py    # checks that the board and cap go into the snap sled
 .venv/bin/python thermal.py       # calculates temperatures
 .venv/bin/python web/pack.py      # builds the viewer

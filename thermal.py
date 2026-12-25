@@ -1,7 +1,7 @@
 """Steady-state estimate. chip = room + local case-air rise + R(P)*P"""
 import numpy as np, json
 A=json.load(open('models/vent_area_mm2.json')); rng=np.random.default_rng(1); N=4000
-REAR=lambda s:0 if 'bay' in s else 2*21.6*(45+(8 if s=='A' else 0))*0.7     # open area under the ports, 30 % lost to cables. The cable bay closes it
+REAR=lambda s:0 if '+' in s else 2*21.6*(45+(8 if s=='A' else 0))*0.7     # open area under the ports, 30 % lost to cables. The cable bay closes it
 def solve(P,Tr,s,R0=7.7,flow=1.,frac=.6,U=5.):
     ai=(A[s+'_low']+REAR(s))*1e-6; ao=(A[s+'_roof']+A[s+'_up'])*1e-6
     Ae=1/np.sqrt(1/ai**2+1/ao**2); lo,hi=np.zeros_like(R0*1.),np.full_like(R0*1.,120.)
@@ -11,9 +11,9 @@ def solve(P,Tr,s,R0=7.7,flow=1.,frac=.6,U=5.):
     air=frac*d; return Tr+air+R0*(P/6.4)**-.2*P, air
 if __name__=='__main__':
     mc=dict(R0=rng.normal(7.7,.9,N).clip(5.5,10),flow=rng.uniform(.6,1.3,N),frac=rng.uniform(.45,.85,N),U=rng.uniform(4,7,N))
-    for s in ('A','A+bay','A-117mm','A-117mm+bay','B','C'):
+    for s in ('A','A+short','A+full','A-117mm','A-117mm+short','A-117mm+full','B','C'):
         ai=A[s+'_low']+REAR(s); ao=A[s+'_roof']+A[s+'_up']
-        print(f'Style {s}'+(' (125 mm)' if s in('A','A+bay') else '')+f': intake {ai/100:.0f} cm2, exhaust {ao/100:.0f} cm2')
+        print(f'Style {s}'+(' (125 mm)' if s.split('+')[0]=='A' else '')+f': intake {ai/100:.0f} cm2, exhaust {ao/100:.0f} cm2')
         for Tr in (25,30):
             row=[]
             for P in (3,3.5,4,6,7,8):

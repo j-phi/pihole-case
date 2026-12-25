@@ -41,27 +41,32 @@ export function routes(ZB=56,bay=''){
 }
 // Cable bay: every plug and bend stays inside. Cables leave through the gate at the rear, one row (server) or three rows (all).
 // Channels across Y: Pi 1 has 14, 22, 30. Pi 2 has 42, 50, 58.
-export const XBAY=167.6;
+// The short bay takes slim Ethernet cables with short plugs and no USB.
+export const XBAY=167.6, XSHORT=141.2;
 const LANES=['14','22','30','42','50','58'];
-export function bayRoutes(ZB,gate){
+export function bayRoutes(ZB,key){
+  const [gate,dp]=key.split('-'), sh=dp=='short', XB=sh?XSHORT:XBAY;
   const R=[], T=ZB>50, B=T?17:9.5, all=gate=='all', rows=all?[0,6.4,12.8]:[0,0,0];
   YP.forEach((y,k)=>{ const pi=k+1, C=k?{usbc:[42,0],hdmi0:[50,0],hdmi1:[58,0],audio:[42,1],usb2a:[58,1],usb2b:[50,1],usb3a:[58,2],usb3b:[50,2],eth:[42,2]}
                                         :{usbc:[14,0],hdmi0:[22,0],hdmi1:[30,0],audio:[30,1],usb2a:[22,1],usb2b:[14,1],usb3a:[22,2],usb3b:[14,2],eth:[30,2]};
     if(!all)Object.assign(C,k?{eth:[58,0],hdmi1:[50,0],audio:[50,0]}:{eth:[30,0],hdmi1:[22,0],audio:[22,0]});
     const add=(n,o)=>R.push({id:`pi${pi}-${n}`,kind:n,pi,...o});
-    const out=(n,r)=>{ const [c,row]=C[n], z=3.2+r+rows[row], j=LANES.indexOf(String(c)), d=(j-2.5)*(all?19:12)+(all?[0,-6,6][row]:0); return {c,z,tail:[[XBAY+8,c,z],[XBAY+68,36+d,r+.2],[END,36+d,r+.2],[END,36+d,DROP]],tr:[24,24,24]} };
+    const out=(n,r)=>{ const [c,row]=C[n], z=3.2+r+rows[row], j=LANES.indexOf(String(c)), d=(j-2.5)*(all?19:12)+(all?[0,-6,6][row]:0); return {c,z,tail:[[XB+8,c,z],[XB+68,36+d,r+.2],[END,36+d,r+.2],[END,36+d,DROP]],tr:[24,24,24]} };
     const bottom=(n,x,yo,mouth,body,r,floor,lane,xl,rad,o)=>{ const t=mouth-body, q=out(n,r);
-      add(n,{mouth:[x,y+yo,mouth],fwd:UP,body,r,where:'bottom',path:fillet([[x,y+yo,t],[x,y+yo,floor],[xl,y+lane,floor],[92,y+lane,floor],[136,q.c,q.z],...q.tail],[rad,T?17:10,24,24,...q.tr]),...o})};
+      add(n,{mouth:[x,y+yo,mouth],fwd:UP,body,r,where:'bottom',path:fillet([[x,y+yo,t],[x,y+yo,floor],[xl,y+lane,floor],[92,y+lane,floor],[sh?124:136,q.c,q.z],...q.tail],[rad,T?17:10,24,24,...q.tr]),...o})};
     bottom('usbc',11.2,-1.6,ZB-1.2,30,2,6.2,-9.6,T?33:25,B,{label:'Power in, USB-C'});
     bottom('hdmi0',26,-1.5,ZB-1.4,30,1.8,6.1,-5.6,T?47:40,B,{label:'HDMI 0'});
     bottom('hdmi1',39.5,-1.5,ZB-1.4,30,1.8,6.1,-1.8,T?60.5:54,B,{label:'HDMI 1'});
     bottom('audio',54,-3,ZB-2.5,27,1.5,9.9,-3.7,T?75:72,T?16:8,{label:'Audio'});
     const rear=(n,z,yo,body,r,xd,ym,o)=>{ const x=88+body, yy=y+yo, q=out(n,r); // straight out, bend down beside the fin, bend out through the gate
       add(n,{mouth:[88,yy,z],fwd:IN,body,r,where:'rear',path:fillet([[x,yy,z],...(ym?[[x+(k?4.5:6),yy,z],[xd,ym,z]]:[[xd,yy,z]]),[xd,q.c,q.z],...q.tail],[...(ym?[k?15:19,17]:[18]),ym?17:18,...q.tr]),...o})};
-    rear('usb2a',ZB+9,-4.15,33,1.9,139.8,0,{label:'USB 2'}); rear('usb2b',ZB+9,-11.85,33,1.9,139.8,0,{label:'USB 2'});
+    if(!sh){ rear('usb2a',ZB+9,-4.15,33,1.9,139.8,0,{label:'USB 2'}); rear('usb2b',ZB+9,-11.85,33,1.9,139.8,0,{label:'USB 2'});
     rear('usb3a',ZB+27,-4.15,33,2.3,k?146:145,0,{label:'USB 3'}); rear('usb3b',ZB+27,-11.85,33,2.3,k?146.8:145,0,{label:'USB 3'});
-    rear('eth',ZB+45.75,-6.6,30,2.7,k?(all?141.6:141):145.5,k?(all?40.1:0):30.3,{label:'Ethernet'});
+    } if(sh){ const yy=y-6.6,z=ZB+45.75,q=out('eth',1.8); // slim cable: down, a little forward, then out
+      add('eth',{mouth:[88,yy,z],fwd:IN,body:24,r:1.8,where:'rear',path:fillet([[112,yy,z],[128,yy,z],[118.5,q.c,q.z],...q.tail],[14,15,...q.tr]),label:'Ethernet'}) }
+    else rear('eth',ZB+45.75,-6.6,30,2.7,k?(all?141.6:141):145.5,k?(all?40.1:0):30.3,{label:'Ethernet'});
   });
+  if(sh)R.push(...bayRoutes(ZB,'all').filter(c=>/^usb[23]/.test(c.kind)));   // never connected in the short bay
   return R;
 }
 // Button leads: 28 AWG pairs. Pin 5 = GPIO3, pin 9 = GND, both in the lower pin row. The switch is turned 90 degrees:

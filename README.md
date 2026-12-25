@@ -17,7 +17,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - The viewer starts with the design that needs no screws: snap caps for the boards and a slide lock for the shell.
 - You can also hold the boards with screws or push rivets. There is no glue and there are no inserts.
 - The shell slides forward and clicks. You can also lock it with side screws.
-- An optional cable bay makes the case 79 mm longer. It hides all plugs and has one cable exit at the rear.
+- A cable bay at the rear hides all plugs and has one cable exit. It has two depths: 155 mm and 182 mm total length. You can also use the 102 mm case with an open rear.
 
 ## Screenshots
 
@@ -39,7 +39,9 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - **Height** changes between 125 mm and 117 mm.
 - **Shell lock** changes between the slide lock and screws.
 - **Shell off** unlocks the shell first, and then lifts it. The shell stays off when you select **Wiring**.
-- **Rear** adds the cable bay. **Cable exit** changes the size of the opening.
+- **Rear** changes between the cable bay (default) and the open rear.
+- **Cable exit** changes the size of the opening. It also sets the usual bay depth: **Server set** sets short, and **Everything** sets full.
+- **Bay depth** changes between short and full. If you select a USB cable, the viewer changes to the full depth. If you select short, the viewer removes the USB cables.
 - **Filament** changes the material and color of each part.
 - **Render quality** and **Setting** change the detail and the room.
 - With the USB-C power connected in **Wiring**, click the front button to turn the Pis on and off.
@@ -47,11 +49,12 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 To use the viewer offline, download [`docs/index.html`](docs/index.html) and open it in a browser.
 
 ## What you need
-- PCTG filament: about 230 g or less, or about 340 g or less with the cable bay
+- PCTG filament: about 230 g for the open rear, 290 g for the short cable bay, or 340 g for the full cable bay
 - M2.5 x 8 mm machine screws with a flat underside, head diameter 5 mm maximum. See [the screw quantities](#select-a-shell-lock)
 - For the rivet mount only: 8 Essentra SR-2655 nylon snap rivets (hole 2.7 to 2.8 mm, grip 3.4 to 4.3 mm)
 - 2 Raspberry Pi 4 Model B boards with heat sinks 8 mm high or less
 - For the working button only: 1 C&K 8225SHZBE switch and 4 female jumper leads, about 150 mm long
+- For the short cable bay only: 2 slim Ethernet cables, 3.6 mm thick or less, with short plugs
 - For the cable bay only: 2 to 4 hook-and-loop cable straps, 12 mm wide or less
 
 ## Select a board mount
@@ -85,9 +88,19 @@ The slide lock is not tested in print.
 | Rivets or snap cap, slide lock | 0 | 0 |
 
 ## Select the rear
-![The cable bay with the Server exit and with the Everything exit](docs/img/cable-bay.jpg)
+![The short bay with the Server exit and the full bay with the Everything exit](docs/img/cable-bay.jpg)
 
-The cable bay is part of a longer shell and base. The case is then 182 mm long, not 102 mm. All plugs and bends are inside.
+The cable bay is part of a longer shell and base. All plugs and bends are inside.
+
+| Rear | Case length | Cables |
+|---|---|---|
+| **Short bay** (default) | 155 mm | USB-C, HDMI, audio, and slim Ethernet cables with short plugs. No USB plugs. |
+| **Full bay** | 182 mm | All cables, also USB and standard Ethernet |
+| **Open** | 102 mm | All cables. The rear plugs are outside. |
+
+Before you print the short bay, measure your Ethernet cables. The cable must be 3.6 mm thick or less. The plug and its boot must end 24 mm or less behind the port. If you will use USB later, print the full bay.
+
+Then select the cable exit. The two exits fit both depths.
 
 | Cable exit | Space |
 |---|---|
@@ -99,20 +112,24 @@ The exit is a separate plate. You can change it later and keep the shell and bas
 With the cable bay, you must remove the shell to connect or disconnect a cable. The cable bay is not tested in print.
 
 ## Print
-**Bambu Lab P1S:** open [`dual-pi4-case-125mm.3mf`](print/style-A/dual-pi4-case-125mm.3mf) in Bambu Studio. It has the parts and settings for the 125 mm case with the look-only button. Its shell and base use the slide lock, so the case needs no screws with the snap caps. For the screw lock, use the STL files. The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
+**Bambu Lab P1S:** open one of these projects in Bambu Studio:
+- [`dual-pi4-case-125mm-cable-bay.3mf`](print/style-A/dual-pi4-case-125mm-cable-bay.3mf): short cable bay with the Server exit (default)
+- [`dual-pi4-case-125mm.3mf`](print/style-A/dual-pi4-case-125mm.3mf): open rear
 
-| Plate | Time | Filament |
+Each project has the parts and settings for the 125 mm case with the look-only button. The shell and base use the slide lock, so the case needs no screws with the snap caps. For the screw lock or the full bay, use the STL files. The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
+
+| Plate | Short cable bay | Open rear |
 |---|---|---|
-| 1. Test print | 48 min | 13 g |
-| 2. Shell with slide lock | 6 h 52 min | 120 g |
-| 3. Base with slide lock and look-only button | 3 h 33 min | 60 g |
-| 4. Sleds and caps for the snap mount (default) | 1 h 21 min | 24 g |
-| 5. Sleds for screws | 1 h | 19 g |
-| 6. Sleds for push rivets | 1 h 1 min | 19 g |
+| 1. Test print | 48 min, 13 g | 48 min, 13 g |
+| 2. Shell with slide lock | 9 h 34 min, 175 g | 6 h 52 min, 120 g |
+| 3. Base with slide lock, look-only button, and cable exit for the bay | 4 h 21 min, 77 g | 3 h 33 min, 60 g |
+| 4. Sleds and caps for the snap mount (default) | 1 h 21 min, 24 g | 1 h 21 min, 24 g |
+| 5. Sleds for screws | 1 h, 19 g | 1 h, 19 g |
+| 6. Sleds for push rivets | 1 h 1 min, 19 g | 1 h 1 min, 19 g |
 
 Print plate 1 first and do the [test print checks](BUILD.md#test-print). Then print plates 2 and 3, and only **one** of plates 4, 5 and 6.
 
-**Other printers, the 117 mm case, the screw lock or the cable bay:** use the STL files.
+**Other printers, the 117 mm case, the screw lock or the full bay:** use the STL files.
 
 1. Print [`fit-and-port-test.stl`](print/test-print/fit-and-port-test.stl). Do the [test print checks](BUILD.md#test-print).
 2. Select a height. Do not mix shells and bases from different heights.
@@ -136,9 +153,10 @@ Print plate 1 first and do the [test print checks](BUILD.md#test-print). Then pr
 | Rear | Screws | Slide lock |
 |---|---|---|
 | Open | `shell.stl`, `base.stl` | `shell-slide.stl`, `base-slide.stl` |
-| Cable bay | `shell-bay.stl`, `base-bay.stl` | `shell-bay-slide.stl`, `base-bay-slide.stl` |
+| Short bay | `shell-shortbay.stl`, `base-shortbay.stl` | `shell-shortbay-slide.stl`, `base-shortbay-slide.stl` |
+| Full bay | `shell-bay.stl`, `base-bay.stl` | `shell-bay-slide.stl`, `base-bay-slide.stl` |
 
-The 125 mm shell and base with the cable bay print in about 15 hours. The parts without the cable bay print in about 10 hours.
+The 125 mm shell and base print in about 10 hours with the open rear, 14 hours with the short bay, and 15 hours with the full bay.
 
 Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print the snap caps at 100 % infill. You do not need supports. The files are already in print orientation.
 
@@ -187,7 +205,7 @@ Edit the parameters at the top of `case.py`. Then run these commands from the pr
 .venv/bin/python check_cables.py  # checks cable routes and bend radii
 .venv/bin/python check_variants.py # checks each lock, rear, height and mount, and the closing motion
 .venv/bin/python check_snap.py    # checks that the board and cap go into the snap sled
-.venv/bin/python make_project.py  # makes the Bambu Studio project (macOS, Bambu Studio)
+.venv/bin/python make_project.py  # makes the two Bambu Studio projects (macOS, Bambu Studio)
 .venv/bin/python thermal.py       # calculates temperatures
 .venv/bin/python web/pack.py      # builds the viewer
 ```

@@ -24,14 +24,15 @@ ZF, ZRI, ZTOP = 3.0, 114.0, 117.0
 RAISE    = {'A':8.0}         # extra height under the boards, for gentler bottom-cable bends (A-117mm, B, C: 0)
 DZ       = 0.0
 # shell lock: 'screws' (two side screws) or 'slide' (drop on SLIDE mm to the rear, push forward under hooks until it clicks)
-# cable bay: the case gets BAY_L longer at the rear. All plugs are inside. Cables leave through a gate that drops over them.
-LOCKS, SLIDE, BAY_L = ('screws','slide'), 3.5, 79.2      # BAY_L = 12 vent pitches
-LOCK, BAY, FINE = 'screws', False, True                  # FINE=False: fewer facets, for the viewer
+# cable bay: the case gets longer at the rear. 'full' takes every plug. 'short' takes the bottom plugs and slim Ethernet cables, no USB. All plugs are inside. Cables leave through a gate that drops over them.
+LOCKS, SLIDE, BAY_L = ('screws','slide'), 3.5, {'':0,'short':52.8,'full':79.2}      # 8 and 12 vent pitches
+LOCK, BAY, FINE = 'screws', '', True                  # FINE=False: fewer facets, for the viewer
 GATES, CHAN, CHAN_W = ('server','all'), (14,22,30,42,50,58), 6.2     # cable channels across Y, one row or three rows
-def set_variant(lock='screws',bay=False):
+def set_variant(lock='screws',bay=''):
     global LOCK,BAY,X1,XR
-    LOCK,BAY=lock,bay; X1,XR=86.0+BAY_L*bay,88.4+BAY_L*bay
-def shell_screws(): return [] if LOCK=='slide' else [SX]+[SX_BAY]*BAY
+    LOCK,BAY=lock,bay; X1,XR=86.0+BAY_L[bay],88.4+BAY_L[bay]
+def dxb(): return BAY_L[BAY]-BAY_L['full']      # rear parts are placed for the full bay and move forward with the wall
+def shell_screws(): return [] if LOCK=='slide' else [SX]+[SX_BAY+dxb()]*bool(BAY)
 def set_raise(style):        # moves boards, sleds, posts, roof and button together
     global DZ,ZB,ZRI,ZTOP,BTN_Z
     DZ=RAISE.get(style.split(' ')[0],0.0); ZB,ZRI,ZTOP,BTN_Z=48.0+DZ,114.0+DZ,117.0+DZ,105.6+DZ
@@ -147,7 +148,7 @@ def screwpart(x,y,z,dirn):  # M2.5x8 pan head display, axis +/-Y, y = under-head
 SX,SZ,SX_BAY=71,9.5,147   # case screw positions
 def mir(m): return m.mirror((0,1,0)).translate((0,YIN,0))     # near side wall -> far side wall
 def both(m): return m+mir(m)
-def hook_x(): return [2,22,50,80]+[96,128,150]*BAY
+def hook_x(): return [2,22,50,80]+{'':[],'short':[101.6,123.6],'full':[96,128,150]}[BAY]
 RIB_X=37.5                                                     # click point, between two vent columns
 def slide_base():     # hooks with 45 degree faces, a front stop on each, and one spring fin on each side
     p=[]
@@ -161,11 +162,11 @@ def slide_shell():
     p.append(poly([(RIB_X-1.2,-.05),(RIB_X+1.2,-.05),(RIB_X,1.2)]).extrude(16).translate((0,0,3.3)))
     return both(U(p))
 def bay_base():       # guides, strap fin, and the two grooved posts that hold the gate
-    g=XR-6.7; p=[]
-    fin=box(126,144,34.5,37.3,0,62)+onX(poly([(33.4,2.9),(38.6,2.9),(37.4,4.4),(34.6,4.4)]),126,144)
-    for z in (22,43): fin-=box(133,137,30,42,z,z+13)
+    g=XR-6.7; p=[]; a,tx={'short':(106,108),'full':(126,113)}[BAY]
+    fin=box(a,a+18,34.5,37.3,0,62)+onX(poly([(33.4,2.9),(38.6,2.9),(37.4,4.4),(34.6,4.4)]),a,a+18)
+    for z in (22,43): fin-=box(a+7,a+11,30,42,z,z+13)
     p.append(fin)
-    for y in GUIDES: p.append(box(113,116,y-.7,y+.7,0,8.6))
+    for y in GUIDES: p.append(box(tx,tx+3,y-.7,y+.7,0,8.6))
     for q in (0,1):
         y0=36-33.4 if q==0 else 36+29.4
         t=box(g-2.2,g+4.1,y0,y0+4,0,20); t-=box(g-.1,g+2.4,36-31,36+31,2.99,30); p.append(t)
@@ -254,7 +255,7 @@ def look_only(y,z,face,rib):
 def style_A(button=True):
     f=lambda i: rrect(-14+i,XR-i,-3+i,YIN+3-i,2.5)
     st=dict(ri=2.5,outer=prism(f,[(0,ZF),(0,ZTOP-.8),(.8,ZTOP)]),base_cs=f(0))
-    P=6.6; xs=[37.5+P*(i-6.5) for i in range(26 if BAY else 14)]; ys=[36+P*(i-4.5) for i in range(10)]
+    P=6.6; xs=[37.5+P*(i-6.5) for i in range({'':14,'short':22,'full':26}[BAY])]; ys=[36+P*(i-4.5) for i in range(10)]
     circ=lambda a,b:CS.circle(2.5,32 if FINE else 18).translate((a,b))
     top=[circ(x,y) for x in xs for y in ys]
     up=[circ(x,92.4+DZ+P*k) for x in xs for k in range(3)]
@@ -354,7 +355,7 @@ def mount_parts(i,yp,mount,col):   # sled and fasteners for one board
         if mount=='rivets': b,q=rivet(h,yp); p+=[(f'rivet-body-{i+1}{j+1}',b,'#1d1e20'),(f'rivet-pin-{i+1}{j+1}',q,'#1d1e20')]
     if mount=='snap': p.append((f'cap-{i+1}',cap(yp),col))
     return p
-def build(styles=None,mount='screws',lock='screws',bay=False):
+def build(styles=None,mount='screws',lock='screws',bay=''):
     set_variant(lock,bay); out={}
     for k,(name,fn) in (styles or STYLES).items():
         set_raise(k); st=fn(); parts=[('shell',st['shell'],st['colors']['shell']),('base',chassis(st),st['colors']['base'])]
@@ -401,12 +402,12 @@ if __name__=='__main__':
     keep=dict(AREA); combos={}
     for h in ('A','A-117mm'):
         for lk in LOCKS:
-            for bay in (False,True):
+            for bay in BAY_L:
                 AREA.clear(); ps=build({h:STYLES[h]},'screws',lk,bay)[h]; combos[h,lk,bay]={n:m for n,m,c in ps}
-                if bay and lk=='screws': keep.update({k.replace(h,h+'+bay'):v for k,v in AREA.items()})
-                sfx='-bay'*bay+'-slide'*(lk=='slide')
+                if bay and lk=='screws': keep.update({k.replace(h,h+'+'+bay):v for k,v in AREA.items()})
+                sfx={'':'','short':'-shortbay','full':'-bay'}[bay]+'-slide'*(lk=='slide')
                 for n in ('shell','base') if sfx else (): tm(onbed(combos[h,lk,bay][n].rotate((180 if n=='shell' else 0,0,0)))).export(f'print/style-{h}/{n}{sfx}.stl')
-    AREA.clear(); AREA.update(keep); set_variant('screws',True); gates={k:gate(k) for k in GATES}; set_variant()
+    AREA.clear(); AREA.update(keep); set_variant('screws','full'); gates={k:gate(k) for k in GATES}; set_variant()
     for k,n in (('server','server'),('all','everything')): tm(onbed(gates[k].rotate((0,-90,0)))).export(f'print/shared/cable-exit-{n}.stl')
     # compact geometry for the viewer, three.js axes (x, z, -y): 16 bit positions in the bounding box, sorted, stored as differences, deflated
     import base64, zlib
@@ -415,9 +416,9 @@ if __name__=='__main__':
         o=np.lexsort(v.T); inv=np.empty(len(o),int); inv[o]=np.arange(len(o)); t=inv[q.tri_verts]; t=t[np.argsort(t.min(1),kind='stable')]
         a=np.diff(v[o],axis=0,prepend=0).astype('<i2').T.tobytes(); b=np.diff(t.ravel(),prepend=0).astype('<i4').reshape(-1,3).T.tobytes()
         return dict(z=base64.b64encode(zlib.compress(a+bytes(-len(a)%4)+b,9)).decode(),n=len(v),t=len(t),o=[round(float(x),6) for x in lo],s=[float('%.8g'%x) for x in sc],cm3=round(m.volume()/1000,1))
-    g={n:pk(m) for n,m in combos['A','screws',True].items() if n not in('switch','shell','base') and not n.startswith('sled') and not re.match(r'screw-\d',n)}; g['accent-button-look-only']=pk(look)
+    g={n:pk(m) for n,m in combos['A','screws','full'].items() if n not in('switch','shell','base') and not n.startswith('sled') and not re.match(r'screw-\d',n)}; g['accent-button-look-only']=pk(look)
     mt={k:{n:pk(m) for i,yp in enumerate(YP) for n,m,c in mount_parts(i,yp,k,'')} for k in MOUNTS}
-    hull={('tall' if h=='A' else 'low')+'-'+lk+('-bay' if bay else ''):{n:pk(ps[n]) for n in ('shell','base')} for (h,lk,bay),ps in combos.items()}
+    hull={('tall' if h=='A' else 'low')+'-'+lk+('-'+bay if bay else ''):{n:pk(ps[n]) for n in ('shell','base')} for (h,lk,bay),ps in combos.items()}
     json.dump(dict(parts=g,mount=mt,hull=hull,gate={k:pk(m) for k,m in gates.items()}),open('web/geom.json','w'))
     os.makedirs('print/test-print',exist_ok=True)
     tp=onbed(coupon())+onbed(groove_gauge()).translate((25,42,0))
@@ -426,5 +427,5 @@ if __name__=='__main__':
     for k,parts in allp.items():
         for n,m,c in parts:
             if n[:3] in('she','bas','sle','cap','woo','dis','acc'): print(k,n,'vol cm3 %.1f'%(m.volume()/1000),'pieces',len(m.decompose()),[round(b,1) for b in m.bounding_box()])
-    for (h,lk,bay),ps in combos.items(): print(h,lk,'bay' if bay else 'open',*[f"{n} {ps[n].volume()/1000:.1f} cm3, pieces {len(ps[n].decompose())}, size {[round(ps[n].bounding_box()[i+3]-ps[n].bounding_box()[i],1) for i in range(3)]}" for n in ('shell','base')])
+    for (h,lk,bay),ps in combos.items(): print(h,lk,bay or 'open',*[f"{n} {ps[n].volume()/1000:.1f} cm3, pieces {len(ps[n].decompose())}, size {[round(ps[n].bounding_box()[i+3]-ps[n].bounding_box()[i],1) for i in range(3)]}" for n in ('shell','base')])
     print(AREA)

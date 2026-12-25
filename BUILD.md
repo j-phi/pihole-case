@@ -59,20 +59,22 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 - The display connector and PoE header positions come from a photo of the board. ASSUMED: compare them with your board.
 
 ## Slide lock
-- Hooks on the base go over ledges on the shell. There are 4 on each side, or 7 with the cable bay. The faces are at 45 degrees, so they print without supports.
+- Hooks on the base go over ledges on the shell. There are 4 on each side with the open rear, 6 with the short bay, and 7 with the full bay. The faces are at 45 degrees, so they print without supports.
 - Put the shell down 3.5 mm (`SLIDE`) to the rear of its final position. Push it forward. Each hook has a stop at its front end.
 - One spring fin on each side clicks over a rib on the shell. To open the case, push the shell back until the fins release it. Then lift it.
 - The click force is not tested. If it is too weak or too strong, change the rib height in `slide_shell()`.
 - Do not lift the case by the shell until you test the lock with your print.
 
 ## Cable bay
-- The shell and base are 79.2 mm longer (`BAY_L`). Outer length: 182 mm.
+- `BAY_L` sets the added length: 52.8 mm for the short bay and 79.2 mm for the full bay. Outer length: 155 mm or 182 mm.
+- The short bay has space for the bottom cables and slim Ethernet cables. ASSUMED: cable diameter 3.6 mm or less, and a plug that ends 24 mm behind the port. The Ethernet bends have a radius of 14 mm.
+- The short bay has no space for USB plugs.
 - The cable exit is a plate in two grooved posts on the base. It goes down over the cables, and the base closes the channels.
 - Channel centres across the case: 14, 22, 30 mm for Pi 1 and 42, 50, 58 mm for Pi 2. Channel width: 6.2 mm. The Server exit is 1 cable high. The Everything exit is 3 cables high.
 - Maximum cable diameter: about 6 mm for one cable in a channel. ASSUMED for three in a channel: Ethernet 5.4 mm, USB 3 4.6 mm, others 4 mm.
 - A fin behind the ports has two slots of 13 x 4 mm for hook-and-loop straps. Low teeth on the base keep the bottom cables in their lanes.
-- Calculated bend radii at the rear: 18 mm for USB and 15 mm or more for Ethernet. The bottom cables have the same bends as in the case with the open rear.
-- The side vents continue along the bay. Their area is larger than the rear opening that the bay closes. The temperature estimate does not change by more than 1 C.
+- Calculated bend radii at the rear of the full bay: 18 mm for USB and 15 mm or more for Ethernet. The bottom cables have the same bends as in the case with the open rear.
+- The side vents continue along the bay. The temperature estimate does not change by more than 1 C.
 
 ## Front button in two phases
 The shell is the same for both phases. You do not print it again.

@@ -53,7 +53,7 @@ def part(m): m=m.copy(); b=m.bounds; m.apply_translation([-(b[0][0]+b[1][0])/2,-
 plates=[
   plate('1 Test print first',obj('test-plate',part(board),[(128,115)]),obj('groove-gauge',part(gauge),[(150,165)])),
   plate('2 Shell with slide lock',obj('shell',load(A+'shell'+SFX+'.stl',90),[(128,128)])),
-  plate('3 Base, look-only button'+(', cable exit' if KIND=='bay' else ''),obj('base',load(A+'base'+SFX+'.stl',90),[(128,128)],**BRIM(5)),obj('button-look-only',load(A+'accent-button-look-only.stl'),[(200,128)]),*([obj('cable-exit-server',load('print/shared/cable-exit-server.stl',90),[(56,128)])] if KIND=='bay' else [])),
+  plate('3 Base, look-only button'+(', cable exit' if KIND=='bay' else ''),obj('base',load(A+'base'+SFX+'.stl',90),[(128,128)],**BRIM(5)),obj('button-look-only',load(A+'accent-button-look-only.stl'),[(200,128)]),*([obj('cable-exit-server',load('print/shared/cable-exit-server.stl'),[(56,128)])] if KIND=='bay' else [])),
   *[plate(f'{4+i} Sleds for {t}',*[obj(f'sled-{m}-{j}',load(f'print/shared/sled-{m}-2x.stl'),[(128,y)]) for j,y in ((1,80),(2,160))],
           *([obj(f'cap-{j}',load('print/shared/cap-for-snap-sled-2x.stl'),[(128,y)],sparse_infill_density='100%') for j,y in ((1,215),(2,232))] if m=='snap' else []))
     for i,(m,t) in enumerate((('snap','snap caps'),('screws','screws'),('rivets','push rivets')))],

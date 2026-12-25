@@ -366,6 +366,13 @@ def build(styles=None,mount='screws',lock='screws',bay=''):
         out[k]=parts
         if k=='A-117mm': AREA.update({k+q:AREA.pop('A'+q) for q in ('_roof','_up','_low')})
     set_raise('A'); set_variant(); return out
+# compact geometry for the viewer, three.js axes (x, z, -y): 16 bit positions in the bounding box, sorted, stored as differences, deflated
+import base64, zlib
+def pk(m):
+    q=m.to_mesh(); v=q.vert_properties[:,:3][:,[0,2,1]]*np.array([1,1,-1]); lo=v.min(0); sc=(v.max(0)-lo)/65535; v=np.round((v-lo)/sc).astype(int)
+    o=np.lexsort(v.T); inv=np.empty(len(o),int); inv[o]=np.arange(len(o)); t=inv[q.tri_verts]; t=t[np.argsort(t.min(1),kind='stable')]
+    a=np.diff(v[o],axis=0,prepend=0).astype('<i2').T.tobytes(); b=np.diff(t.ravel(),prepend=0).astype('<i4').reshape(-1,3).T.tobytes()
+    return dict(z=base64.b64encode(zlib.compress(a+bytes(-len(a)%4)+b,9)).decode(),n=len(v),t=len(t),o=[round(float(x),6) for x in lo],s=[float('%.8g'%x) for x in sc],cm3=round(m.volume()/1000,1))
 if __name__=='__main__':
     os.makedirs('models',exist_ok=True)
     allp=build(); BC=dict(pcb='#1f6b3a',metal='#c3c7cb',dark='#1b1b1d',chips='#3a3a3e',sinks='#4a4d52')
@@ -409,17 +416,10 @@ if __name__=='__main__':
                 for n in ('shell','base') if sfx else (): tm(onbed(combos[h,lk,bay][n].rotate((180 if n=='shell' else 0,0,0)))).export(f'print/style-{h}/{n}{sfx}.stl')
     AREA.clear(); AREA.update(keep); set_variant('screws','full'); gates={k:gate(k) for k in GATES}; set_variant()
     for k,n in (('server','server'),('all','everything')): tm(onbed(gates[k].rotate((0,-90,0)))).export(f'print/shared/cable-exit-{n}.stl')
-    # compact geometry for the viewer, three.js axes (x, z, -y): 16 bit positions in the bounding box, sorted, stored as differences, deflated
-    import base64, zlib
-    def pk(m):
-        q=m.to_mesh(); v=q.vert_properties[:,:3][:,[0,2,1]]*np.array([1,1,-1]); lo=v.min(0); sc=(v.max(0)-lo)/65535; v=np.round((v-lo)/sc).astype(int)
-        o=np.lexsort(v.T); inv=np.empty(len(o),int); inv[o]=np.arange(len(o)); t=inv[q.tri_verts]; t=t[np.argsort(t.min(1),kind='stable')]
-        a=np.diff(v[o],axis=0,prepend=0).astype('<i2').T.tobytes(); b=np.diff(t.ravel(),prepend=0).astype('<i4').reshape(-1,3).T.tobytes()
-        return dict(z=base64.b64encode(zlib.compress(a+bytes(-len(a)%4)+b,9)).decode(),n=len(v),t=len(t),o=[round(float(x),6) for x in lo],s=[float('%.8g'%x) for x in sc],cm3=round(m.volume()/1000,1))
     g={n:pk(m) for n,m in combos['A','screws','full'].items() if n not in('switch','shell','base') and not n.startswith('sled') and not re.match(r'screw-\d',n)}; g['accent-button-look-only']=pk(look)
     mt={k:{n:pk(m) for i,yp in enumerate(YP) for n,m,c in mount_parts(i,yp,k,'')} for k in MOUNTS}
     hull={('tall' if h=='A' else 'low')+'-'+lk+('-'+bay if bay else ''):{n:pk(ps[n]) for n in ('shell','base')} for (h,lk,bay),ps in combos.items()}
-    json.dump(dict(parts=g,mount=mt,hull=hull,gate={k:pk(m) for k,m in gates.items()}),open('web/geom.json','w'))
+    json.dump(dict(parts=g,mount=mt,hull=hull,gate={k:pk(m) for k,m in gates.items()},test=dict(board=pk(onbed(coupon())),gauge=pk(onbed(groove_gauge())))),open('web/geom.json','w'))
     os.makedirs('print/test-print',exist_ok=True)
     tp=onbed(coupon())+onbed(groove_gauge()).translate((25,42,0))
     tm(tp).export('print/test-print/fit-and-port-test.stl')

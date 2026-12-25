@@ -25,6 +25,10 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 |---|---|
 | ![See-through case with cables connected](docs/img/wiring.jpg) | <img src="docs/img/explode.jpg" alt="Exploded view of the shell, boards, sleds and base" width="330"> |
 
+| Print bed |
+|---|
+| ![The short cable bay base, the cable exit and the button on the bed of a Bambu Lab P1S, with the parts list](docs/img/print-bed.jpg) |
+
 | Bottom ports | Button wiring |
 |---|---|
 | ![USB-C, HDMI and audio cables below the board](docs/img/bottom-ports.jpg) | ![Button switch and its four wires to the GPIO headers](docs/img/button-wiring.jpg) |
@@ -34,8 +38,9 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 
 - Drag to rotate. Scroll to zoom.
 - **Explode** opens the case. Click it again to close the case.
+- **Print bed** shows the parts on the bed of a Bambu Lab P1S. It has the print time, the filament weight, the files and a parts list for the options that you selected.
 - **Board mount** changes how the boards are held. The model takes the sleds out and puts the new ones in.
-- **Wiring** connects the cables. Use the checkboxes to select cables.
+- **Wiring** connects the cables. Use the checkboxes to select cables. If you remove cables with **See-through** on, the shell stays closed.
 - **Height** changes between 125 mm and 117 mm.
 - **Shell lock** changes between the slide lock and screws.
 - **Shell off** unlocks the shell first, and then lifts it. The shell stays off when you select **Wiring**.
@@ -206,6 +211,7 @@ Edit the parameters at the top of `case.py`. Then run these commands from the pr
 .venv/bin/python check_variants.py # checks each lock, rear, height and mount, and the closing motion
 .venv/bin/python check_snap.py    # checks that the board and cap go into the snap sled
 .venv/bin/python make_project.py  # makes the two Bambu Studio projects (macOS, Bambu Studio)
+.venv/bin/python plate_times.py   # slices all plates for the print times in the viewer (macOS, Bambu Studio)
 .venv/bin/python thermal.py       # calculates temperatures
 .venv/bin/python web/pack.py      # builds the viewer
 ```

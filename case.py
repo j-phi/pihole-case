@@ -163,9 +163,11 @@ def slide_base():     # hooks with 45 degree faces, a front stop on each, and on
     return both(U(p))
 SPR_X=25.6                                                     # root of the click spring
 def click_slot(): return both(box(SPR_X+.4,RIB_X+5.6,-.3,5.8,-1,ZF+.01))
-def slide_shell():
+CLICK_H=1.2                                                    # height of the ridge that the tongue clicks over
+def slide_shell(ch=None):
+    ch=ch or CLICK_H
     p=[yz([(-.5,3.3),(2.7,3.3),(2.7,6.3),(0,9),(-.5,9)],a+.1,a+3.2) for a in hook_x()]
-    p.append(poly([(RIB_X-1.2,-.05),(RIB_X+1.2,-.05),(RIB_X,1.2)]).extrude(16).translate((0,0,3.3)))
+    p.append(poly([(RIB_X-ch,-.05),(RIB_X+ch,-.05),(RIB_X,ch)]).extrude(16).translate((0,0,3.3)))
     return both(U(p))
 def bay_base():       # guides, strap fin, and the two grooved posts that hold the gate
     g=XR-6.7; p=[]; a,tx={'short':(106,108),'full':(126,113)}[BAY]
@@ -376,6 +378,18 @@ def coupon():
 def groove_gauge():
     w=SLED_T+2*FIT
     return box(0,8,0,w+4.8,0,15)-box(2.4,9,2.4,2.4+w,-1,16)
+CLIPS=(CLICK_H,1.6)       # ridge heights of the two clips in the latch test
+def latch_test(sh):       # slice of the slide lock at the click point. sh = shell with the slide lock. Returns the base and one clip for each ridge height
+    x0,x1,H=17.7,57.3,42  # with 42 mm walls the clip bends as much as the wall of the full shell (FE: 8 N/mm for both)
+    cut=box(x0,x1,-20,YIN+20,-5,60)
+    b=box(x0,x1,-3,YIN+3,0,ZF)-click_slot()-box(26,49,16,YIN-16,-1,ZF+1)+(slide_base()^cut)
+    b-=poly([(x0+1.5,YIN/2),(x0+5.5,YIN/2-4),(x0+5.5,YIN/2+4)]).extrude(2).translate((0,0,ZF-.6))      # arrow to the front
+    c=[]
+    for i,ch in enumerate(CLIPS):
+        m=(sh^box(x0,x1,-20,YIN+20,ZF,H))+(slide_shell(ch)^cut)+box(x0,x1,-3,YIN+3,H,H+3)
+        for j in range(i+1): m-=box(x0-1,x0+2,YIN/2-1+6*j-3*i,YIN/2+1+6*j-3*i,H-1,H+4)                    # notches: one = clip 1, two = clip 2
+        c.append(m)
+    return b,c
 # ---------------- export ----------------
 def tm(m):
     q=m.to_mesh(); return trimesh.Trimesh(q.vert_properties[:,:3],q.tri_verts,process=False)
@@ -459,10 +473,13 @@ if __name__=='__main__':
     keep=dict(AREA)
     for (h,lk,bay),m in old_bases().items(): hull[('tall' if h=='A' else 'low')+'-'+lk+('-'+bay if bay else '')]['base0']=pk(m)
     AREA.clear(); AREA.update(keep)
-    json.dump(dict(parts=g,mount=mt,hull=hull,gate={k:pk(m) for k,m in gates.items()},test=dict(board=pk(onbed(coupon())),gauge=pk(onbed(groove_gauge())))),open('web/geom.json','w'))
+    set_variant('slide','full'); lb,lc=latch_test(combos['A','slide','full']['shell']); set_variant()
+    json.dump(dict(parts=g,mount=mt,hull=hull,gate={k:pk(m) for k,m in gates.items()},test=dict(board=pk(onbed(coupon())),gauge=pk(onbed(groove_gauge())),latch0=pk(onbed(lb)),**{f'latch{i+1}':pk(onbed(m.rotate((180,0,0)))) for i,m in enumerate(lc)})),open('web/geom.json','w'))
     os.makedirs('print/test-print',exist_ok=True)
     tp=onbed(coupon())+onbed(groove_gauge()).translate((25,42,0))
     tm(tp).export('print/test-print/fit-and-port-test.stl')
+    tm(onbed(lb)).export('print/test-print/latch-test-base.stl')
+    for i,m in enumerate(lc): tm(onbed(m.rotate((180,0,0)))).export(f'print/test-print/latch-test-clip-{i+1}.stl')
     json.dump(AREA,open('models/vent_area_mm2.json','w'))
     for k,parts in allp.items():
         for n,m,c in parts:

@@ -14,7 +14,7 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 ## Files
 - `docs/index.html`: interactive model of style A, with a height switch. `models/style-A.glb`: file for 3D Builds.
 - `print/test-print/`: print this first. `print/style-*/` and `print/shared/`: STLs, already in print orientation.
-- `case.py`: parametric source. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate.
+- `case.py`: parametric source. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate. `thermal_cap.py`: snap cap temperatures.
 
 ## Dimensions (mm)
 | Item | Value | Status |
@@ -64,7 +64,8 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 - One spring tongue on each side clicks over a rib on the shell. To open the case, push the shell back until the tongues release it. Then lift it.
 - Each tongue is horizontal and starts at the second hook. It bends along the print layers, not across them. Calculated strain: about 0.9 %. The first version was a vertical fin with 1.5 % or more across the layers.
 - A slot in the base plate goes around each tongue, so the tongue does not stick to the plate.
-- The click force is not tested. If it is too weak or too strong, change the rib height in `slide_shell()`.
+- Calculated click force: about 10 N in total to lock or open the case. The shell wall bends more easily than the tongue (8 N/mm and 11 N/mm), so it makes the click softer. Friction can change this value by about a third.
+- The click force is not tested. Do the [latch test](#latch-test) first. To change the force, change `CLICK_H` in `case.py`. A height of 1.6 mm gives about 18 N.
 - Do not lift the case by the shell until you test the lock with your print.
 
 ## Base strength and details
@@ -147,6 +148,28 @@ ASSUMED: switch travel of about 2.3 mm. Measure it before you print the cap.
 7. Slide the short groove gauge on the plate edge. It must move freely.
 8. Measure the heat sinks from the board surface. Set `SINK_H` if the height is more than 8 mm.
 
+## Latch test
+The latch test is on plate 1 of each Bambu Studio project. This test shows how the slide lock feels before you print the shell and base. The parts are slices of the case, with the same hooks and tongues. The clips have 42 mm walls, so that they bend as much as the walls of the full shell.
+
+Open [`latch-test.3mf`](print/test-print/latch-test.3mf) in Bambu Studio to print it alone, or print the three `latch-test-*.stl` files. Print time: about 2 h 23 min, 38 g. Use the same PCTG as for the case.
+
+| Part | Mark | Ridge | Calculated force |
+|---|---|---|---|
+| Base | Arrow to the front | | |
+| Clip 1, the current design | One notch at the front edge | 1.2 mm | 10 N |
+| Clip 2, firmer | Two notches at the front edge | 1.6 mm | 18 N |
+
+1. Put the base on a table with the hooks up.
+2. Hold clip 1 with its walls down and its notch at the arrow end of the base.
+3. Lower the clip 3.5 mm behind its final position, until its walls touch the base.
+4. Push the clip in the direction of the arrow until it clicks.
+5. Lift the clip. The hooks must hold it.
+6. Push the clip back. It must click again and come off.
+7. Do steps 4 to 6 twenty times. The click must stay the same.
+8. Do the test again with clip 2.
+
+If clip 2 is better, set `CLICK_H=1.6` in `case.py`. Then make the files again and print the shell. Only the shell changes.
+
 ## Assembly
 1. Attach each board to its sled. See [the three mounts](README.md#assemble).
 2. Lower each sled into its grooves.
@@ -163,3 +186,23 @@ Chip = room + air rise in case + R x P. R = 7.7 K/W at 6.4 W, scaled by P^-0.2.
 R comes from the "Heatsink" row of Raspberry Pi's thermal white paper (70-75 C load), with a 23 C room and 6.4 W assumed.
 Ranges are the 10th to 90th percentile of 4,000 cases that vary R (+/-12 %), vent flow, air mixing, and wall loss.
 Values above 80 C show unthrottled demand. The real chip lowers its clock instead. See `thermal-results.txt`.
+
+### Snap cap temperatures
+`thermal_cap.py` calculates the heat flow in the board and in the cap. The hottest part of the cap touches the board edge, so the cap is as hot as that edge. The values are for the closed 125 mm case with both Pis at the same power.
+
+| Power per Pi | Room at 25 C | Room at 30 C | Room at 35 C |
+|---|---|---|---|
+| 2.5 W (almost idle) | 43 C | 48 C | 53 C |
+| 3 W | 46 C | 51 C | 56 C |
+| 4 W | 51 C | 56 C | 61 C |
+| 5 W | 57 C | 62 C | 65 C |
+| Full load, chip at its 82 C limit | 61 C | 63 C | 65 C |
+
+- The calculated range (10th to 90th percentile) is about 3 C up or down. It does not include errors in the model itself. See `thermal-cap-results.txt`.
+- PLA softens at about 57 C (Bambu Lab data sheet: 57 C at 0.45 MPa, glass transition 60 C). It can bend slowly at lower temperatures.
+- PLA caps are satisfactory for light use: 3 W or less in a room at 25 C. This gives a margin of about 11 C.
+- PLA caps are not satisfactory for continuous full load or a hot room. Use PCTG for these conditions. A cap uses only about 2 g.
+- The cap carries almost no load after it clicks. If it becomes soft, it can bend and release the board edge.
+- This result is for the caps only. The sleds have springs that stay in the warm area, so print the sleds in PCTG.
+
+The model agrees with thermal images of a bare Pi 4 from Raspberry Pi ([Thermal testing Raspberry Pi 4](https://www.raspberrypi.com/news/thermal-testing-raspberry-pi-4/)). At idle, the header edge is below 35 C. After 60 seconds of load, the chip is at 64.8 C and the header edge is at about 40 C. The caps are not measured in the case.

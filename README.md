@@ -38,25 +38,34 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 ![The viewer and its controls](docs/img/viewer.jpg)
 
 - Drag to rotate. Scroll to zoom.
+- Point to an info icon to read about a control.
+
+**Buttons below the model**
 - **Explode** opens the case. Click it again to close the case.
-- **Print bed** shows the parts on the bed of a Bambu Lab P1S. It has the print time, the filament weight, the files and a parts list for the options that you selected.
-- **Board mount** changes how the boards are held. The model takes the sleds out and puts the new ones in.
-- **Wiring** connects the cables. Use the checkboxes to select cables. If you remove cables with **See-through** on, the shell stays closed.
+- **Wiring** connects the cables. Use the checkboxes to select cables. If you remove cables with **See-through** on, the shell stays closed. With the USB-C power connected, click the front button to turn the Pis on and off.
+- **Print bed** shows the parts on the bed of a Bambu Lab P1S. It has the print time, the filament weight, the files and the parts to buy for the options that you selected.
+
+**Panel on the left**
+- **View** moves the camera. **Markings** shows the empty base, and **Underside** shows the text below it. The model tints the text so that you can read it.
+- **Shell** shows the shell, makes it see-through, or removes it. The model unlocks the shell first, and then lifts it.
+- **Theme** changes all colors. Point to a theme to see it on the model. Click it to keep it.
+- The controls below **Theme** change the material and color of one part.
+- **Quality** and **Setting** change the detail and the room.
+
+**Case settings (the gear icon)**
 - **Height** changes between 125 mm and 117 mm.
 - **Shell lock** changes between the slide lock and screws.
-- **Shell off** unlocks the shell first, and then lifts it. The shell stays off when you select **Wiring**.
 - **Rear** changes between the cable bay (default) and the open rear.
 - **Cable exit** changes the size of the opening. It also sets the usual bay depth: **Server set** sets short, and **Everything** sets full.
-- **Base details** compares the refined base with the first version. **Markings** shows the empty base, and **Underside** shows the text below it. The model tints the text so that you can read it.
 - **Bay depth** changes between short and full. If you select a USB cable, the viewer changes to the full depth. If you select short, the viewer removes the USB cables.
-- **Filament** changes the material and color of each part. The presets include Dark Forest: black, olive and orange.
-- **Render quality** and **Setting** change the detail and the room.
-- With the USB-C power connected in **Wiring**, click the front button to turn the Pis on and off.
+- **Board mount** changes how the boards are held. The model takes the sleds out and puts the new ones in.
+- **Front button** changes between the working button and the look-only button.
+- **Base details** compares the refined base with the first version.
 
 To use the viewer offline, download [`docs/index.html`](docs/index.html) and open it in a browser.
 
 ## What you need
-- PCTG filament: about 220 g for the open rear, 290 g for the short cable bay, or 320 g for the full cable bay, with the test print
+- PCTG filament: about 260 g for the open rear, 330 g for the short cable bay, or 360 g for the full cable bay, with the test prints
 - M2.5 x 8 mm machine screws with a flat underside, head diameter 5 mm maximum. See [the screw quantities](#select-a-shell-lock)
 - For the rivet mount only: 8 Essentra SR-2655 nylon snap rivets (hole 2.7 to 2.8 mm, grip 3.4 to 4.3 mm)
 - 2 Raspberry Pi 4 Model B boards with heat sinks 8 mm high or less
@@ -86,7 +95,7 @@ The snap sled has two pins that only locate the board. Lips on the two edges opp
 | **Screws** | Strongest. | You need a screwdriver to open the case. |
 | **Slide lock** | No screws and no tools. | It opens if you push the shell back firmly. The click points can wear. |
 
-The slide lock is not tested in print.
+The slide lock is not tested in print. Print the [latch test](BUILD.md#latch-test) before the shell and base.
 
 | Screws to buy | Open rear | Cable bay |
 |---|---|---|
@@ -146,18 +155,18 @@ Each project has the parts and settings for the 125 mm case with the look-only b
 
 | Plate | Full cable bay | Short cable bay | Open rear |
 |---|---|---|---|
-| 1. Test print | 48 min, 13 g | 48 min, 13 g | 48 min, 13 g |
+| 1. Test print and latch test | 3 h 1 min, 51 g | 3 h 1 min, 51 g | 3 h 1 min, 51 g |
 | 2. Shell with slide lock | 10 h 48 min, 196 g | 9 h 34 min, 175 g | 6 h 52 min, 120 g |
 | 3. Base with slide lock, look-only button, and cable exit for the bay | 5 h, 86 g | 4 h 47 min, 80 g | 3 h 56 min, 63 g |
 | 4. Sleds and caps for the snap mount (default) | 1 h 21 min, 24 g | 1 h 21 min, 24 g | 1 h 21 min, 24 g |
 | 5. Sleds for screws | 1 h, 19 g | 1 h, 19 g | 1 h, 19 g |
 | 6. Sleds for push rivets | 1 h 1 min, 19 g | 1 h 1 min, 19 g | 1 h 1 min, 19 g |
 
-Print plate 1 first and do the [test print checks](BUILD.md#test-print). Then print plates 2 and 3, and only **one** of plates 4, 5 and 6.
+Print plate 1 first. Do the [test print checks](BUILD.md#test-print) and the [latch test](BUILD.md#latch-test). Then print plates 2 and 3, and only **one** of plates 4, 5 and 6.
 
 **Other printers, the 117 mm case or the screw lock:** use the STL files.
 
-1. Print [`fit-and-port-test.stl`](print/test-print/fit-and-port-test.stl). Do the [test print checks](BUILD.md#test-print).
+1. Print [`fit-and-port-test.stl`](print/test-print/fit-and-port-test.stl). Do the [test print checks](BUILD.md#test-print). For the slide lock, also print the three `latch-test-*.stl` files and do the [latch test](BUILD.md#latch-test).
 2. Select a height. Do not mix shells and bases from different heights.
 
 | Height | Files | Bottom cable bends |
@@ -214,6 +223,8 @@ These values are calculated, not measured. They are for the 125 mm case, with or
 
 A Pi 4 slows down at about 80 °C. The estimate reaches that point at about 5.7 W per Pi in a 25 °C room. See [the method](BUILD.md#temperature-estimate).
 
+Print the snap caps in PCTG. In a 25 °C room, they reach about 46 °C at 3 W and about 61 °C at full load. PLA softens at about 57 °C. See [the snap cap temperatures](BUILD.md#snap-cap-temperatures).
+
 ## Change the design
 You need Python 3.12 and Node.js.
 
@@ -231,9 +242,10 @@ Edit the parameters at the top of `case.py`. Then run these commands from the pr
 .venv/bin/python check_cables.py  # checks cable routes and bend radii
 .venv/bin/python check_variants.py # checks each lock, rear, height and mount, and the closing motion
 .venv/bin/python check_snap.py    # checks that the board and cap go into the snap sled
-.venv/bin/python make_project.py  # makes the three Bambu Studio projects (macOS, Bambu Studio)
+.venv/bin/python make_project.py  # makes the Bambu Studio projects (macOS, Bambu Studio)
 .venv/bin/python plate_times.py   # slices all plates for the print times in the viewer (macOS, Bambu Studio)
 .venv/bin/python thermal.py       # calculates temperatures
+.venv/bin/python thermal_cap.py   # calculates the temperatures of the snap caps
 .venv/bin/python web/pack.py      # builds the viewer
 ```
 

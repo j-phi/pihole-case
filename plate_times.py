@@ -3,7 +3,7 @@ Uses the settings and plate layouts of make_project.py. Needs Bambu Studio on ma
 import json, os, re, subprocess, sys, tempfile, zipfile
 from concurrent.futures import ThreadPoolExecutor
 src=open('make_project.py').read(); a=src.index('plates=['); z=src.index("for n,d in (('machine'"); TMP=tempfile.mkdtemp()
-P={'test':'plates[0]',**{f'sled-{m}':f'plates[{3+i}]' for i,m in enumerate(('snap','screws','rivets'))}}
+P={'test':"{**plates[0],'objects':plates[0]['objects'][:2]}",'test-latch':'plates[0]',**{f'sled-{m}':f'plates[{3+i}]' for i,m in enumerate(('snap','screws','rivets'))}}
 for h,d in (('tall','A'),('low','A-117mm')):
     for lk in ('screws','slide'):
         for bay in ('','short','full'):
@@ -20,5 +20,6 @@ def run(k):
     if r.returncode: sys.exit(f'{k}: {(r.stdout+r.stderr)[-500:]}')
     c=zipfile.ZipFile(d+'/o.3mf').read('Metadata/slice_info.config').decode(); w=re.findall(r'<warning[^>]*>',c)
     v=[int(re.search(r'key="prediction" value="(\d+)"',c)[1]),round(float(re.search(r'key="weight" value="([\d.]+)"',c)[1]),1)]; print(k,*v,*w,flush=True); return k,v
-with ThreadPoolExecutor(4) as ex: out=dict(ex.map(run,P))
+out=json.load(open('web/times.json')) if sys.argv[1:] else {}      # with names as arguments: slice only these plates
+with ThreadPoolExecutor(4) as ex: out.update(ex.map(run,sys.argv[1:] or P))
 json.dump(out,open('web/times.json','w'),indent=0); print(len(out),'plates')

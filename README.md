@@ -18,7 +18,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - You can also hold the boards with screws or push rivets. There is no glue and there are no inserts.
 - The shell slides forward and clicks. You can also lock it with side screws.
 - A cable bay at the rear hides all plugs and has one cable exit. It has two depths: 182 mm (default) and 155 mm total length. You can also use the 102 mm case with an open rear.
-- The base shows you how to build the case. It has numbered board positions, arrows, funnels for the sleds, and the build order on the underside.
+- The base shows you how to build the case. It names the two board positions, shows the lock direction, and has funnels for the sleds. The inside of the shell tells you how to close the case.
 
 ## Screenshots
 
@@ -28,11 +28,11 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 
 | Print bed |
 |---|
-| ![The full cable bay base, the cable exit and the button on the bed of a Bambu Lab P1S, with the parts list](docs/img/print-bed.jpg) |
+| ![All parts of the case on the bed of a Bambu Lab P1S, with the parts list](docs/img/print-bed.jpg) |
 
 | Heat estimate |
 |---|
-| ![The open case with each part colored by its estimated temperature, and a card with the temperatures](docs/img/heat.jpg) |
+| ![The open case with each part colored by its estimated temperature, and a card with the temperatures and the PLA and PCTG limits](docs/img/heat.jpg) |
 
 | Bottom ports | Button wiring |
 |---|---|
@@ -51,11 +51,11 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 **Mode buttons at the top of the panel**
 - **Explode** opens the case. Click it again to close the case.
 - **Wiring** connects the cables. Use the checkboxes to select cables. If you remove cables with **See-through** on, the shell stays closed. With the USB-C power connected, click the front button to turn the Pis on and off.
-- **Heat** colors each part by its estimated temperature. The lines show the path of the air: in through the lower holes, up over the boards, and out through the roof. The pulses move faster where the air is faster. Select **Idle**, **Typical** or **Full load** for the two Pis. Point to a part to read its temperature at that point. You can use **Heat** together with **Explode** and **Wiring**.
-- **Print bed** shows the parts on the bed of a Bambu Lab P1S. It has the print time, the filament weight, the files and the parts to buy for the options that you selected. For each plate, **Download plate** gets the print-ready 3MF file, and **Open in Bambu** opens it in Bambu Studio on your computer. If Bambu Studio asks if you trust the site, select **Yes** to open the file.
+- **Heat** colors each part by its estimated temperature. The lines show the path of the air: in through the lower holes, up over the boards, and out through the roof. The pulses move faster where the air is faster. Select **Idle**, **Typical** or **Full load** for the two Pis. Point to a part to read its temperature at that point. You can use **Heat** together with **Explode** and **Wiring**. Select **°C** or **°F** for the temperatures. **PLA and PCTG limits** shows the ideal temperature range of each plastic below the scale. **Heat** does not work in **Studio** quality, so the viewer changes to **High**.
+- **Print bed** shows the parts on the bed of a Bambu Lab P1S. It has the print time, the filament weight, the files and the parts to buy for the options that you selected. **All** shows the full case on one plate. For each plate, **Download plate** gets the print-ready 3MF file, and **Open in Bambu** opens it in Bambu Studio on your computer. If Bambu Studio asks if you trust the site, select **Yes** to open the file.
 
 **Panel controls**
-- **View** moves the camera. **Markings** shows the empty base, and **Underside** shows the text below it. The model tints the text so that you can read it.
+- **View** moves the camera. **Markings** shows the empty base, and **Underside** shows the lettering below it. The model tints the text so that you can read it.
 - **Shell** shows the shell, makes it see-through, or removes it. The model unlocks the shell first, and then lifts it.
 - **Theme** changes all colors. Point to a theme to see it on the model. Click it to keep it.
 - The controls below **Theme** change the material and color of one part.
@@ -118,17 +118,19 @@ The [latch test](BUILD.md#latch-test) of this version was good in print. Your pr
 
 | Detail | Function |
 |---|---|
-| Numbers 1 and 2 | Show the position of each Pi. |
+| PRIMARY and SECONDARY | Show the position of each Pi. |
 | Funnels at the top of the grooves | Guide the sleds into the base. |
 | Lips behind the boards, below the USB and Ethernet ports | Hold the board when you pull out a rear plug. |
-| Arrows at the front edge | Show the direction to push the shell. The locked shell covers them. |
-| Holder behind the front | Holds two spare microSD cards. |
-| Text on the underside | Gives the build order. |
+| LOCK and an arrow | Show the direction that locks the shell. Slide lock only. |
+| Holder behind the front | Holds two spare microSD cards. A card icon is on both long walls. |
+| Lettering on the underside | Gives the name of the case. |
 | Four round seats on the underside | Hold 10 mm rubber feet. The feet also hold the case in place when you push the shell back. |
 
 ![The lips on the base, behind the rear edge of each board](docs/img/rear-lip.jpg)
 
-If you printed a shell before this change, you can keep it. The shell did not change.
+Inside both side walls of the slide-lock shell, one line reads "Lower onto base and pull forward to lock". The shorter shells use two lines. You see it when you look into the shell from below.
+
+An older shell still fits. Only the lettering is new.
 
 ## Select the rear
 ![The short bay with the Server exit and the full bay with the Everything exit](docs/img/cable-bay.jpg)
@@ -162,20 +164,36 @@ With the cable bay, you must remove the shell to connect or disconnect a cable. 
 
 Each project has the parts and settings for the 125 mm case with the look-only button. The shell and base use the slide lock, so the case needs no screws with the snap caps.
 
-For other options, use **Print bed** in the viewer. It gives one print-ready 3MF file for each plate, for all heights, locks, bays, mounts and buttons. The files are in [`print/plates`](print/plates).
+For other options, use **Print bed** in the viewer. It gives one print-ready 3MF file for each plate, for all heights, locks, bays, mounts and buttons. The plate with all parts is for the snap mount only. The files are in [`print/plates`](print/plates).
 
 The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
 
 | Plate | Full cable bay | Short cable bay | Open rear |
 |---|---|---|---|
-| 1. Test print and latch test | 2 h 41 min, 43 g | 2 h 41 min, 43 g | 2 h 41 min, 43 g |
-| 2. Shell with slide lock | 10 h 57 min, 196 g | 9 h 42 min, 175 g | 6 h 56 min, 120 g |
-| 3. Base with slide lock, look-only button, and cable exit for the bay | 5 h, 85 g | 4 h 50 min, 81 g | 3 h 58 min, 63 g |
-| 4. Sleds and caps for the snap mount (default) | 1 h 21 min, 24 g | 1 h 21 min, 24 g | 1 h 21 min, 24 g |
-| 5. Sleds for screws | 1 h, 19 g | 1 h, 19 g | 1 h, 19 g |
-| 6. Sleds for push rivets | 1 h 1 min, 19 g | 1 h 1 min, 19 g | 1 h 1 min, 19 g |
+| 1. Test print and latch test | 3 h 2 min, 43 g | 3 h 2 min, 43 g | 3 h 2 min, 43 g |
+| 2. Sleds and caps for the snap mount (default), and the look-only button | 1 h 42 min, 25 g | 1 h 42 min, 25 g | 1 h 42 min, 25 g |
+| 3. Base with slide lock, and cable exit for the bay | 6 h, 85 g | 5 h 49 min, 80 g | 4 h 54 min, 62 g |
+| 4. Shell with slide lock | 12 h 35 min, 196 g | 11 h 10 min, 174 g | 8 h 6 min, 119 g |
 
-Print plate 1 first. Do the [test print checks](BUILD.md#test-print) and the [latch test](BUILD.md#latch-test). Then print plates 2 and 3, and only **one** of plates 4, 5 and 6.
+Print the plates in this order, one filament at a time:
+1. Print plate 1. Do the [test print checks](BUILD.md#test-print) and the [latch test](BUILD.md#latch-test).
+2. Print plate 2. The sleds use filament 1. The caps and the button use filament 2. For one color, select the same filament for both. Attach your boards to the sleds to check the fit.
+3. Load the filament for the case. Print plate 3, then plate 4.
+
+For the screw or rivet mount, plates 5 and 6 of each project have the sleds. The viewer also has a plate 2 for these mounts.
+
+On plate 2, the printer completes the sleds before it starts the caps and the button. The two groups are more than 68 mm apart. This is the free space that the P1S print head needs next to a finished part. Do not move the groups closer.
+
+### Print all parts on one plate
+**Print bed** > **All** in the viewer has the full case with the snap caps on one plate, with both types of button.
+
+| | Full cable bay | Short cable bay | Open rear |
+|---|---|---|---|
+| All parts | 18 h 52 min, 305 g | 17 h 18 min, 280 g | 13 h 26 min, 206 g |
+
+- Use this plate for one filament only. All parts grow at the same time, so the print head does not touch a finished part.
+- If one part comes loose, it can spoil the full print. Print plate 1 first, and use plates 2 to 4 for your first case.
+- With more than one color, the printer changes the filament in every layer that has both colors. Use plates 2 to 4.
 
 **Other printers, the 117 mm case or the screw lock:** use the STL files.
 
@@ -204,7 +222,7 @@ Print plate 1 first. Do the [test print checks](BUILD.md#test-print) and the [la
 | Short bay | `shell-shortbay.stl`, `base-shortbay.stl` | `shell-shortbay-slide.stl`, `base-shortbay-slide.stl` |
 | Full bay | `shell-bay.stl`, `base-bay.stl` | `shell-bay-slide.stl`, `base-bay-slide.stl` |
 
-The 125 mm shell and base print in about 11 hours with the open rear, 14 hours with the short bay, and 16 hours with the full bay.
+The 125 mm shell and base print in about 13 hours with the open rear, 17 hours with the short bay, and 19 hours with the full bay.
 
 Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print the snap caps at 100 % infill. You do not need supports. The files are already in print orientation.
 
@@ -213,7 +231,7 @@ Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print
    - **Screws:** install four screws. Stop when the head touches the board.
    - **Rivets:** put four rivets through the board and the sled. Push the center pins in.
    - **Snap cap:** put the lower edge of the board under the two hooks. Lower the board onto the two pins. Push the cap down until the two arms click. To release it, bend the arms outward and lift the cap.
-2. Lower the sleds into the grooves in the base. Put Pi 1 at number 1 and Pi 2 at number 2.
+2. Lower the sleds into the grooves in the base. Put Pi 1 at **PRIMARY** and Pi 2 at **SECONDARY**. The chips face the name.
 3. Connect the USB-C, HDMI and audio cables. Route them out of the rear.
 4. For the look-only button, push it into the front hole. For the working button, install the switch and [connect the four leads](BUILD.md#front-button-in-two-phases).
 5. Close the case:
@@ -221,7 +239,7 @@ Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print
    - **Cable bay:** connect all cables first. Put each cable in its place at the rear. Attach the cables to the post with straps. Push the cable exit down over the cables, into the two grooves. Then close the shell.
 6. Lock the shell:
    - **Screws:** lower the shell. Install the side screws.
-   - **Slide lock:** lower the shell 3.5 mm behind its final position. Push it forward until it clicks.
+   - **Slide lock:** lower the shell 3.5 mm behind its final position. Pull it forward until it clicks.
 
 To get to a microSD card, remove the shell. The card is at the open front.
 
@@ -250,6 +268,7 @@ npm ci --prefix web
 Edit the parameters at the top of `case.py`. Then run these commands from the project folder:
 
 ```bash
+.venv/bin/python engrave.py       # only for new lettering: makes engrave.json (needs the Gotham font)
 .venv/bin/python case.py          # makes the STL and GLB files
 .venv/bin/python check.py --all   # checks for collisions
 .venv/bin/python check_cables.py  # checks cable routes and bend radii
@@ -273,6 +292,7 @@ GitHub Pages serves the `docs/` folder on `main`. A push updates the site.
 |---|---|
 | `BUILD.md` | Dimensions, assumptions, wiring and print data |
 | `case.py` | Parametric model |
+| `engrave.py`, `engrave.json` | Lettering and icons on the parts |
 | `print/`, `models/` | STL files and GLB models |
 | `web/` | Viewer source |
 | `docs/` | Built viewer and screenshots |

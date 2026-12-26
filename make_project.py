@@ -2,7 +2,10 @@
 default design), dual-pi4-case-125mm-cable-bay.3mf (short cable bay with the Server exit) and dual-pi4-case-125mm.3mf (open rear).
 It also makes print/test-print/latch-test.3mf, a small test of the slide lock.
 Run with "full", "bay", "open" or "latch" to make only one. Projects for the P1S (0.4 mm nozzle, PCTG).
-The shell and base use the slide lock. Print plates 1 to 3, then only ONE of plates 4 to 6 (4 is the default).
+The shell and base use the slide lock. Print the plates in order, one filament at a time: test print, small parts, base, shell.
+Plate 2 has the sleds for the snap caps (default). For screws or push rivets, print plate 5 or 6 for the sleds instead.
+Plate 2 prints one group after the other: the sleds with filament 1, then the caps and button with filament 2. The groups are more than CLEAR apart,
+so the print head does not touch the finished group.
 Uses the 3D-Fuel PCTG Pro presets if Bambu Studio has them, else Generic PCTG. Needs Bambu Studio on macOS."""
 import glob, json, os, subprocess, sys, tempfile, zipfile
 import numpy as np, trimesh
@@ -43,10 +46,24 @@ def stl(name,m): f=f'{tmp}/{name}.stl'; m.export(f); return f
 def load(f,turn=0):
     m=trimesh.load(f); m.apply_transform(trimesh.transformations.rotation_matrix(np.radians(turn),[0,0,1]))
     b=m.bounds; m.apply_translation([-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2,-b[0][2]]); return m
-def obj(name,m,xy,**params):
-    return dict(path=stl(name,m),count=len(xy),filaments=[1],assemble_index=[0]*len(xy),subtype='normal',
+def group(*parts):                # some parts as one object: (mesh, x, y)
+    o=[]
+    for m,x,y in parts: m=m.copy(); m.apply_translation([x,y,0]); o.append(m)
+    m=trimesh.util.concatenate(o); b=m.bounds; c=[(b[0][i]+b[1][i])/2 for i in (0,1)]; m.apply_translation([-c[0],-c[1],0]); return m,[tuple(c)]
+def obj(name,m,xy,fil=1,**params):
+    return dict(path=stl(name,m),count=len(xy),filaments=[fil],assemble_index=[0]*len(xy),subtype='normal',
                 pos_x=[float(p[0]) for p in xy],pos_y=[float(p[1]) for p in xy],pos_z=[0.0]*len(xy),print_params=params)
-def plate(name,*objs): return dict(plate_name=name,need_arrange=False,plate_params={},objects=list(objs))
+def plate(name,*objs,seq=False): return dict(plate_name=name,need_arrange=False,plate_params=dict(print_sequence='by object') if seq else {},objects=list(objs))
+CLEAR=float(machine['extruder_clearance_max_radius'])      # free space that the print head needs next to a finished part
+def small(mount,*buttons):        # sleds, then caps and button
+    SL,CP=load(f'print/shared/sled-{mount}-2x.stl',90),load('print/shared/cap-for-snap-sled-2x.stl',90)
+    a,pa=group((SL,71,82),(SL,71,174)); b,pb=group(*([(CP,178,128),(CP,192,128)] if mount=='snap' else []),*[(load(f'print/style-A/accent-button-{n}.stl'),178+14*i if mount!='snap' else 208,128+16*i) for i,n in enumerate(buttons)])
+    gap=pb[0][0]-b.extents[0]/2-pa[0][0]-a.extents[0]/2; assert gap>=CLEAR+1 and a.extents[2]<30 and b.extents[2]<30,gap
+    return plate('2 Sleds, '+('caps, ' if mount=='snap' else '')+'button',obj(f'sleds-{mount}',a,pa),obj('caps-and-button' if mount=='snap' else 'button',b,pb,2,sparse_infill_density='100%'),seq=True)
+def everything(d,sfx,exit_):      # the full case, one filament, all parts at the same time
+    S=load('print/shared/sled-snap-2x.stl'); C=load('print/shared/cap-for-snap-sled-2x.stl',90); B=[load(f'{d}accent-button-{n}.stl') for n in ('cap','look-only')]
+    return plate('All parts, one filament',obj('sled-1',S,[(67,36)]),obj('sled-2',S,[(161,36)]),obj('base',load(f'{d}base{sfx}.stl'),[(100,116)],**BRIM(5)),obj('shell',load(f'{d}shell{sfx}.stl'),[(100,206)]),
+        *([obj('cable-exit-'+exit_,load(f'print/shared/cable-exit-{exit_}.stl'),[(225,116)])] if exit_ else []),*[obj(f'cap-{i}',C,[(x,206)],sparse_infill_density='100%') for i,x in ((1,208),(2,224))],obj('button-working',B[0],[(241,196)]),obj('button-look-only',B[1],[(241,216)]))
 BRIM=lambda w: dict(brim_type='outer_only',brim_width=str(w))
 A='print/style-A/'
 t=trimesh.load('print/test-print/fit-and-port-test.stl').split(only_watertight=False)
@@ -56,15 +73,15 @@ T='print/test-print/latch-test-'
 LATCH=lambda y: [obj('latch-base',load(T+'base.stl'),[(90,y)]),obj('latch-clip',load(T+'clip.stl'),[(166,y)])]
 plates=[
   plate('1 Test print first',obj('test-plate',part(board),[(128,160)]),obj('groove-gauge',part(gauge),[(150,210)]),*LATCH(58)),
-  plate('2 Shell with slide lock',obj('shell',load(A+'shell'+SFX+'.stl',90),[(128,128)])),
-  plate('3 Base, look-only button'+(', cable exit' if EXIT else ''),obj('base',load(A+'base'+SFX+'.stl',90),[(128,128)],**BRIM(5)),obj('button-look-only',load(A+'accent-button-look-only.stl'),[(200,128)]),*([obj('cable-exit-'+EXIT,load(f'print/shared/cable-exit-{EXIT}.stl'),[(56,128)])] if EXIT else [])),
-  *[plate(f'{4+i} Sleds for {t}',*[obj(f'sled-{m}-{j}',load(f'print/shared/sled-{m}-2x.stl'),[(128,y)]) for j,y in ((1,80),(2,160))],
-          *([obj(f'cap-{j}',load('print/shared/cap-for-snap-sled-2x.stl'),[(128,y)],sparse_infill_density='100%') for j,y in ((1,215),(2,232))] if m=='snap' else []))
-    for i,(m,t) in enumerate((('snap','snap caps'),('screws','screws'),('rivets','push rivets')))],
+  small('snap','look-only'),
+  plate('3 Base'+(', cable exit' if EXIT else ''),obj('base',load(A+'base'+SFX+'.stl',90),[(128,128)],**BRIM(5)),*([obj('cable-exit-'+EXIT,load(f'print/shared/cable-exit-{EXIT}.stl'),[(56,128)])] if EXIT else [])),
+  plate('4 Shell with slide lock',obj('shell',load(A+'shell'+SFX+'.stl',90),[(128,128)])),
+  *[plate(f'{5+i} Sleds for {t}',*[obj(f'sled-{m}-{j}',load(f'print/shared/sled-{m}-2x.stl'),[(128,y)]) for j,y in ((1,80),(2,160))]) for i,(m,t) in enumerate((('screws','screws'),('rivets','push rivets')))],
 ]
 if KIND=='latch': plates=[plate('Latch test',*LATCH(128))]
-for n,d in (('machine',machine),('process',proc),('filament',fil),('list',dict(plates=plates))): json.dump(d,open(f'{tmp}/{n}.json','w'),indent=1)
-cmd=[APP+'/MacOS/BambuStudio','--datadir',tmp+'/data','--debug','2','--load-settings',f'{tmp}/machine.json;{tmp}/process.json','--load-filaments',f'{tmp}/filament.json',
+NF=max(f for p in plates for o in p['objects'] for f in o['filaments']); fils=[{**fil,'filament_colour':[c]} for c in ('#8A8D90','#4F7A52')[:NF]]
+for n,d in (('machine',machine),('process',proc),*[(f'filament{i}',f) for i,f in enumerate(fils)],('list',dict(plates=plates))): json.dump(d,open(f'{tmp}/{n}.json','w'),indent=1)
+cmd=[APP+'/MacOS/BambuStudio','--datadir',tmp+'/data','--debug','2','--load-settings',f'{tmp}/machine.json;{tmp}/process.json','--load-filaments',';'.join(f'{tmp}/filament{i}.json' for i in range(NF)),
      '--load-assemble-list',f'{tmp}/list.json','--arrange','0','--orient','0','--outputdir',tmp,'--export-3mf',os.path.basename(OUT)]
 r=subprocess.run(cmd,capture_output=True,text=True)
 if r.returncode: sys.exit((r.stdout+r.stderr)[-3000:])
@@ -77,6 +94,6 @@ with zipfile.ZipFile(OUT,'w',zipfile.ZIP_DEFLATED) as z:
     for i,b in files:
         if i.filename=='Metadata/project_settings.config':
             c=json.loads(b); c['print_settings_id']=NAME
-            c['inherits_group']=[PROCESS,'',''] ; c['different_settings_to_system']=[';'.join(diff),'','']; b=json.dumps(c,indent=4).encode()
+            c['inherits_group']=[PROCESS]+['']*(NF+1); c['different_settings_to_system']=[';'.join(diff)]+['']*(NF+1); b=json.dumps(c,indent=4).encode()
         z.writestr(i.filename,b)
 print('changed from stock:',', '.join(diff)); print(OUT)

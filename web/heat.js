@@ -40,8 +40,8 @@ export function airFlow(){ const g=new THREE.Group(), px={value:1}, uDz={value:0
       vertexShader:`attribute vec3 dir;attribute vec4 a;attribute float sd;uniform float px,uDz;uniform vec3 uLv,air;varying vec4 vA;varying float vT,vS;
 void main(){vec3 p=position;p.y+=uDz*smoothstep(20.,45.,p.y);vec4 v=modelViewMatrix*vec4(p,1.);vec3 d=normalize((modelViewMatrix*vec4(dir,0.)).xyz+1e-5);vec3 s=cross(d,normalize(v.xyz));float mm=-v.z/(px*projectionMatrix[1][1]);v.xyz+=s/max(length(s),.05)*sd*max(.55,1.1*mm);
 vA=a;vS=sd;vT=${H.tr.toFixed(1)}+a.y*(dot(uLv,air)-${H.tr.toFixed(1)});gl_Position=projectionMatrix*v;}`,
-      fragmentShader:`varying vec4 vA;varying float vT,vS;uniform float uT,uA;uniform vec3 uLv;${RAMP}
-void main(){float k=fract(vA.x*1.6+vA.z-uT*.34*(.75+.25*dot(uLv,vec3(0.,1.,2.))));float head=pow(k,3.)*smoothstep(1.,.97,k);float e=smoothstep(0.,.07,vA.w)*(1.-smoothstep(.8,1.,vA.w));
+      fragmentShader:`varying vec4 vA;varying float vT,vS;uniform float uT,uA;${RAMP}
+void main(){float k=fract(vA.x*1.6+vA.z-uT*.34);float head=pow(k,3.)*smoothstep(1.,.97,k);float e=smoothstep(0.,.07,vA.w)*(1.-smoothstep(.8,1.,vA.w));
 gl_FragColor=vec4(mix(heatCol(vT),vec3(1.),.45*head),e*(1.-.6*vS*vS)*(.2+.8*head)*uA);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>

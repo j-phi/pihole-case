@@ -210,16 +210,21 @@ def gate(kind):       # drops over the cables from above; the base plate closes 
 def poly_cone(y,h,g):   # flared mouths, so that no sharp edge touches a cable
     w=CHAN_W/2; f=lambda x0,x1,e0,e1: M.hull_points(np.array([(x,y+sg*(w+e),z) for x,e in ((x0,e0),(x1,e1)) for sg in (-1,1) for z in (0,h-w)]+[(x,y+(w+e)*math.cos(t),h-w+(w+e)*math.sin(t)) for x,e in ((x0,e0),(x1,e1)) for t in np.linspace(0,math.pi,13)]))
     return f(g-.01,g+.8,.8,0)+f(XR-.9,XR,0,.8)
-def deboss(t,size,x,y,top=True,d=.5):
-    c=text(t,size); return c.extrude(d+1).translate((x,y,ZF-d)) if top else c.mirror((1,0)).extrude(d+1).translate((x,y,-1))
+# engraved lettering and icons: outlines made by engrave.py
+ENG={k:CS.non_zero([np.array(p) for p in v]) for k,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'engrave.json'))).items()}
+def on_floor(k,x,y,d=.5): return ENG[k].translate((x,y)).extrude(d+1).translate((0,0,ZF-d))
+def underneath(k,x,y,d=.4): return ENG[k].mirror((1,0)).translate((x,y)).extrude(d+1).translate((0,0,-1))      # reads from below
+def close_marks(low_top,d=.4):     # the steps to close the shell, inside both side walls, just above the lower vents
+    k='close' if BAY=='full' else 'close2'; at=((X0+X1)/2,low_top+7.5)
+    return onY(ENG[k].translate(at),YIN-1,YIN+d)+onY(ENG[k+'_r'].mirror((1,0)).translate(at),-d,1)
 def details(sl):      # what is cut into the base plate, and what stands on it
-    xm=(-14+XR)/2; cut=[deboss('1',8,31,31),deboss('2',8,31,61.5)]                       # which Pi goes where
+    cut=[on_floor('primary',38.5,22),on_floor('secondary',38.5,58)]                      # which Pi goes where
     cut+=[cylZ(x,y,-1,.8,10.4) for x in (-5,XR-9) for y in (6,66)]                        # seats for 10 mm rubber feet
-    for y,t in ((43,'1 Boards   2 Cables'),(29,'3 Shell   4 '+('Slide' if sl else 'Screws'))): cut.append(deboss(t,6.5,xm,y,False,.4))   # build order, underneath
-    if sl:            # arrows on the front edge. The locked shell covers them
-        for y in range(16,57,8): cut.append(poly([(-13.4,y),(-11.2,y-2.2),(-11.2,y+2.2)]).extrude(2).translate((0,0,ZF-.5)))
-    card=box(20,35,36.4,43.6,0,10)                                                       # holder for two spare microSD cards
+    cut.append(underneath('underside',(-14+XR)/2,36))                                    # name of the case
+    if sl: cut.append(on_floor('lock',-7.6,40))     # the direction that locks the shell
+    card=box(20,35,36.4,43.6,1,10)                                                       # holder for two spare microSD cards. Starts inside the floor: it must not fill the underside lettering
     for y in (38.6,41.4): card-=box(21.7,33.3,y-.65,y+.65,ZF,11)+onX(poly([(y-1.15,10.01),(y+1.15,10.01),(y+.65,9.4),(y-.65,9.4)]),21.7,33.3)
+    card-=onY(ENG['card'].translate((27.5,6.5)),35,36.8)+onY(ENG['card'].mirror((1,0)).translate((27.5,6.5)),43.2,45)      # card icon on both long walls
     return U(cut),card
 def chassis(style):
     b=style['base_cs'].extrude(ZF); sl=LOCK=='slide'; fx=-8.4 if sl else -9; ref=REFINE and 'refine' in style
@@ -326,6 +331,7 @@ def style_A(button=True):
     st['shell']=shell(st,v)+box(X0-.5,BX,-.5,13.2,BTN_Z-7.2,ZRI+.5)-cylX(dy,dz,-30,BX-4,11.6)-cylX(dy,dz,-30,BX+1,6.6)
     st['shell']-=box(BX,BX+11,-.4,.1,dz-6.2,dz+6.2)      # relief for the switch body
     face=cylX(dy,dz,-17.0,-16.5,10.2,11.2)
+    if LOCK=='slide': st['shell']-=close_marks(12+P*(rows-1)+2.5)
     if button:
         cap=cylX(dy,dz,-16.5,-13.0,11.2)+face-cylX(dy,dz,-15.92,-12,3.15)
         st['accents']=[('accent-button-cap',cap,'PCTG'),('switch',switch(),None,'#30343a')]

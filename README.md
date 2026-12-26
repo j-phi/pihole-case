@@ -6,7 +6,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 
 ![The closed case on a desk next to a monitor](docs/img/hero.jpg)
 
-> **Status: not printed yet.** The model passes its fit, cable and clearance checks in software. Print the test part first.
+> **Status: the slide lock is tested in print and works well.** The full case is not printed yet. It passes its fit, cable and clearance checks in software. Print the test part first.
 
 ## Features
 - Two Pi 4 boards stand on edge. Each board is on its own sled, so you can remove one while the other runs.
@@ -51,7 +51,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 **Mode buttons at the top of the panel**
 - **Explode** opens the case. Click it again to close the case.
 - **Wiring** connects the cables. Use the checkboxes to select cables. If you remove cables with **See-through** on, the shell stays closed. With the USB-C power connected, click the front button to turn the Pis on and off.
-- **Heat** colors each part by its estimated temperature. The streaks show the air that rises through the case. Select **Idle**, **Typical** or **Full load** for the two Pis. Point to a part to read its temperature at that point. You can use **Heat** together with **Explode** and **Wiring**.
+- **Heat** colors each part by its estimated temperature. The lines show the path of the air: in through the lower holes, up over the boards, and out through the roof. The pulses move faster where the air is faster. Select **Idle**, **Typical** or **Full load** for the two Pis. Point to a part to read its temperature at that point. You can use **Heat** together with **Explode** and **Wiring**.
 - **Print bed** shows the parts on the bed of a Bambu Lab P1S. It has the print time, the filament weight, the files and the parts to buy for the options that you selected. For each plate, **Download plate** gets the print-ready 3MF file, and **Open in Bambu** opens it in Bambu Studio on your computer. If Bambu Studio asks if you trust the site, select **Yes** to open the file.
 
 **Panel controls**
@@ -104,7 +104,7 @@ The snap sled has two pins that only locate the board. Lips on the two edges opp
 | **Screws** | Strongest. | You need a screwdriver to open the case. |
 | **Slide lock** | No screws and no tools. Hidden rails pull the walls flush with the base. | It opens if you push the shell back firmly. The click points can wear. |
 
-The slide lock changed after the first latch test. The new version is not tested in print. Print the [latch test](BUILD.md#latch-test) before the shell and base.
+The [latch test](BUILD.md#latch-test) of this version was good in print. Your printer and filament can be different, so print the test before the shell and base.
 
 | Screws to buy | Open rear | Cable bay |
 |---|---|---|
@@ -236,7 +236,7 @@ These values are calculated, not measured. They are for the 125 mm case, with or
 
 A Pi 4 slows down at about 80 °C. The estimate reaches that point at about 5.7 W per Pi in a 25 °C room. See [the method](BUILD.md#temperature-estimate).
 
-Print the snap caps in PCTG. In a 25 °C room, they reach about 46 °C at 3 W and about 61 °C at full load. PLA softens at about 57 °C. See [the snap cap temperatures](BUILD.md#snap-cap-temperatures).
+Print the snap caps in PCTG. In a 25 °C room, they reach about 47 °C at 3 W and about 64 °C at full load. PLA softens at about 57 °C. See [the snap cap temperatures](BUILD.md#snap-cap-temperatures).
 
 ## Change the design
 You need Python 3.12 and Node.js.
@@ -260,6 +260,7 @@ Edit the parameters at the top of `case.py`. Then run these commands from the pr
 .venv/bin/python thermal.py       # calculates temperatures
 .venv/bin/python thermal_cap.py   # calculates the temperatures of the snap caps
 .venv/bin/python thermal_map.py   # calculates the temperatures for the Heat view (after thermal_cap.py)
+.venv/bin/python air_flow.py      # calculates the air paths for the Heat view (after thermal_map.py)
 .venv/bin/python web/pack.py      # builds the viewer
 ```
 

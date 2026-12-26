@@ -1,0 +1,4 @@
+open rear  122 paths, balance error 4.9e-05, in: front 30%, near side 39%, far side 31%; out: roof 84%, upper holes 14%, other 2%; 3 more circle in the case; paths that touch a board 97%; air that leaves 39 C (thermal_cap.py: 37 C)
+short      135 paths, balance error 1.8e-04, in: front 21%, near side 43%, far side 36%; out: roof 95%, upper holes 5%, other 0%; 3 more circle in the case; paths that touch a board 97%; air that leaves 38 C (thermal_cap.py: 37 C)
+full       145 paths, balance error 1.7e-04, in: front 19%, near side 43%, far side 38%; out: roof 91%, upper holes 7%, other 1%; 3 more circle in the case; paths that touch a board 92%; air that leaves 38 C (thermal_cap.py: 37 C)
+free       136 paths, balance error 1.7e-03, in: from all sides; out: roof 95%, upper holes 4%, other 1%; 0 more circle in the case; paths that touch a board 94%; air that leaves 33 C (thermal_cap.py: 37 C)

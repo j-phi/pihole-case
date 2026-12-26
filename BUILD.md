@@ -14,7 +14,7 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 ## Files
 - `docs/index.html`: interactive model of style A, with a height switch. `models/style-A.glb`: file for 3D Builds.
 - `print/test-print/`: print this first. `print/style-*/` and `print/shared/`: STLs, already in print orientation.
-- `case.py`: parametric source. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate. `thermal_cap.py`: snap cap temperatures. `thermal_map.py`: temperatures for the **Heat** view.
+- `case.py`: parametric source. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate. `thermal_cap.py`: snap cap temperatures. `thermal_map.py`: temperatures for the **Heat** view. `air_flow.py`: air paths for the **Heat** view.
 
 ## Dimensions (mm)
 | Item | Value | Status |
@@ -68,7 +68,7 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 - Each tongue is horizontal and starts at the second hook. It bends along the print layers, not across them. Calculated strain: about 0.9 %.
 - A slot in the base plate goes around each tongue, so the tongue does not stick to the plate.
 - Calculated force: about 15 N to close and 25 N to open. Friction can change these values by about a third.
-- The new rails and click are not tested in print. Do the [latch test](#latch-test) first. To change the force, change `CLICK` in `case.py`. This is the distance that each tongue bends. Then print the shell and base again.
+- The new rails and click passed the latch test in print. Do the [latch test](#latch-test) on your printer first. To change the force, change `CLICK` in `case.py`. This is the distance that each tongue bends. Then print the shell and base again.
 - Do not lift the case by the shell until you test the lock with your print.
 
 ### Wedge rails
@@ -202,17 +202,38 @@ Values above 80 C show unthrottled demand. The real chip lowers its clock instea
 
 | Power per Pi | Room at 25 C | Room at 30 C | Room at 35 C |
 |---|---|---|---|
-| 2.5 W (almost idle) | 43 C | 48 C | 53 C |
-| 3 W | 46 C | 51 C | 56 C |
-| 4 W | 51 C | 56 C | 61 C |
-| 5 W | 57 C | 62 C | 65 C |
-| Full load, chip at its 82 C limit | 61 C | 63 C | 65 C |
+| 2.5 W (almost idle) | 44 C | 49 C | 54 C |
+| 3 W | 47 C | 52 C | 57 C |
+| 4 W | 53 C | 58 C | 63 C |
+| 5 W | 59 C | 64 C | 68 C |
+| Full load, chip at its 82 C limit | 64 C | 66 C | 68 C |
 
-- The calculated range (10th to 90th percentile) is about 3 C up or down. It does not include errors in the model itself. See `thermal-cap-results.txt`.
+- The calculated range (10th to 90th percentile) is about 3 to 5 C up or down. It does not include errors in the model itself. See `thermal-cap-results.txt`.
 - PLA softens at about 57 C (Bambu Lab data sheet: 57 C at 0.45 MPa, glass transition 60 C). It can bend slowly at lower temperatures.
-- PLA caps are satisfactory for light use: 3 W or less in a room at 25 C. This gives a margin of about 11 C.
+- PLA caps are satisfactory for light use: 3 W or less in a room at 25 C. This gives a margin of about 10 C.
 - PLA caps are not satisfactory for continuous full load or a hot room. Use PCTG for these conditions. A cap uses only about 2 g.
 - The cap carries almost no load after it clicks. If it becomes soft, it can bend and release the board edge.
 - This result is for the caps only. The sleds have springs that stay in the warm area, so print the sleds in PCTG.
 
-The model agrees with thermal images of a bare Pi 4 from Raspberry Pi ([Thermal testing Raspberry Pi 4](https://www.raspberrypi.com/news/thermal-testing-raspberry-pi-4/)). At idle, the header edge is below 35 C. After 60 seconds of load, the chip is at 64.8 C and the header edge is at about 40 C. The caps are not measured in the case.
+The model is fitted to thermal images of a bare Pi 4 from Raspberry Pi ([Thermal testing Raspberry Pi 4](https://www.raspberrypi.com/news/thermal-testing-raspberry-pi-4/)). The temperatures are read from the colors of the images, at 14 areas of the board. The scale of the images starts at 35 C.
+
+| Area, after 60 seconds of load | Image | Model |
+|---|---|---|
+| Processor | 68 C | 68 C |
+| Power chip, near USB-C | 60 C | 59 C |
+| Board to the left of the processor | 54 C | 54 C |
+| Wireless module | 50 C | 50 C |
+| Memory | 48 C | 48 C |
+| Header, front and middle | 46 C | 48 C |
+| USB chip | 44 C | 42 C |
+| Header, rear | 40 C | 41 C |
+| Camera connector | 39 C | 43 C |
+| Board in front of the USB ports | 38 C | 39 C |
+
+All areas agree to about 2 C, except the camera connector. This connector is a tall part, so it is cooler than the board below it. The caps are not measured in the case.
+
+### Air paths
+`air_flow.py` calculates the paths of the air for the **Heat** view. It uses the real parts: all holes, both boards, the sleds, the caps, the base and the cable exit. Warm air next to a surface rises, and the other air follows.
+- In the default case, about 9 of 10 paths leave through the roof. The others leave through the upper side holes.
+- More than 90 % of the paths go close to a board.
+- This is a simple model without turbulence. It shows where the air goes, not its exact speed. See `air-flow-results.txt`.

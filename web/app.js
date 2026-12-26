@@ -7,7 +7,7 @@ import {boardMaterials,makeBoard,kit,finish} from './board.js';
 import GEOM from './geom.json';
 import TIMES from './times.json';
 import {makeBed,plateItems,plateKey,plateFile,plateURL,openURL,partsList,hm} from './bed.js';
-import {LEVELS,heatCSS,barCSS,uHeat,uT,uFlow,setLevel,PRINT_FN,PRINT_MIX,printU,heatBoard,boardAt,partAt,airFlow} from './heat.js';
+import {LEVELS,heatCSS,barCSS,uHeat,uT,setLevel,PRINT_FN,PRINT_MIX,printU,heatBoard,boardAt,partAt,airFlow} from './heat.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const v3=([x,y,z])=>new THREE.Vector3(x,z,-y), clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const smooth=x=>{x=clamp(x);return x*x*x*(x*(6*x-15)+10)}, sub=(e,a,b)=>smooth((e-a)/(b-a));
@@ -266,7 +266,7 @@ function bendFins(d){ const g=M.base.geometry,u=g.userData; if(lockAt!='slide'||
   if(!u.fins){u.fins=[];for(let i=0;i<o.length/3;i++){const x=o[i*3],y=o[i*3+1],z=-o[i*3+2];const T=S.ref;if(((z>.5&&z<(T?4.7:4.1))||(z>(T?67.3:67.9)&&z<71.5))&&x<42.9&&y<18.1&&(T?x>26.5:x>32.4&&y>3.05)){const w=T?(x-25.6)/12.6:(y-3)/15; /* refined: the tongue bends from its root at the hook */u.fins.push([i,(z<36?-1:1)*w*w*(3-w)/2/.7])}}}
   u.fd=d; for(const [i,w] of u.fins)a.setZ(i,o[i*3+2]+d*w); a.needsUpdate=true }
 let exBack=false;
-function poseHeat(){ const v=S.bed?0:A.heat.v; uHeat.value=v*.94; setLevel(A.lv.v); uFlow.value=v*(1-clamp(A.ex.v*5)); AIR.visible=uFlow.value>.01&&S.view!='marks'; AIR.material.uniforms.px.value=lastH*R.getPixelRatio()/2; PM.shell.userData.u.uHi.value=A.hi.v; }
+function poseHeat(){ const v=S.bed?0:A.heat.v; uHeat.value=v*.94; setLevel(A.lv.v); const fl=v*(1-clamp(A.ex.v*5))*(1-clamp(A.mt.v*4)), bk=!S.bay?0:S.depth=='short'?SHORT:1; AIR.visible=fl>.01&&S.view!='marks'; if(AIR.visible)AIR.set(!S.bay?'open':S.depth,fl*(1-clamp(Math.abs(A.bay.v-bk)*8)),clamp(Math.max(A.lift.v*2.5,A.hide.v)),lastH/2,dz); PM.shell.userData.u.uHi.value=A.hi.v; }
 function pose(){ if(A.h.v!==hAt||A.bay.v!==bAt||A.rt.v!==rAt||lockAt!==lAt)applyShape(A.h.v,A.bay.v,A.rt.v); const e=A.ex.v, L=A.lift.v*130, up=Math.max(186*sub(e,.26,.56),L); 
   const cs=Math.max(lin(e,0,.28),A.cs.v), eu=lin(e,.01,.19); if(eu<=0)exBack=false;else if(eu>=1)exBack=true; const sx=A.lk.v>0?SLIDE*A.lk.v*Math.max(A.cs.v,exBack?1-CLICK(1-eu):PUSH(eu)):0; bendFins(fin(sx)); // lk: the shell moves over by the slide distance when the lock type changes
   if(up<.5&&S.shell!='off'&&A.gl.v<1&&!live.has(A.gl))A.gl.v=1;
@@ -394,7 +394,7 @@ function sync(){ if(S.bed!==undefined)syncBed();
   $('#exitnote').textContent=S.gate=='server'?'Six places in one row: two power, two Ethernet, two spare.':'Six slots, three cables high, for all 18 cables.';
   $('#baynote').textContent=S.bay?'A longer case hides all plugs and bends. The cables leave through one exit.':'Plugs and cables stay visible behind the case.'; $('#depthnote').textContent=S.depth=='short'?'For all bottom cables and slim Ethernet cables: 3.6 mm thick or less, with short plugs. No space for USB plugs.':'For all cables, also USB and standard Ethernet cables.';
   syncHeat(); $('#wire').hidden=S.mode!='wiring'||!!S.bed; $$('#wire input[data-c]').forEach(i=>{i.checked=!!S.on[i.dataset.c];if(i.dataset.c=='lead')i.parentElement.style.visibility=S.button?'':'hidden'}); $('#lab').checked=S.labels;
-  const t=S.bed?'Bambu Lab P1S, 256 × 256 mm textured PEI plate':{closed:S.held?'Click the case to close it. Click a port to connect a cable.':TOUCH?'Drag to rotate. Tap the case to open it.':'Drag to rotate. Click the case to open it.',explode:'Click any part to close the case.',wiring:S.bay?'All cables leave through the exit at the rear.':'Bottom cables leave through the open space under the USB ports.'}[S.mode]; status(S.msg||t);
+  const t=S.bed?'Bambu Lab P1S, 256 × 256 mm textured PEI plate':{closed:S.shell=='off'&&!S.held?'Click the base to close the case.':S.held?'Click the case to close it. Click a port to connect a cable.':TOUCH?'Drag to rotate. Tap the case to open it.':'Drag to rotate. Click the case to open it.',explode:'Click any part to close the case.',wiring:S.bay?'All cables leave through the exit at the rear.':'Bottom cables leave through the open space under the USB ports.'}[S.mode]; status(S.msg||t);
   $('#btnnote').textContent=S.button?'One press shuts down both Pis safely. Press again to wake them. Each Pi has its own pair of wires, so the two boards stay electrically separate.':'Same face, no switch and no wires. It presses into the same shell. To upgrade later, push it out from inside and fit the switch. You then print only the small cap.'; $('[data-view=button]').disabled=!S.button; $$('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set==(rich()?S.set:'plain')));
   const P=$('#parts');P.replaceChildren(...Object.entries(PARTS).filter(([k])=>k!='cap'||S.mount=='snap').map(([k,o])=>{const b=btn(k=='cap'?'Caps':o.n,k==S.part,()=>{S.part=k;sync()});const i=document.createElement('i');i.style.background=S.fil[k][1];b.dataset.p=k;b.prepend(i);return b}));
   const [f,c]=S.fil[S.part]; const sel=$('#fil');sel.value=f; $('#cols').replaceChildren(...COL.map(([n,h])=>{const b=btn('',h==c,()=>{S.fil[S.part][1]=h;S.pre='';applyFil();sync()});b.style.background=h;peek(b,()=>({...S.fil,[S.part]:[S.fil[S.part][0],h]}));b.title=n;b.setAttribute('aria-label',n);return b})); $('#pick').value=c;

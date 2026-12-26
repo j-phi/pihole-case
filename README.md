@@ -18,7 +18,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - You can also hold the boards with screws or push rivets. There is no glue and there are no inserts.
 - The shell slides forward and clicks. You can also lock it with side screws.
 - A cable bay at the rear hides all plugs and has one cable exit. It has two depths: 182 mm (default) and 155 mm total length. You can also use the 102 mm case with an open rear.
-- The base shows you how to build the case. It names the two board positions, shows the lock direction, and has funnels for the sleds. The inside of the shell tells you how to close the case.
+- The base shows you how to build the case. It names the two board positions, shows which way to slide the cover, and has funnels for the sleds. The inside of the shell tells you how to close the case.
 
 ## Screenshots
 
@@ -121,7 +121,7 @@ The [latch test](BUILD.md#latch-test) of this version was good in print. Your pr
 | PRIMARY and SECONDARY | Show the position of each Pi. |
 | Funnels at the top of the grooves | Guide the sleds into the base. |
 | Lips behind the boards, below the USB and Ethernet ports | Hold the board when you pull out a rear plug. |
-| LOCK and an arrow | Show the direction that locks the shell. Slide lock only. |
+| SLIDE COVER TO LOCK, at the front edge | Shows the direction that locks the shell. Its two arrows point to the front. Slide lock only. |
 | Holder behind the front | Holds two spare microSD cards. A card icon is on both long walls. |
 | Lettering on the underside | Gives the name of the case. |
 | Four round seats on the underside | Hold 10 mm rubber feet. The feet also hold the case in place when you push the shell back. |
@@ -172,8 +172,8 @@ The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a di
 |---|---|---|---|
 | 1. Test print and latch test | 3 h 2 min, 43 g | 3 h 2 min, 43 g | 3 h 2 min, 43 g |
 | 2. Sleds and caps for the snap mount (default), and the look-only button | 1 h 42 min, 25 g | 1 h 42 min, 25 g | 1 h 42 min, 25 g |
-| 3. Base with slide lock, and cable exit for the bay | 6 h, 85 g | 5 h 49 min, 80 g | 4 h 54 min, 62 g |
-| 4. Shell with slide lock | 12 h 35 min, 196 g | 11 h 10 min, 174 g | 8 h 6 min, 119 g |
+| 3. Base with slide lock, and cable exit for the bay | 6 h, 85 g | 5 h 50 min, 80 g | 4 h 54 min, 62 g |
+| 4. Shell with slide lock | 12 h 35 min, 196 g | 11 h 10 min, 174 g | 8 h 7 min, 119 g |
 
 Print the plates in this order, one filament at a time:
 1. Print plate 1. Do the [test print checks](BUILD.md#test-print) and the [latch test](BUILD.md#latch-test).

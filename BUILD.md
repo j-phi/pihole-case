@@ -101,7 +101,7 @@ The strength values are simple beam calculations. They are not tested in print.
 |---|---|
 | Sled funnels | 0.9 mm wider on each side, 3 mm deep |
 | Lips behind the boards | 2.2 mm thick, 0.2 mm gap, 2 mm lead-in at the top, 45 degree start |
-| Names and LOCK on the base | 0.5 mm deep, Gotham Medium, strokes 0.6 mm or more |
+| Names and the lock line on the base | 0.5 mm deep, Gotham Medium, strokes 0.6 mm or more |
 | Card icon on the microSD holder | 0.4 mm deep |
 | Steps inside the shell | 0.4 mm deep, 3.3 mm capitals |
 | Name on the underside | 0.4 mm deep (two layers) |

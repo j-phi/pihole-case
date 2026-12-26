@@ -21,3 +21,6 @@ pdf.py
 .claude/
 .env*
 *.log
+
+# design mockups, not for the public site
+docs/mockups/

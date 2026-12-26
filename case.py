@@ -26,6 +26,7 @@ DZ       = 0.0
 # shell lock: 'screws' (two side screws) or 'slide' (drop on SLIDE mm to the rear, push forward under hooks until it clicks)
 # cable bay: the case gets longer at the rear. 'full' takes every plug. 'short' takes the bottom plugs and slim Ethernet cables, no USB. All plugs are inside. Cables leave through a gate that drops over them.
 LOCKS, SLIDE, BAY_L = ('screws','slide'), 3.5, {'':0,'short':52.8,'full':79.2}      # 8 and 12 vent pitches
+REFINE = True     # False: the first version of the style A base, only to compare in the viewer
 LOCK, BAY, FINE = 'screws', '', True                  # FINE=False: fewer facets, for the viewer
 GATES, CHAN, CHAN_W = ('server','all'), (14,22,30,42,50,58), 6.2     # cable channels across Y, one row or three rows
 def set_variant(lock='screws',bay=''):
@@ -155,8 +156,13 @@ def slide_base():     # hooks with 45 degree faces, a front stop on each, and on
     for a in hook_x():
         p+=[box(a-1.6,a+3.2,3,6,0,11.6),box(a-1.6,a,.35,3.1,0,11.6),yz([(.35,9),(3.1,6.25),(3.1,11.6),(.35,11.6)],a-1.6,a+3.2)]
     x=RIB_X+.7
+    if REFINE:        # spring along the layers: a tongue from the second hook, free of the plate (see click_slot)
+        p+=[box(SPR_X-1.6,RIB_X+4.5,3,4.6,0,18),poly([(SPR_X-1.6,3),(SPR_X+1.4,3),(SPR_X+1.4,4.6),(SPR_X+.2,5.7),(SPR_X-1.6,5.7)]).extrude(18),poly([(x-2.3,3.1),(x,.65),(x+2.3,3.1)]).extrude(18)]
+        return both(U(p))
     p+=[box(RIB_X-5,RIB_X+5,2.4,4,0,18),poly([(x-1.8,2.5),(x,.65),(x+1.8,2.5)]).extrude(11).translate((0,0,7))]
     return both(U(p))
+SPR_X=25.6                                                     # root of the click spring
+def click_slot(): return both(box(SPR_X+.4,RIB_X+5.6,-.3,5.8,-1,ZF+.01))
 def slide_shell():
     p=[yz([(-.5,3.3),(2.7,3.3),(2.7,6.3),(0,9),(-.5,9)],a+.1,a+3.2) for a in hook_x()]
     p.append(poly([(RIB_X-1.2,-.05),(RIB_X+1.2,-.05),(RIB_X,1.2)]).extrude(16).translate((0,0,3.3)))
@@ -164,6 +170,7 @@ def slide_shell():
 def bay_base():       # guides, strap fin, and the two grooved posts that hold the gate
     g=XR-6.7; p=[]; a,tx={'short':(106,108),'full':(126,113)}[BAY]
     fin=box(a,a+18,34.5,37.3,0,62)+onX(poly([(33.4,2.9),(38.6,2.9),(37.4,4.4),(34.6,4.4)]),a,a+18)
+    if REFINE: fin+=onX(poly([(33.3,0),(38.5,0),(37.3,36),(34.5,36)]),a,a+18)      # wide foot: a strap can also pull sideways
     for z in (22,43): fin-=box(a+7,a+11,30,42,z,z+13)
     p.append(fin)
     for y in GUIDES: p.append(box(tx,tx+3,y-.7,y+.7,0,8.6))
@@ -182,8 +189,19 @@ def gate(kind):       # drops over the cables from above; the base plate closes 
 def poly_cone(y,h,g):   # flared mouths, so that no sharp edge touches a cable
     w=CHAN_W/2; f=lambda x0,x1,e0,e1: M.hull_points(np.array([(x,y+sg*(w+e),z) for x,e in ((x0,e0),(x1,e1)) for sg in (-1,1) for z in (0,h-w)]+[(x,y+(w+e)*math.cos(t),h-w+(w+e)*math.sin(t)) for x,e in ((x0,e0),(x1,e1)) for t in np.linspace(0,math.pi,13)]))
     return f(g-.01,g+.8,.8,0)+f(XR-.9,XR,0,.8)
+def deboss(t,size,x,y,top=True,d=.5):
+    c=text(t,size); return c.extrude(d+1).translate((x,y,ZF-d)) if top else c.mirror((1,0)).extrude(d+1).translate((x,y,-1))
+def details(sl):      # what is cut into the base plate, and what stands on it
+    xm=(-14+XR)/2; cut=[deboss('1',8,31,31),deboss('2',8,31,61.5)]                       # which Pi goes where
+    cut+=[cylZ(x,y,-1,.8,10.4) for x in (-5,XR-9) for y in (6,66)]                        # seats for 10 mm rubber feet
+    for y,t in ((43,'1 Boards   2 Cables'),(29,'3 Shell   4 '+('Slide' if sl else 'Screws'))): cut.append(deboss(t,6.5,xm,y,False,.4))   # build order, underneath
+    if sl:            # arrows on the front edge. The locked shell covers them
+        for y in range(16,57,8): cut.append(poly([(-13.4,y),(-11.2,y-2.2),(-11.2,y+2.2)]).extrude(2).translate((0,0,ZF-.5)))
+    card=box(20,35,36.4,43.6,0,10)                                                       # holder for two spare microSD cards
+    for y in (38.6,41.4): card-=box(21.7,33.3,y-.65,y+.65,ZF,11)+onX(poly([(y-1.15,10.01),(y+1.15,10.01),(y+.65,9.4),(y-.65,9.4)]),21.7,33.3)
+    return U(cut),card
 def chassis(style):
-    b=style['base_cs'].extrude(ZF); sl=LOCK=='slide'; fx=-8.4 if sl else -9
+    b=style['base_cs'].extrude(ZF); sl=LOCK=='slide'; fx=-8.4 if sl else -9; ref=REFINE and 'refine' in style
     lip=(cavity(style,.25)-cavity(style,2.25)).extrude(6)
     if not BAY:
         for yp in YP: lip-=box(80,100,yp-19,yp+2.6,ZF,20)
@@ -196,12 +214,28 @@ def chassis(style):
         b+=onY(poly([(fx,0),(fx,64+DZ),(-2,64+DZ),(14,0)]),g1,g1+2.4)
         b+=box(80.6,85.6,g0-2.4,g1+.1,0,104+DZ)-box(70,83.2,g0,g1,44+DZ,200)
         b+=box(fx,-3.6,g0-2.4,g1+.1,0,64+DZ)-box(-6.8,5,g0,g1,44+DZ,200)
+        if ref:
+            for x0,x1,zt in ((80.6,85.6,104+DZ),(-7.2 if sl else fx,-3.6,64+DZ)):      # the front wall passes the front posts when it slides
+                e=g1+2.4; b+=yz([(g0-4.6,0),(g0-2.3,0),(g0-2.3,7.6),(g0-2.4,7.6),(g0-4.6,3)],x0,x1)       # wide foot
+                if yp==YP[0]: b+=yz([(e-.1,0),(e+2,0),(e+2,3),(e,7.6),(e-.1,7.6)],x0,x1)
+                b-=yz([(g0,zt-3),(g1,zt-3),(g1+.9,zt+.01),(g0-.9,zt+.01)],x0-2,x1+1)                       # funnel for the sled
     for x in shell_screws(): b+=both(box(x-5,x+5,.25,10,0,SZ+5))
     for x in shell_screws(): b-=both(cylY(x,SZ,-1,9,SCREW_PILOT))      # drilled last: the sled guides cross here
-    if sl: b+=slide_base()
+    if sl:
+        if REFINE: b-=click_slot()
+        b+=slide_base()
     if BAY: b+=bay_base()
     elif sl: b+=box(85.5,XR,YP[0]+2.9,YP[1]-19.3,0,ZB+56.7)    # rear strip stands on the base, not on the shell
     else: b-=box(85.75,87.45,YP[0]+3.5,YP[1]-20,.8,ZF+.01)     # tongue slot for the shell's rear centre strip
+    if ref:
+        for yp in YP:      # lip behind the rear edge of the board, below the overhanging ports: takes the pull on a plug
+            q=yp+PCB_T+STANDOFF-FIT-2.4; zb=ZB+3; zt=104+DZ
+            sec=poly([(82.4,q+.1),(84,yp+1.7),(85.2,yp+1.7),(85.2,yp+.15),(87.4,yp+.15),(87.4,yp+2.45),(85.8,yp+2.45),(85.8,q+.1)])
+            r=sec.extrude(zt-zb+9).translate((0,0,zb-9))
+            r-=yz([(yp-1,zb-9.1),(q,zb-9.1),(q,zb-7),(yp-1,zb-1)],82,88)+onY(poly([(85.8,zb-9.1),(88,zb-9.1),(88,zb-4),(85.8,zb-6.2)]),yp-1,q)      # 45 degree start
+            r-=onY(poly([(85.19,zt-2),(86.3,zt+.1),(85.19,zt+.1)]),yp-1,yp+1.69)                                                        # lead-in for the board
+            b+=r
+    if ref: cut,card=details(sl); b=b-cut+card     # last, so that nothing fills the seats
     return b
 def shell(style,vents):
     s=style['outer']-cavity(style).extrude(ZRI-ZF+.01).translate((0,0,ZF-.01))
@@ -275,7 +309,7 @@ def style_A(button=True):
         cap=cylX(dy,dz,-16.5,-13.0,11.2)+face-cylX(dy,dz,-15.92,-12,3.15)
         st['accents']=[('accent-button-cap',cap,'PCTG'),('switch',switch(),None,'#30343a')]
     else: st['accents']=[('accent-button-look-only',look_only(dy,dz,face,LOOK_RIB),'PCTG')]
-    st['colors']=dict(shell='#e9e6dc',base='#c9c6bc',accent='#4f7a52',sled='#d8d5cb'); return st
+    st['colors']=dict(shell='#e9e6dc',base='#c9c6bc',accent='#4f7a52',sled='#d8d5cb'); st['refine']=1; return st
 def style_B():
     f=lambda i: rr2(-14+i,XR-i,-3+i,YIN+3-i,8-i,4-i)
     st=dict(ri=5,outer=prism(f,[(0,ZF),(0,ZTOP-2.4),(2.4,ZTOP)]),base_cs=rrect(-17,XR+.6,-6,YIN+6,10))
@@ -355,6 +389,9 @@ def mount_parts(i,yp,mount,col):   # sled and fasteners for one board
         if mount=='rivets': b,q=rivet(h,yp); p+=[(f'rivet-body-{i+1}{j+1}',b,'#1d1e20'),(f'rivet-pin-{i+1}{j+1}',q,'#1d1e20')]
     if mount=='snap': p.append((f'cap-{i+1}',cap(yp),col))
     return p
+def old_bases():      # first version, for the comparison in the viewer
+    global REFINE
+    REFINE=False; o={(h,lk,bay):[m for n,m,c in build({h:STYLES[h]},'screws',lk,bay)[h] if n=='base'][0] for h in ('A','A-117mm') for lk in LOCKS for bay in BAY_L}; REFINE=True; return o
 def build(styles=None,mount='screws',lock='screws',bay=''):
     set_variant(lock,bay); out={}
     for k,(name,fn) in (styles or STYLES).items():
@@ -419,6 +456,9 @@ if __name__=='__main__':
     g={n:pk(m) for n,m in combos['A','screws','full'].items() if n not in('switch','shell','base') and not n.startswith('sled') and not re.match(r'screw-\d',n)}; g['accent-button-look-only']=pk(look)
     mt={k:{n:pk(m) for i,yp in enumerate(YP) for n,m,c in mount_parts(i,yp,k,'')} for k in MOUNTS}
     hull={('tall' if h=='A' else 'low')+'-'+lk+('-'+bay if bay else ''):{n:pk(ps[n]) for n in ('shell','base')} for (h,lk,bay),ps in combos.items()}
+    keep=dict(AREA)
+    for (h,lk,bay),m in old_bases().items(): hull[('tall' if h=='A' else 'low')+'-'+lk+('-'+bay if bay else '')]['base0']=pk(m)
+    AREA.clear(); AREA.update(keep)
     json.dump(dict(parts=g,mount=mt,hull=hull,gate={k:pk(m) for k,m in gates.items()},test=dict(board=pk(onbed(coupon())),gauge=pk(onbed(groove_gauge())))),open('web/geom.json','w'))
     os.makedirs('print/test-print',exist_ok=True)
     tp=onbed(coupon())+onbed(groove_gauge()).translate((25,42,0))

@@ -37,6 +37,6 @@ export function partsList(S){ const d=S.tall?'style-A/':'style-A-117mm/', sfx=(S
     .map(([n,q,f,fil,plate])=>({n,q,f:f.split('/').pop(),url:RAW+f,fil,plate}));
   const buy=[['Raspberry Pi 4 Model B',2],['Heat sink sets, 8 mm high or less',2],...(nb+ns?[['M2.5 × 8 mm machine screws, flat underside, head 5 mm or less',nb+ns]]:[]),...(S.mount=='rivets'?[['Essentra SR-2655 nylon snap rivets',8]]:[]),
     ...(S.button?[['C&K 8225SHZBE push-button switch',1],['Female jumper leads, about 150 mm',4]]:[]),['USB-C power cables',2],
-    [S.bay&&S.depth=='short'?'Slim Ethernet cables, 3.6 mm or less, short plugs':'Ethernet cables',2],...(S.bay?[['Hook-and-loop straps, 12 mm wide or less','2–4']]:[])];
-  const project=S.tall&&S.lock=='slide'?(!S.bay?'dual-pi4-case-125mm.3mf':S.depth=='short'&&S.gate=='server'?'dual-pi4-case-125mm-cable-bay.3mf':''):'';
+    [S.bay&&S.depth=='short'?'Slim Ethernet cables, 3.6 mm or less, short plugs':'Ethernet cables',2],...(S.bay?[['Hook-and-loop straps, 12 mm wide or less','2–4']]:[]),...(S.ref===false?[]:[['Adhesive rubber feet, 10 mm (optional)',4]])];
+  const project=S.tall&&S.lock=='slide'?(!S.bay?'dual-pi4-case-125mm.3mf':S.depth=='short'&&S.gate=='server'?'dual-pi4-case-125mm-cable-bay.3mf':S.depth=='full'&&S.gate=='all'?'dual-pi4-case-125mm-full-bay.3mf':''):'';
   return {print,buy,project:project&&{f:project,url:RAW+'style-A/'+project}} }

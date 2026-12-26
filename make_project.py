@@ -1,5 +1,6 @@
-"""Makes two Bambu Studio projects in print/style-A/: dual-pi4-case-125mm-cable-bay.3mf (short cable bay, the default design) and
-dual-pi4-case-125mm.3mf (open rear). Run with "open" or "bay" to make only one. Projects for the P1S (0.4 mm nozzle, PCTG).
+"""Makes three Bambu Studio projects in print/style-A/: dual-pi4-case-125mm-full-bay.3mf (full cable bay with the Everything exit, the
+default design), dual-pi4-case-125mm-cable-bay.3mf (short cable bay with the Server exit) and dual-pi4-case-125mm.3mf (open rear).
+Run with "full", "bay" or "open" to make only one. Projects for the P1S (0.4 mm nozzle, PCTG).
 The shell and base use the slide lock. Print plates 1 to 3, then only ONE of plates 4 to 6 (4 is the default).
 Uses the 3D-Fuel PCTG Pro presets if Bambu Studio has them, else Generic PCTG. Needs Bambu Studio on macOS."""
 import glob, json, os, subprocess, sys, tempfile, zipfile
@@ -7,9 +8,9 @@ import numpy as np, trimesh
 APP='/Applications/BambuStudio.app/Contents'
 BBL=APP+'/Resources/profiles/BBL'
 USER=os.path.expanduser('~/Library/Application Support/BambuStudio/user')
-if len(sys.argv)<2: sys.exit(any([p.wait() for p in [subprocess.Popen([sys.executable,__file__,k]) for k in ('bay','open')]]))
-KIND=sys.argv[1]; SFX={'bay':'-shortbay-slide','open':'-slide'}[KIND]
-OUT=os.path.abspath('print/style-A/dual-pi4-case-125mm'+('-cable-bay' if KIND=='bay' else '')+'.3mf')
+if len(sys.argv)<2: sys.exit(any([p.wait() for p in [subprocess.Popen([sys.executable,__file__,k]) for k in ('full','bay','open')]]))
+KIND=sys.argv[1]; SFX={'full':'-bay-slide','bay':'-shortbay-slide','open':'-slide'}[KIND]; EXIT={'full':'everything','bay':'server'}.get(KIND)
+OUT=os.path.abspath('print/style-A/dual-pi4-case-125mm'+{'full':'-full-bay','bay':'-cable-bay','open':''}[KIND]+'.3mf')
 PRINTER,PROCESS,GENERIC='Bambu Lab P1S 0.4 nozzle','0.20mm Standard @BBL X1C','Generic PCTG @BBL X1C'
 VENDOR_FIL,VENDOR_PROC='3D-Fuel PCTG Pro @Bambu Lab P1S 0.4 nozzle','3DF PCTG Pro 0.20mm Standard @BBL X1C'
 
@@ -53,7 +54,7 @@ def part(m): m=m.copy(); b=m.bounds; m.apply_translation([-(b[0][0]+b[1][0])/2,-
 plates=[
   plate('1 Test print first',obj('test-plate',part(board),[(128,115)]),obj('groove-gauge',part(gauge),[(150,165)])),
   plate('2 Shell with slide lock',obj('shell',load(A+'shell'+SFX+'.stl',90),[(128,128)])),
-  plate('3 Base, look-only button'+(', cable exit' if KIND=='bay' else ''),obj('base',load(A+'base'+SFX+'.stl',90),[(128,128)],**BRIM(5)),obj('button-look-only',load(A+'accent-button-look-only.stl'),[(200,128)]),*([obj('cable-exit-server',load('print/shared/cable-exit-server.stl'),[(56,128)])] if KIND=='bay' else [])),
+  plate('3 Base, look-only button'+(', cable exit' if EXIT else ''),obj('base',load(A+'base'+SFX+'.stl',90),[(128,128)],**BRIM(5)),obj('button-look-only',load(A+'accent-button-look-only.stl'),[(200,128)]),*([obj('cable-exit-'+EXIT,load(f'print/shared/cable-exit-{EXIT}.stl'),[(56,128)])] if EXIT else [])),
   *[plate(f'{4+i} Sleds for {t}',*[obj(f'sled-{m}-{j}',load(f'print/shared/sled-{m}-2x.stl'),[(128,y)]) for j,y in ((1,80),(2,160))],
           *([obj(f'cap-{j}',load('print/shared/cap-for-snap-sled-2x.stl'),[(128,y)],sparse_infill_density='100%') for j,y in ((1,215),(2,232))] if m=='snap' else []))
     for i,(m,t) in enumerate((('snap','snap caps'),('screws','screws'),('rivets','push rivets')))],

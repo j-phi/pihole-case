@@ -54,16 +54,42 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 - Two pins of 2.3 mm locate the board in its 2.7 mm holes at the upper edge.
 - Lips with a 0.15 mm gap stop the board at the upper edge and the front edge. These edges are opposite the ports.
 - Two fixed hooks hold the lower edge. They also take the force when you pull out a bottom plug.
-- The cap rests on the board edge. Two arms hold the cap. Each arm bends 0.6 mm, which is a calculated strain of 1.6 %.
-- There is no lip at the rear edge, because the USB and Ethernet ports fill it. When you pull out a rear plug, the two pins take the force. Hold the board or the case when you pull a tight plug.
+- The cap rests on the board edge. Two arms hold the cap. Each arm bends 0.6 mm, which is a calculated strain of 1.6 %. The arms bend across the print layers, so they are the weakest part of the design. Print the sleds and caps early, and test them before you print the shell.
+- The sled has no lip at the rear edge. A lip on the base stops the board there. See [Base strength and details](#base-strength-and-details).
 - The display connector and PoE header positions come from a photo of the board. ASSUMED: compare them with your board.
 
 ## Slide lock
 - Hooks on the base go over ledges on the shell. There are 4 on each side with the open rear, 6 with the short bay, and 7 with the full bay. The faces are at 45 degrees, so they print without supports.
 - Put the shell down 3.5 mm (`SLIDE`) to the rear of its final position. Push it forward. Each hook has a stop at its front end.
-- One spring fin on each side clicks over a rib on the shell. To open the case, push the shell back until the fins release it. Then lift it.
+- One spring tongue on each side clicks over a rib on the shell. To open the case, push the shell back until the tongues release it. Then lift it.
+- Each tongue is horizontal and starts at the second hook. It bends along the print layers, not across them. Calculated strain: about 0.9 %. The first version was a vertical fin with 1.5 % or more across the layers.
+- A slot in the base plate goes around each tongue, so the tongue does not stick to the plate.
 - The click force is not tested. If it is too weak or too strong, change the rib height in `slide_shell()`.
 - Do not lift the case by the shell until you test the lock with your print.
+
+## Base strength and details
+The base prints flat, so the tall parts are weakest between layers at the plate. These parts have more material there:
+- The towers for the sleds have wide feet with 45 degree sides.
+- The strap post tapers from 5.2 mm at the plate to 2.8 mm at a height of 36 mm. Calculated for a sideways pull of 20 N, the first version had a stress of about 42 MPa at the plate. That is near the strength of PCTG between layers. The new foot has about three times the bending strength.
+
+- Each rear tower has a lip behind the rear edge of the board, below the USB and Ethernet ports. When you pull out a rear plug, the board edge pushes against the lip. The force goes into the tower along the print layers. Without the lip, the two snap pins take the force across their layers.
+
+The gap between the board and the lip is 0.2 mm. The gap of the snap pins is also 0.2 mm, so the pins can take a small part of the force first. The lip does not help with the bottom plugs. The hooks on the sled hold these.
+
+ASSUMED: the board is 1.4 mm thick and has no solder joints within 1 mm of its rear edge. Compare this with your board.
+
+The strength values are simple beam calculations. They are not tested in print.
+
+| Detail | Dimensions |
+|---|---|
+| Sled funnels | 0.9 mm wider on each side, 3 mm deep |
+| Lips behind the boards | 2.2 mm thick, 0.2 mm gap, 2 mm lead-in at the top, 45 degree start |
+| Numbers and arrows | 0.5 mm deep |
+| Text on the underside | 0.4 mm deep (two layers) |
+| Seats for rubber feet | 10.4 mm diameter, 0.8 mm deep |
+| microSD holder | Two slots, 11.6 x 1.3 mm. ASSUMED: compare them with your cards |
+
+Set `REFINE=False` in `case.py` to make the first version of the base.
 
 ## Cable bay
 - `BAY_L` sets the added length: 52.8 mm for the short bay and 79.2 mm for the full bay. Outer length: 155 mm or 182 mm.
@@ -72,7 +98,7 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 - The cable exit is a plate in two grooved posts on the base. It goes down over the cables, and the base closes the channels.
 - Channel centres across the case: 14, 22, 30 mm for Pi 1 and 42, 50, 58 mm for Pi 2. Channel width: 6.2 mm. The Server exit is 1 cable high. The Everything exit is 3 cables high.
 - Maximum cable diameter: about 6 mm for one cable in a channel. ASSUMED for three in a channel: Ethernet 5.4 mm, USB 3 4.6 mm, others 4 mm.
-- A fin behind the ports has two slots of 13 x 4 mm for hook-and-loop straps. Low teeth on the base keep the bottom cables in their lanes.
+- A post behind the ports has two slots of 13 x 4 mm for hook-and-loop straps. Low teeth on the base keep the bottom cables in their lanes.
 - Calculated bend radii at the rear of the full bay: 18 mm for USB and 15 mm or more for Ethernet. The bottom cables have the same bends as in the case with the open rear.
 - The side vents continue along the bay. The temperature estimate does not change by more than 1 C.
 

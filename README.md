@@ -17,7 +17,8 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - The viewer starts with the design that needs no screws: snap caps for the boards and a slide lock for the shell.
 - You can also hold the boards with screws or push rivets. There is no glue and there are no inserts.
 - The shell slides forward and clicks. You can also lock it with side screws.
-- A cable bay at the rear hides all plugs and has one cable exit. It has two depths: 155 mm and 182 mm total length. You can also use the 102 mm case with an open rear.
+- A cable bay at the rear hides all plugs and has one cable exit. It has two depths: 182 mm (default) and 155 mm total length. You can also use the 102 mm case with an open rear.
+- The base shows you how to build the case. It has numbered board positions, arrows, funnels for the sleds, and the build order on the underside.
 
 ## Screenshots
 
@@ -27,7 +28,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 
 | Print bed |
 |---|
-| ![The short cable bay base, the cable exit and the button on the bed of a Bambu Lab P1S, with the parts list](docs/img/print-bed.jpg) |
+| ![The full cable bay base, the cable exit and the button on the bed of a Bambu Lab P1S, with the parts list](docs/img/print-bed.jpg) |
 
 | Bottom ports | Button wiring |
 |---|---|
@@ -46,21 +47,23 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - **Shell off** unlocks the shell first, and then lifts it. The shell stays off when you select **Wiring**.
 - **Rear** changes between the cable bay (default) and the open rear.
 - **Cable exit** changes the size of the opening. It also sets the usual bay depth: **Server set** sets short, and **Everything** sets full.
+- **Base details** compares the refined base with the first version. **Markings** shows the empty base, and **Underside** shows the text below it. The model tints the text so that you can read it.
 - **Bay depth** changes between short and full. If you select a USB cable, the viewer changes to the full depth. If you select short, the viewer removes the USB cables.
-- **Filament** changes the material and color of each part.
+- **Filament** changes the material and color of each part. The presets include Dark Forest: black, olive and orange.
 - **Render quality** and **Setting** change the detail and the room.
 - With the USB-C power connected in **Wiring**, click the front button to turn the Pis on and off.
 
 To use the viewer offline, download [`docs/index.html`](docs/index.html) and open it in a browser.
 
 ## What you need
-- PCTG filament: about 230 g for the open rear, 290 g for the short cable bay, or 340 g for the full cable bay
+- PCTG filament: about 220 g for the open rear, 290 g for the short cable bay, or 320 g for the full cable bay, with the test print
 - M2.5 x 8 mm machine screws with a flat underside, head diameter 5 mm maximum. See [the screw quantities](#select-a-shell-lock)
 - For the rivet mount only: 8 Essentra SR-2655 nylon snap rivets (hole 2.7 to 2.8 mm, grip 3.4 to 4.3 mm)
 - 2 Raspberry Pi 4 Model B boards with heat sinks 8 mm high or less
 - For the working button only: 1 C&K 8225SHZBE switch and 4 female jumper leads, about 150 mm long
 - For the short cable bay only: 2 slim Ethernet cables, 3.6 mm thick or less, with short plugs
 - For the cable bay only: 2 to 4 hook-and-loop cable straps, 12 mm wide or less
+- Optional: 4 adhesive rubber feet, 10 mm diameter
 
 ## Select a board mount
 ![The same board held by four screws, push rivets and a snap cap](docs/img/mounts.jpg)
@@ -92,6 +95,23 @@ The slide lock is not tested in print.
 | Rivets or snap cap, screw lock | 2 | 4 |
 | Rivets or snap cap, slide lock | 0 | 0 |
 
+## Base details
+![The base with its markings, and the text on its underside](docs/img/base-details.jpg)
+
+| Detail | Function |
+|---|---|
+| Numbers 1 and 2 | Show the position of each Pi. |
+| Funnels at the top of the grooves | Guide the sleds into the base. |
+| Lips behind the boards, below the USB and Ethernet ports | Hold the board when you pull out a rear plug. |
+| Arrows at the front edge | Show the direction to push the shell. The locked shell covers them. |
+| Holder behind the front | Holds two spare microSD cards. |
+| Text on the underside | Gives the build order. |
+| Four round seats on the underside | Hold 10 mm rubber feet. The feet also hold the case in place when you push the shell back. |
+
+![The lips on the base, behind the rear edge of each board](docs/img/rear-lip.jpg)
+
+If you printed a shell before this change, you can keep it. The shell did not change.
+
 ## Select the rear
 ![The short bay with the Server exit and the full bay with the Everything exit](docs/img/cable-bay.jpg)
 
@@ -99,8 +119,8 @@ The cable bay is part of a longer shell and base. All plugs and bends are inside
 
 | Rear | Case length | Cables |
 |---|---|---|
-| **Short bay** (default) | 155 mm | USB-C, HDMI, audio, and slim Ethernet cables with short plugs. No USB plugs. |
-| **Full bay** | 182 mm | All cables, also USB and standard Ethernet |
+| **Short bay** | 155 mm | USB-C, HDMI, audio, and slim Ethernet cables with short plugs. No USB plugs. |
+| **Full bay** (default) | 182 mm | All cables, also USB and standard Ethernet |
 | **Open** | 102 mm | All cables. The rear plugs are outside. |
 
 Before you print the short bay, measure your Ethernet cables. The cable must be 3.6 mm thick or less. The plug and its boot must end 24 mm or less behind the port. If you will use USB later, print the full bay.
@@ -110,7 +130,7 @@ Then select the cable exit. The two exits fit both depths.
 | Cable exit | Space |
 |---|---|
 | **Server set** | 6 cables: 2 power, 2 Ethernet and 2 spare |
-| **Everything** | 18 cables: all ports of both boards |
+| **Everything** (default) | 18 cables: all ports of both boards |
 
 The exit is a separate plate. You can change it later and keep the shell and base. Each place is 6.2 mm wide, and the plugs do not need to go through it. The Everything exit has six slots, and each slot holds three cables.
 
@@ -118,23 +138,24 @@ With the cable bay, you must remove the shell to connect or disconnect a cable. 
 
 ## Print
 **Bambu Lab P1S:** open one of these projects in Bambu Studio:
-- [`dual-pi4-case-125mm-cable-bay.3mf`](print/style-A/dual-pi4-case-125mm-cable-bay.3mf): short cable bay with the Server exit (default)
+- [`dual-pi4-case-125mm-full-bay.3mf`](print/style-A/dual-pi4-case-125mm-full-bay.3mf): full cable bay with the Everything exit (default)
+- [`dual-pi4-case-125mm-cable-bay.3mf`](print/style-A/dual-pi4-case-125mm-cable-bay.3mf): short cable bay with the Server exit
 - [`dual-pi4-case-125mm.3mf`](print/style-A/dual-pi4-case-125mm.3mf): open rear
 
-Each project has the parts and settings for the 125 mm case with the look-only button. The shell and base use the slide lock, so the case needs no screws with the snap caps. For the screw lock or the full bay, use the STL files. The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
+Each project has the parts and settings for the 125 mm case with the look-only button. The shell and base use the slide lock, so the case needs no screws with the snap caps. For the screw lock, use the STL files. The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
 
-| Plate | Short cable bay | Open rear |
-|---|---|---|
-| 1. Test print | 48 min, 13 g | 48 min, 13 g |
-| 2. Shell with slide lock | 9 h 34 min, 175 g | 6 h 52 min, 120 g |
-| 3. Base with slide lock, look-only button, and cable exit for the bay | 4 h 21 min, 77 g | 3 h 33 min, 60 g |
-| 4. Sleds and caps for the snap mount (default) | 1 h 21 min, 24 g | 1 h 21 min, 24 g |
-| 5. Sleds for screws | 1 h, 19 g | 1 h, 19 g |
-| 6. Sleds for push rivets | 1 h 1 min, 19 g | 1 h 1 min, 19 g |
+| Plate | Full cable bay | Short cable bay | Open rear |
+|---|---|---|---|
+| 1. Test print | 48 min, 13 g | 48 min, 13 g | 48 min, 13 g |
+| 2. Shell with slide lock | 10 h 48 min, 196 g | 9 h 34 min, 175 g | 6 h 52 min, 120 g |
+| 3. Base with slide lock, look-only button, and cable exit for the bay | 5 h, 86 g | 4 h 47 min, 80 g | 3 h 56 min, 63 g |
+| 4. Sleds and caps for the snap mount (default) | 1 h 21 min, 24 g | 1 h 21 min, 24 g | 1 h 21 min, 24 g |
+| 5. Sleds for screws | 1 h, 19 g | 1 h, 19 g | 1 h, 19 g |
+| 6. Sleds for push rivets | 1 h 1 min, 19 g | 1 h 1 min, 19 g | 1 h 1 min, 19 g |
 
 Print plate 1 first and do the [test print checks](BUILD.md#test-print). Then print plates 2 and 3, and only **one** of plates 4, 5 and 6.
 
-**Other printers, the 117 mm case, the screw lock or the full bay:** use the STL files.
+**Other printers, the 117 mm case or the screw lock:** use the STL files.
 
 1. Print [`fit-and-port-test.stl`](print/test-print/fit-and-port-test.stl). Do the [test print checks](BUILD.md#test-print).
 2. Select a height. Do not mix shells and bases from different heights.
@@ -161,7 +182,7 @@ Print plate 1 first and do the [test print checks](BUILD.md#test-print). Then pr
 | Short bay | `shell-shortbay.stl`, `base-shortbay.stl` | `shell-shortbay-slide.stl`, `base-shortbay-slide.stl` |
 | Full bay | `shell-bay.stl`, `base-bay.stl` | `shell-bay-slide.stl`, `base-bay-slide.stl` |
 
-The 125 mm shell and base print in about 10 hours with the open rear, 14 hours with the short bay, and 15 hours with the full bay.
+The 125 mm shell and base print in about 11 hours with the open rear, 14 hours with the short bay, and 16 hours with the full bay.
 
 Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print the snap caps at 100 % infill. You do not need supports. The files are already in print orientation.
 
@@ -170,12 +191,12 @@ Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print
    - **Screws:** install four screws. Stop when the head touches the board.
    - **Rivets:** put four rivets through the board and the sled. Push the center pins in.
    - **Snap cap:** put the lower edge of the board under the two hooks. Lower the board onto the two pins. Push the cap down until the two arms click. To release it, bend the arms outward and lift the cap.
-2. Lower the sleds into the grooves in the base.
+2. Lower the sleds into the grooves in the base. Put Pi 1 at number 1 and Pi 2 at number 2.
 3. Connect the USB-C, HDMI and audio cables. Route them out of the rear.
 4. For the look-only button, push it into the front hole. For the working button, install the switch and [connect the four leads](BUILD.md#front-button-in-two-phases).
 5. Close the case:
    - **Open rear:** close the shell first. Then connect the USB and Ethernet cables.
-   - **Cable bay:** connect all cables first. Put each cable in its place at the rear. Attach the cables to the fin with straps. Push the cable exit down over the cables, into the two grooves. Then close the shell.
+   - **Cable bay:** connect all cables first. Put each cable in its place at the rear. Attach the cables to the post with straps. Push the cable exit down over the cables, into the two grooves. Then close the shell.
 6. Lock the shell:
    - **Screws:** lower the shell. Install the side screws.
    - **Slide lock:** lower the shell 3.5 mm behind its final position. Push it forward until it clicks.
@@ -210,7 +231,7 @@ Edit the parameters at the top of `case.py`. Then run these commands from the pr
 .venv/bin/python check_cables.py  # checks cable routes and bend radii
 .venv/bin/python check_variants.py # checks each lock, rear, height and mount, and the closing motion
 .venv/bin/python check_snap.py    # checks that the board and cap go into the snap sled
-.venv/bin/python make_project.py  # makes the two Bambu Studio projects (macOS, Bambu Studio)
+.venv/bin/python make_project.py  # makes the three Bambu Studio projects (macOS, Bambu Studio)
 .venv/bin/python plate_times.py   # slices all plates for the print times in the viewer (macOS, Bambu Studio)
 .venv/bin/python thermal.py       # calculates temperatures
 .venv/bin/python web/pack.py      # builds the viewer

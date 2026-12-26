@@ -30,6 +30,10 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 |---|
 | ![The full cable bay base, the cable exit and the button on the bed of a Bambu Lab P1S, with the parts list](docs/img/print-bed.jpg) |
 
+| Heat estimate |
+|---|
+| ![The open case with each part colored by its estimated temperature, and a card with the temperatures](docs/img/heat.jpg) |
+
 | Bottom ports | Button wiring |
 |---|---|
 | ![USB-C, HDMI and audio cables below the board](docs/img/bottom-ports.jpg) | ![Button switch and its four wires to the GPIO headers](docs/img/button-wiring.jpg) |
@@ -38,14 +42,19 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 ![The viewer and its controls](docs/img/viewer.jpg)
 
 - Drag to rotate. Scroll to zoom.
+- Click the case to lift the shell. Click the shell or the base to close it.
+- With the case open or see-through, click a port to connect its cable. Click the port again to unplug the cable.
+- Click the front button to press it.
+- Point to a part or a port to see what a click does.
 - Point to an info icon to read about a control.
 
-**Buttons below the model**
+**Mode buttons at the top of the panel**
 - **Explode** opens the case. Click it again to close the case.
 - **Wiring** connects the cables. Use the checkboxes to select cables. If you remove cables with **See-through** on, the shell stays closed. With the USB-C power connected, click the front button to turn the Pis on and off.
-- **Print bed** shows the parts on the bed of a Bambu Lab P1S. It has the print time, the filament weight, the files and the parts to buy for the options that you selected.
+- **Heat** colors each part by its estimated temperature. The streaks show the air that rises through the case. Select **Idle**, **Typical** or **Full load** for the two Pis. Point to a part to read its temperature at that point. You can use **Heat** together with **Explode** and **Wiring**.
+- **Print bed** shows the parts on the bed of a Bambu Lab P1S. It has the print time, the filament weight, the files and the parts to buy for the options that you selected. For each plate, **Download plate** gets the print-ready 3MF file, and **Open in Bambu** opens it in Bambu Studio on your computer. If Bambu Studio asks if you trust the site, select **Yes** to open the file.
 
-**Panel on the left**
+**Panel controls**
 - **View** moves the camera. **Markings** shows the empty base, and **Underside** shows the text below it. The model tints the text so that you can read it.
 - **Shell** shows the shell, makes it see-through, or removes it. The model unlocks the shell first, and then lifts it.
 - **Theme** changes all colors. Point to a theme to see it on the model. Click it to keep it.
@@ -151,7 +160,11 @@ With the cable bay, you must remove the shell to connect or disconnect a cable. 
 - [`dual-pi4-case-125mm-cable-bay.3mf`](print/style-A/dual-pi4-case-125mm-cable-bay.3mf): short cable bay with the Server exit
 - [`dual-pi4-case-125mm.3mf`](print/style-A/dual-pi4-case-125mm.3mf): open rear
 
-Each project has the parts and settings for the 125 mm case with the look-only button. The shell and base use the slide lock, so the case needs no screws with the snap caps. For the screw lock, use the STL files. The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
+Each project has the parts and settings for the 125 mm case with the look-only button. The shell and base use the slide lock, so the case needs no screws with the snap caps.
+
+For other options, use **Print bed** in the viewer. It gives one print-ready 3MF file for each plate, for all heights, locks, bays, mounts and buttons. The files are in [`print/plates`](print/plates).
+
+The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
 
 | Plate | Full cable bay | Short cable bay | Open rear |
 |---|---|---|---|
@@ -243,9 +256,10 @@ Edit the parameters at the top of `case.py`. Then run these commands from the pr
 .venv/bin/python check_variants.py # checks each lock, rear, height and mount, and the closing motion
 .venv/bin/python check_snap.py    # checks that the board and cap go into the snap sled
 .venv/bin/python make_project.py  # makes the Bambu Studio projects (macOS, Bambu Studio)
-.venv/bin/python plate_times.py   # slices all plates for the print times in the viewer (macOS, Bambu Studio)
+.venv/bin/python plate_times.py   # makes the 3MF file and print time of each plate for the viewer (macOS, Bambu Studio)
 .venv/bin/python thermal.py       # calculates temperatures
 .venv/bin/python thermal_cap.py   # calculates the temperatures of the snap caps
+.venv/bin/python thermal_map.py   # calculates the temperatures for the Heat view (after thermal_cap.py)
 .venv/bin/python web/pack.py      # builds the viewer
 ```
 

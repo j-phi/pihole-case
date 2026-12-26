@@ -1,0 +1,4 @@
+Both Pis at the same power, 25 C room. Median of the cases that agree with the measured data, C
+Idle      w 2.5, chip 52, board [36, 46], cap 42, sled [32, 42], shell [25, 31], roof 30, base 25, air 33, flow {'air': 0.64, 'shell': 0.28, 'cables': 0.08}
+Typical   w 4.0, chip 65, board [40, 56], cap 50, sled [36, 49], shell [25, 34], roof 32, base 25, air 37, flow {'air': 0.68, 'shell': 0.25, 'cables': 0.07}
+Full load w 6.0, chip 82, board [45, 67], cap 59, sled [39, 58], shell [25, 37], roof 34, base 25, air 40, flow {'air': 0.72, 'shell': 0.22, 'cables': 0.06}

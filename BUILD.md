@@ -14,7 +14,7 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 ## Files
 - `docs/index.html`: interactive model of style A, with a height switch. `models/style-A.glb`: file for 3D Builds.
 - `print/test-print/`: print this first. `print/style-*/` and `print/shared/`: STLs, already in print orientation.
-- `case.py`: parametric source. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate. `thermal_cap.py`: snap cap temperatures.
+- `case.py`: parametric source. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate. `thermal_cap.py`: snap cap temperatures. `thermal_map.py`: temperatures for the **Heat** view.
 
 ## Dimensions (mm)
 | Item | Value | Status |

@@ -18,6 +18,7 @@ def capmask():
     for h in (3.5,61.5): m&=~(((x[:,None]-h)**2+(z-52.5)**2)<1.35**2)      # pin holes
     return m
 MASK=capmask()
+def full_mask(): return np.repeat(MASK[:,None,:],CY,1)
 X,Z=np.meshgrid(np.arange(NX)+.5,np.arange(NZ)+.5,indexing='ij')
 def patch(cx,cz,w,d): m=((abs(X-cx)<w/2)&(abs(Z-cz)<d/2)).astype(float); return m/m.sum()
 CHIP=patch(29.25,32.5,14,14); SINKS=[(CHIP,14*14,1700),(patch(44.75,32.5,10,14),140,1200),(patch(58.5,38,9,9),81,700),(patch(59.5,24,9,9),81,700)]
@@ -43,7 +44,7 @@ def rise(P,Tr,flow,U,s='A+full'):            # air temperature rise at the roof 
     for _ in range(50):
         d=(lo+hi)/2; q=1130*flow*.6*Ae*np.sqrt(2*9.81*.075*.7*d/(Tr+285))*d+U*.050*.6*d; lo,hi=(d,hi) if q<2*P else (lo,d)
     return d
-def solve(P,Tr,s,case=True):                 # returns chip, board top edge (mean), cap maximum, cap mean, cap air
+def solve(P,Tr,s,case=True,maps=False):                 # returns chip, board top edge (mean), cap maximum, cap mean, cap air
     n=NX*NZ; idc=-np.ones((CX,CY,CZ),int); full=np.repeat(MASK[:,None,:],CY,1); idc[full]=n+np.arange(full.sum()); N=n+full.sum()
     I,J,V=[],[],[]; b=np.zeros(N); dg=np.zeros(N)
     def link(i,j,g): i=np.ravel(i); j=np.ravel(j); g=np.broadcast_to(g,i.shape); I.extend((i,j)); J.extend((j,i)); V.extend((-g,-g)); np.add.at(dg,i,g); np.add.at(dg,j,g)
@@ -65,7 +66,10 @@ def solve(P,Tr,s,case=True):                 # returns chip, board top edge (mea
         zc=50.6+DZ*(np.arange(CZ)+.5); c=(idc[:,2,:]>=0)&(zc<56)[None,:]; xi,zi=np.nonzero(c); link(idc[xi,2,zi],ib[xi,zc[zi].astype(int)],DZ*1e-6/(s['gap']/.027+.5e-3/s['kp']))
     else: dg[n:]=1
     M=sp.csc_matrix((np.concatenate([*map(np.ravel,V),dg]),(np.concatenate([*map(np.ravel,I),np.arange(N)]),np.concatenate([*map(np.ravel,J),np.arange(N)]))),(N,N)); T=splu(M).solve(b)
-    B=T[:n].reshape(NX,NZ); c=T[n:]; return (B*CHIP).sum()+s['rj']*s['soc']*P, B[:65,-1].mean(), c.max(), c.mean(), top
+    B=T[:n].reshape(NX,NZ); c=T[n:]
+    if maps:                                 # fields for the viewer (thermal_map.py): board, cap by x and z, chip, air rise, heat into the cables
+        C=np.zeros((CX,CZ)); xi,_,zi=np.nonzero(full_mask()); np.add.at(C,(xi,zi),c); m=((X>67)|(Z<5)); return B,np.where(MASK,C/CY,np.nan),(B*CHIP).sum()+s['rj']*s['soc']*P,d,s['cab']*(B-air)[m].sum()/m.sum()
+    return (B*CHIP).sum()+s['rj']*s['soc']*P, B[:65,-1].mean(), c.max(), c.mean(), top
 CASES=[(P,Tr) for Tr in (25,30,35) for P in (2.5,3,4,5,6)]
 def fit(seed):                               # misfit to the measured data, in standard deviations
     s=sample(np.random.default_rng(seed)); a=bare(s); r=(solve(6.4,23,s,False)[0]-23)/6.4

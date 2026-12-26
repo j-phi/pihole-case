@@ -28,7 +28,12 @@ export function plateItems(S,plate,geo,PM){ return plate==1?[{n:'test-board',g:g
   :plate==3?[{n:'base',g:geo('base'),m:PM.base,at:[128,128],turn:1,brim:5},{n:'button',g:geo('button'),m:PM.accent,at:[200,128],rz:H},...(S.bay?[{n:'exit',g:geo('exit'),m:PM.base,at:[56,128],rz:H}]:[])]
   :[...[80,160].map(y=>({n:'sled',g:geo('sled'),m:PM.sled,at:[128,y],rx:-H})),...(S.mount=='snap'?[215,232].map(y=>({n:'cap',g:geo('cap'),m:PM.cap,at:[128,y],rx:H})):[])] }
 const variant=S=>`${S.tall?'tall':'low'}-${S.lock}${S.bay?'-'+S.depth:''}`;
-export const plateKey=(S,p)=>[0,S.lock=='slide'?'test-latch':'test','shell-'+variant(S),'base-'+variant(S)+(S.bay?'-'+S.gate:''),'sled-'+S.mount][p];
+export const plateKey=(S,p)=>[0,S.lock=='slide'?'test-latch':'test','shell-'+variant(S),'base-'+variant(S)+(S.bay?'-'+S.gate:'')+(S.button?'-cap':'-look'),'sled-'+S.mount][p];
+// print-ready file for a plate. plate_times.py makes the files with the same names
+export const plateFile=k=>'pi-case-'+[['tall','125mm'],['low','117mm'],['-short','-short-bay'],['-full','-full-bay'],['-server','-server-exit'],['-all','-everything-exit'],['-cap','-working-button'],['-look','-look-only-button']].reduce((s,[a,b])=>s.replace(a,b),k)+'.3mf';
+export const plateURL=k=>'https://raw.githubusercontent.com/j-phi/pihole-case/main/print/plates/'+plateFile(k);
+// link that starts Bambu Studio with a file: macOS and the other systems use different forms. Phones have no Bambu Studio
+export const openURL=u=>/Android|iPhone|iPad/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)?'':/Mac/.test(navigator.platform)?'bambustudioopen://'+encodeURIComponent(u):'bambustudio://open?file='+encodeURIComponent(u);
 export const hm=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h} h${m%60?` ${m%60} min`:''}`:`${m} min`};
 // parts list for the selected design
 export function partsList(S){ const d=S.tall?'style-A/':'style-A-117mm/', sfx=(S.bay?(S.depth=='short'?'-shortbay':'-bay'):'')+(S.lock=='slide'?'-slide':''), nb=S.mount=='screws'?8:0, ns=S.lock=='slide'?0:S.bay?4:2;

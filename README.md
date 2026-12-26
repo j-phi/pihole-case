@@ -93,9 +93,9 @@ The snap sled has two pins that only locate the board. Lips on the two edges opp
 | Lock | Advantages | Disadvantages |
 |---|---|---|
 | **Screws** | Strongest. | You need a screwdriver to open the case. |
-| **Slide lock** | No screws and no tools. | It opens if you push the shell back firmly. The click points can wear. |
+| **Slide lock** | No screws and no tools. Hidden rails pull the walls flush with the base. | It opens if you push the shell back firmly. The click points can wear. |
 
-The slide lock is not tested in print. Print the [latch test](BUILD.md#latch-test) before the shell and base.
+The slide lock changed after the first latch test. The new version is not tested in print. Print the [latch test](BUILD.md#latch-test) before the shell and base.
 
 | Screws to buy | Open rear | Cable bay |
 |---|---|---|
@@ -155,9 +155,9 @@ Each project has the parts and settings for the 125 mm case with the look-only b
 
 | Plate | Full cable bay | Short cable bay | Open rear |
 |---|---|---|---|
-| 1. Test print and latch test | 3 h 1 min, 51 g | 3 h 1 min, 51 g | 3 h 1 min, 51 g |
-| 2. Shell with slide lock | 10 h 48 min, 196 g | 9 h 34 min, 175 g | 6 h 52 min, 120 g |
-| 3. Base with slide lock, look-only button, and cable exit for the bay | 5 h, 86 g | 4 h 47 min, 80 g | 3 h 56 min, 63 g |
+| 1. Test print and latch test | 2 h 41 min, 43 g | 2 h 41 min, 43 g | 2 h 41 min, 43 g |
+| 2. Shell with slide lock | 10 h 57 min, 196 g | 9 h 42 min, 175 g | 6 h 56 min, 120 g |
+| 3. Base with slide lock, look-only button, and cable exit for the bay | 5 h, 85 g | 4 h 50 min, 81 g | 3 h 58 min, 63 g |
 | 4. Sleds and caps for the snap mount (default) | 1 h 21 min, 24 g | 1 h 21 min, 24 g | 1 h 21 min, 24 g |
 | 5. Sleds for screws | 1 h, 19 g | 1 h, 19 g | 1 h, 19 g |
 | 6. Sleds for push rivets | 1 h 1 min, 19 g | 1 h 1 min, 19 g | 1 h 1 min, 19 g |
@@ -166,7 +166,7 @@ Print plate 1 first. Do the [test print checks](BUILD.md#test-print) and the [la
 
 **Other printers, the 117 mm case or the screw lock:** use the STL files.
 
-1. Print [`fit-and-port-test.stl`](print/test-print/fit-and-port-test.stl). Do the [test print checks](BUILD.md#test-print). For the slide lock, also print the three `latch-test-*.stl` files and do the [latch test](BUILD.md#latch-test).
+1. Print [`fit-and-port-test.stl`](print/test-print/fit-and-port-test.stl). Do the [test print checks](BUILD.md#test-print). For the slide lock, also print the two `latch-test-*.stl` files and do the [latch test](BUILD.md#latch-test).
 2. Select a height. Do not mix shells and bases from different heights.
 
 | Height | Files | Bottom cable bends |

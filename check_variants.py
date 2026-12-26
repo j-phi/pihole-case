@@ -9,6 +9,7 @@ if len(sys.argv)<2:
     with ThreadPoolExecutor(6) as ex: R=list(ex.map(run,ALL))
     for a,r in zip(ALL,R): print(*a,'ok' if r.returncode==0 else 'FAIL\n'+r.stdout+r.stderr[-900:])
     n=sum(r.returncode!=0 for r in R); print('VARIANT FAILURES',n,'of',len(ALL)); sys.exit(n>0)
+CK=both(box(RIB_X-6,RIB_X+6,-1,5,2,20))      # the click: the tongue bends here, so contact is correct
 h,lock,bay,mt=sys.argv[1:]; gk,dp=(None,'') if bay=='open' else bay.split('-'); bad=0
 def rep(l,v,lim=.02):
     global bad
@@ -19,7 +20,7 @@ if gk: d['gate']=gate(gk)
 B=[board(y) for y in YP]; hard=[('pcb','metal','dark','chips','sinks','reserve','tails')]
 for n in ('shell','base')+(('gate',) if gk else ()): rep('loose pieces '+n,len(d[n].decompose())-1)
 for a,b in itertools.combinations(d,2):
-    if 'screw' not in a+b and not (a.startswith('rivet') and b.startswith('rivet')): rep(f'{a} x {b}',(d[a]^d[b]).volume())
+    if 'screw' not in a+b and not (a.startswith('rivet') and b.startswith('rivet')): rep(f'{a} x {b}',((d[a]^d[b])-CK if {a,b}=={'shell','base'} and lock=='slide' else d[a]^d[b]).volume())
 for i in (0,1):
     pl=plugs(YP[i])
     if dp=='short': pl={k:v^box(-50,112,-50,200,-50,200) for k,v in pl.items() if k[:3]!='usb' or k=='usbc'}      # slim Ethernet plug, no USB
@@ -37,10 +38,17 @@ for name,mv,st in (('working button',U([d['shell'],d['switch'],d['accent-button-
     for z in (0,.3,1,2,4,6,8,10,12,16,20,28,40,56,64,72,80,88,96,104,112,120): rep(f'{name}: shell {z} up',(mv.translate((dx,0,z+(.01 if z==0 else 0)))^st).volume())
     if dx:
         for x in np.arange(0,SLIDE+.01,.25):
-            o=mv.translate((float(x),0,.01))^st; clicks=U([box(RIB_X-6,RIB_X+6,-1,3,2,20),box(RIB_X-6,RIB_X+6,YIN-3,YIN+1,2,20)]); w=(o^clicks)
-            rep(f'{name}: slide {x}',(o-clicks).volume())
-            if x in(0,SLIDE): rep(f'click free at {x}',w.volume())
+            o=mv.translate((float(x),0,.01))^st; w=o^CK
+            rep(f'{name}: slide {x}',(o-CK).volume())
+            if x==SLIDE: rep('click free when lowered',w.volume())
+            if x==0:      # locked: the tongue stays bent a little and holds the shell forward
+                f=(mv.translate((0,0,.01))^st^CK).volume(); g=(mv.translate((HOLD/OPEN+.02,0,0))^st^CK).volume(); bad+=not 0<f<g
         if name[0]=='w':
+            side=d['shell']^(box(5,X1,-5,9,2,9))      # wedge rails: play of the near wall, and the funnel for a wall that is too far out
+            side-=CK; play=lambda x,q: next((float(v) for v in np.arange(0,.6,.01) if (side.translate((x,q*v,.01))^d['base']).volume()>.01),9.)
+            o0,o1,i0=play(0,-1),play(SLIDE,-1),play(0,1); print(f'  wall play: out {o0:.2f} locked, out {o1:.2f} lowered, in {i0:.2f}'); bad+=o0>.06 or not .2<o1<.4 or i0>.25
+            for a in rail_x():
+                tip=(d['base']^box(a+.1,a+RAIL_L-.1,-2,2,7.6,9)).bounding_box()[1]; mouth=(d['shell']^box(a+.1,a+RAIL_L-.1,.1,4,3,3.32)).bounding_box()[1]; print(f'  rail at {a}: catches a wall {mouth-tip:.1f} mm out'); bad+=mouth-tip<2
             pk=max((mv.translate((float(x),0,.01))^st^box(RIB_X-6,RIB_X+6,-1,3,2,20)).bounding_box()[4]-0 if (mv.translate((float(x),0,.01))^st^box(RIB_X-6,RIB_X+6,-1,3,2,20)).volume()>1e-4 else 0 for x in np.arange(.5,1.6,.1)); print('  click contact seen' if pk else '  NO CLICK'); bad+=not pk
             up=(mv.translate((0,0,.8))^st).volume(); print(f'  lift .8 mm when locked: hooks hold, contact {up:.1f} mm3'); bad+=up<5
             up=(mv.translate((-.8,0,0))^st).volume(); print(f'  push .8 mm too far: stops hold, contact {up:.1f} mm3'); bad+=up<1

@@ -53,7 +53,7 @@ t=trimesh.load('print/test-print/fit-and-port-test.stl').split(only_watertight=F
 board,gauge=sorted(t,key=lambda m:-m.extents[0])
 def part(m): m=m.copy(); b=m.bounds; m.apply_translation([-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2,-b[0][2]]); return m
 T='print/test-print/latch-test-'
-LATCH=lambda y: [obj('latch-base',load(T+'base.stl'),[(80,y)]),obj('latch-clip-1',load(T+'clip-1.stl'),[(128,y)]),obj('latch-clip-2-firm',load(T+'clip-2.stl'),[(176,y)])]
+LATCH=lambda y: [obj('latch-base',load(T+'base.stl'),[(90,y)]),obj('latch-clip',load(T+'clip.stl'),[(166,y)])]
 plates=[
   plate('1 Test print first',obj('test-plate',part(board),[(128,160)]),obj('groove-gauge',part(gauge),[(150,210)]),*LATCH(58)),
   plate('2 Shell with slide lock',obj('shell',load(A+'shell'+SFX+'.stl',90),[(128,128)])),

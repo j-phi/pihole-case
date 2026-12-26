@@ -61,12 +61,28 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 ## Slide lock
 - Hooks on the base go over ledges on the shell. There are 4 on each side with the open rear, 6 with the short bay, and 7 with the full bay. The faces are at 45 degrees, so they print without supports.
 - Put the shell down 3.5 mm (`SLIDE`) to the rear of its final position. Push it forward. Each hook has a stop at its front end.
-- One spring tongue on each side clicks over a rib on the shell. To open the case, push the shell back until the tongues release it. Then lift it.
-- Each tongue is horizontal and starts at the second hook. It bends along the print layers, not across them. Calculated strain: about 0.9 %. The first version was a vertical fin with 1.5 % or more across the layers.
+- Two or more hidden wedge rails on each side pull the walls in. See [Wedge rails](#wedge-rails).
+- One spring tongue on each side clicks over a ridge on the shell. To open the case, push the shell back until the tongues release it. Then lift it.
+- The ridge has a long ramp to close and a steep ramp to open. Thus the case is easier to close than to open.
+- In the locked position, each tongue stays bent by 0.15 mm. It pushes the shell forward against its stops, so the shell does not rattle.
+- Each tongue is horizontal and starts at the second hook. It bends along the print layers, not across them. Calculated strain: about 0.9 %.
 - A slot in the base plate goes around each tongue, so the tongue does not stick to the plate.
-- Calculated click force: about 10 N in total to lock or open the case. The shell wall bends more easily than the tongue (8 N/mm and 11 N/mm), so it makes the click softer. Friction can change this value by about a third.
-- The click force is not tested. Do the [latch test](#latch-test) first. To change the force, change `CLICK_H` in `case.py`. A height of 1.6 mm gives about 18 N.
+- Calculated force: about 15 N to close and 25 N to open. Friction can change these values by about a third.
+- The new rails and click are not tested in print. Do the [latch test](#latch-test) first. To change the force, change `CLICK` in `case.py`. This is the distance that each tongue bends. Then print the shell and base again.
 - Do not lift the case by the shell until you test the lock with your print.
+
+### Wedge rails
+![Section through a wedge rail, and the rail from above in the lowered and locked positions](docs/img/wedge-rail.png)
+
+The first latch test showed that the walls stood out from the base by about 1 mm. The 45 degree hooks push the walls out, and no part pulled them in.
+
+Now each side has ribs on the base that go into grooves in the bottom edge of the wall. You cannot see them from the outside.
+1. When you lower the shell, the chamfers catch a wall that is up to 2.7 mm too far out.
+2. When you push the shell forward, the wedge faces pull the wall in. The wall can move out by 0.28 mm before the slide, and by 0.04 mm after it.
+
+The rails also hold the wall when it goes over the click. The wall at the click is about 16 times stiffer than without the rails, so the tongue bends and not the wall.
+
+If the rails are too tight on your printer, increase `SNUG` in `case.py`. If the walls are not flush, decrease it. These values are calculated from the model. Your print can be different by 0.1 to 0.2 mm.
 
 ## Base strength and details
 The base prints flat, so the tall parts are weakest between layers at the plate. These parts have more material there:
@@ -149,26 +165,20 @@ ASSUMED: switch travel of about 2.3 mm. Measure it before you print the cap.
 8. Measure the heat sinks from the board surface. Set `SINK_H` if the height is more than 8 mm.
 
 ## Latch test
-The latch test is on plate 1 of each Bambu Studio project. This test shows how the slide lock feels before you print the shell and base. The parts are slices of the case, with the same hooks and tongues. The clips have 42 mm walls, so that they bend as much as the walls of the full shell.
+The latch test is on plate 1 of each Bambu Studio project. This test shows how the slide lock feels before you print the shell and base. The two parts are slices of the case, with the same hooks, wedge rails and tongues. The clip has 42 mm walls.
 
-Open [`latch-test.3mf`](print/test-print/latch-test.3mf) in Bambu Studio to print it alone, or print the three `latch-test-*.stl` files. Print time: about 2 h 23 min, 38 g. Use the same PCTG as for the case.
-
-| Part | Mark | Ridge | Calculated force |
-|---|---|---|---|
-| Base | Arrow to the front | | |
-| Clip 1, the current design | One notch at the front edge | 1.2 mm | 10 N |
-| Clip 2, firmer | Two notches at the front edge | 1.6 mm | 18 N |
+If you did the fit test before, print only the latch test. Open [`latch-test.3mf`](print/test-print/latch-test.3mf) in Bambu Studio, or print the two `latch-test-*.stl` files. Print time: about 2 h 3 min, 30 g. Use the same PCTG as for the case.
 
 1. Put the base on a table with the hooks up.
-2. Hold clip 1 with its walls down and its notch at the arrow end of the base.
-3. Lower the clip 3.5 mm behind its final position, until its walls touch the base.
-4. Push the clip in the direction of the arrow until it clicks.
-5. Lift the clip. The hooks must hold it.
-6. Push the clip back. It must click again and come off.
-7. Do steps 4 to 6 twenty times. The click must stay the same.
-8. Do the test again with clip 2.
+2. Hold the clip with its walls down. Make sure that the two arrows point in the same direction.
+3. Lower the clip 3.5 mm behind its final position, until its walls touch the base. The rails must guide the walls in.
+4. Push the clip in the direction of the arrows until it clicks.
+5. Look at the outer faces. The walls must be flush with the base.
+6. Lift the clip. The hooks must hold it.
+7. Push the clip back. It must release and come off.
+8. Do steps 3 to 7 twenty times. The click must stay the same.
 
-If clip 2 is better, set `CLICK_H=1.6` in `case.py`. Then make the files again and print the shell. Only the shell changes.
+Print the shell and base only after this test is good. The first version of the shell does not fit the new base.
 
 ## Assembly
 1. Attach each board to its sled. See [the three mounts](README.md#assemble).

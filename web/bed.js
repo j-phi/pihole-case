@@ -23,7 +23,7 @@ export function makeBed(){ const G=new THREE.Group(); G.visible=false;
   return {G,parts,show} }
 const H=Math.PI/2;
 // what is on each plate. geo(name) gives the geometry of a part
-export function plateItems(S,plate,geo,PM){ return plate==1?[{n:'test-board',g:geo('test-board'),m:PM.base,at:[128,160]},{n:'test-gauge',g:geo('test-gauge'),m:PM.base,at:[150,210]},...(S.lock=='slide'?[0,1,2].map(i=>({n:'test-latch'+i,g:geo('test-latch'+i),m:i?PM.shell:PM.base,at:[80+48*i,58]})):[])]
+export function plateItems(S,plate,geo,PM){ return plate==1?[{n:'test-board',g:geo('test-board'),m:PM.base,at:[128,160]},{n:'test-gauge',g:geo('test-gauge'),m:PM.base,at:[150,210]},...(S.lock=='slide'?[0,1].map(i=>({n:'test-latch'+i,g:geo('test-latch'+i),m:i?PM.shell:PM.base,at:[90+76*i,58]})):[])]
   :plate==2?[{n:'shell',g:geo('shell'),m:PM.shell,at:[128,128],rx:Math.PI,turn:1}]
   :plate==3?[{n:'base',g:geo('base'),m:PM.base,at:[128,128],turn:1,brim:5},{n:'button',g:geo('button'),m:PM.accent,at:[200,128],rz:H},...(S.bay?[{n:'exit',g:geo('exit'),m:PM.base,at:[56,128],rz:H}]:[])]
   :[...[80,160].map(y=>({n:'sled',g:geo('sled'),m:PM.sled,at:[128,y],rx:-H})),...(S.mount=='snap'?[215,232].map(y=>({n:'cap',g:geo('cap'),m:PM.cap,at:[128,y],rx:H})):[])] }
@@ -32,7 +32,7 @@ export const plateKey=(S,p)=>[0,S.lock=='slide'?'test-latch':'test','shell-'+var
 export const hm=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h} h${m%60?` ${m%60} min`:''}`:`${m} min`};
 // parts list for the selected design
 export function partsList(S){ const d=S.tall?'style-A/':'style-A-117mm/', sfx=(S.bay?(S.depth=='short'?'-shortbay':'-bay'):'')+(S.lock=='slide'?'-slide':''), nb=S.mount=='screws'?8:0, ns=S.lock=='slide'?0:S.bay?4:2;
-  const print=[['Test print',1,'test-print/fit-and-port-test.stl','base',1],...(S.lock=='slide'?[['Latch test, base',1,'test-print/latch-test-base.stl','base',1],['Latch test, clip 1',1,'test-print/latch-test-clip-1.stl','shell',1],['Latch test, clip 2',1,'test-print/latch-test-clip-2.stl','shell',1]]:[]),['Shell',1,d+`shell${sfx}.stl`,'shell',2],['Base',1,d+`base${sfx}.stl`,'base',3],
+  const print=[['Test print',1,'test-print/fit-and-port-test.stl','base',1],...(S.lock=='slide'?[['Latch test, base',1,'test-print/latch-test-base.stl','base',1],['Latch test, clip',1,'test-print/latch-test-clip.stl','shell',1]]:[]),['Shell',1,d+`shell${sfx}.stl`,'shell',2],['Base',1,d+`base${sfx}.stl`,'base',3],
     ...(S.bay?[['Cable exit',1,`shared/cable-exit-${S.gate=='all'?'everything':'server'}.stl`,'base',3]]:[]), [S.button?'Button cap':'Look-only button',1,d+`accent-button-${S.button?'cap':'look-only'}.stl`,'accent',3], ['Sled',2,`shared/sled-${S.mount}-2x.stl`,'sled',4], ...(S.mount=='snap'?[['Board cap',2,'shared/cap-for-snap-sled-2x.stl','cap',4]]:[])]
     .map(([n,q,f,fil,plate])=>({n,q,f:f.split('/').pop(),url:RAW+f,fil,plate}));
   const buy=[['Raspberry Pi 4 Model B',2],['Heat sink sets, 8 mm high or less',2],...(nb+ns?[['M2.5 × 8 mm machine screws, flat underside, head 5 mm or less',nb+ns]]:[]),...(S.mount=='rivets'?[['Essentra SR-2655 nylon snap rivets',8]]:[]),

@@ -156,19 +156,38 @@ def slide_base():     # hooks with 45 degree faces, a front stop on each, and on
     for a in hook_x():
         p+=[box(a-1.6,a+3.2,3,6,0,11.6),box(a-1.6,a,.35,3.1,0,11.6),yz([(.35,9),(3.1,6.25),(3.1,11.6),(.35,11.6)],a-1.6,a+3.2)]
     x=RIB_X+.7
-    if REFINE:        # spring along the layers: a tongue from the second hook, free of the plate (see click_slot)
-        p+=[box(SPR_X-1.6,RIB_X+4.5,3,4.6,0,18),poly([(SPR_X-1.6,3),(SPR_X+1.4,3),(SPR_X+1.4,4.6),(SPR_X+.2,5.7),(SPR_X-1.6,5.7)]).extrude(18),poly([(x-2.3,3.1),(x,.65),(x+2.3,3.1)]).extrude(18)]
+    if REFINE:        # spring along the layers: a tongue from the second hook, free of the plate (see click_slot). The rails hold the walls, so the tongue does all the bending
+        p+=[rail(r) for r in rail_x()]
+        p+=[box(SPR_X-1.6,RIB_X+4.8,3,3+TONGUE,0,18),poly([(SPR_X-1.6,3),(SPR_X+1.4,3),(SPR_X+1.4,4.6),(SPR_X+.2,5.7),(SPR_X-1.6,5.7)]).extrude(18),poly([(TIP-TF-2.45/OPEN,3.1),(TIP-TF,.65),(TIP+TF,.65),(TIP+TF+2.45/SHUT,3.1)]).extrude(18)]
         return both(U(p))
     p+=[box(RIB_X-5,RIB_X+5,2.4,4,0,18),poly([(x-1.8,2.5),(x,.65),(x+1.8,2.5)]).extrude(11).translate((0,0,7))]
     return both(U(p))
 SPR_X=25.6                                                     # root of the click spring
-def click_slot(): return both(box(SPR_X+.4,RIB_X+5.6,-.3,5.8,-1,ZF+.01))
-CLICK_H=1.2                                                    # height of the ridge that the tongue clicks over
+def click_slot(): return both(box(SPR_X+.4,RIB_X+5.9,-.3,5.8,-1,ZF+.01))
+# click: a long ramp to close, a steep ramp to open. The tongue stays bent by HOLD in the locked position, and that pushes the shell against its front stops
+CLICK, HOLD, SHUT, OPEN, TF, TONGUE = .8, .15, .7, 1.1, .15, 1.4      # overlap at the peak, overlap when locked, ramp slopes, half width of the flat tips, tongue thickness
+CLICK_H = .65+CLICK                                            # height of the ridge on the shell
+TIP = RIB_X+2*TF+(CLICK-HOLD)/OPEN                             # position of the tooth on the tongue
+# wedge rails: a rib on the base goes into a groove in the bottom edge of the shell wall. The inner faces are at a small angle, so the slide pulls the wall in until it is flush
+RAIL_L, WEDGE, SNUG = 7.2, .07, .03                            # length, slope along X (0.25 mm in one slide), gap when locked
+def rail_x(): return [9.4,57.4]+{'':[],'short':[87.4,109],'full':[103.4,135.4]}[BAY]
+def rail(a):          # chamfered top: catches a wall that is up to 2.4 mm too far out
+    e,f=a+RAIL_L,lambda x: .6-WEDGE*(x-a); q=lambda x: [(x,-1.55,2.9),(x,f(x),2.9),(x,f(x),6.5),(x,f(x)-1.15,7.65),(x,-1.2,7.65),(x,-1.55,7.3)]
+    return M.hull_points(np.array(q(a)+q(e)))
+def rail_shell(a):    # returns the part to add and the groove to cut
+    e,f=a+RAIL_L,lambda x: .6+SNUG-WEDGE*(x-a)
+    add=yz([(-.5,3.3),(1.7,3.3),(2.6,4.2),(2.6,8),(0,10.6),(-.5,10.6)],a,e)
+    q=lambda x: [(x,-1.75,2),(x,f(x)+1.3+1.0,2),(x,f(x)+1.3,3.3),(x,f(x),4.9),(x,f(x),8),(x,-1.75,8)]
+    o=lambda x0,x1,g: M.hull_points(np.array([(x,y,z) for x in (x0,x1) for y,z in ((-1.75,2),(g(x),2),(g(x),8),(-1.75,8))]))
+    cut=o(a-SLIDE-.4,a+.01,lambda x:.9)+o(a,e,f)+M.hull_points(np.array([(x,y,z) for x in (a-.01,e+.01) for y,z in ((-1.75,2),(f(x)+1.3,2),(f(x)+1.3,3.3),(f(x),4.9),(-1.75,4.9))]))+o(e-.01,e+.4,lambda x:.9)
+    return add,cut
 def slide_shell(ch=None):
     ch=ch or CLICK_H
     p=[yz([(-.5,3.3),(2.7,3.3),(2.7,6.3),(0,9),(-.5,9)],a+.1,a+3.2) for a in hook_x()]
-    p.append(poly([(RIB_X-ch,-.05),(RIB_X+ch,-.05),(RIB_X,ch)]).extrude(16).translate((0,0,3.3)))
+    p.append(poly([(RIB_X-TF-(ch+.05)/SHUT,-.05),(RIB_X+TF+(ch+.05)/OPEN,-.05),(RIB_X+TF,ch),(RIB_X-TF,ch)]).extrude(16).translate((0,0,3.3)))
+    p+=[rail_shell(a)[0] for a in rail_x()]
     return both(U(p))
+def slide_cut(): return both(U([rail_shell(a)[1] for a in rail_x()]))
 def bay_base():       # guides, strap fin, and the two grooved posts that hold the gate
     g=XR-6.7; p=[]; a,tx={'short':(106,108),'full':(126,113)}[BAY]
     fin=box(a,a+18,34.5,37.3,0,62)+onX(poly([(33.4,2.9),(38.6,2.9),(37.4,4.4),(34.6,4.4)]),a,a+18)
@@ -252,7 +271,7 @@ def shell(style,vents):
     if not BAY and LOCK=='screws': s+=box(X1+.05,87.2,YP[0]+3.8,YP[1]-20.3,1,ZF+1)       # rear tongue
     for x in shell_screws(): s-=cylY(x,SZ,-20,YIN+20,SCREW_CLR)+cylY(x,SZ,-20,-1.5,5.8)+cylY(x,SZ,YIN+1.5,YIN+20,5.8)
     if LOCK=='slide':
-        s+=slide_shell()
+        s=s+slide_shell()-slide_cut()
         for yp in YP:   # relief in the front wall: the front posts pass here before the shell slides forward
             z=64+DZ+2.4; s-=onY(poly([(X0+.1,2),(X0+.1,z),(X0,z),(X0-1.4,z-1.4),(X0-1.4,2)]),yp+3.3,yp+12.5)
     return s
@@ -378,18 +397,13 @@ def coupon():
 def groove_gauge():
     w=SLED_T+2*FIT
     return box(0,8,0,w+4.8,0,15)-box(2.4,9,2.4,2.4+w,-1,16)
-CLIPS=(CLICK_H,1.6)       # ridge heights of the two clips in the latch test
-def latch_test(sh):       # slice of the slide lock at the click point. sh = shell with the slide lock. Returns the base and one clip for each ridge height
-    x0,x1,H=17.7,57.3,42  # with 42 mm walls the clip bends as much as the wall of the full shell (FE: 8 N/mm for both)
-    cut=box(x0,x1,-20,YIN+20,-5,60)
-    b=box(x0,x1,-3,YIN+3,0,ZF)-click_slot()-box(26,49,16,YIN-16,-1,ZF+1)+(slide_base()^cut)
-    b-=poly([(x0+1.5,YIN/2),(x0+5.5,YIN/2-4),(x0+5.5,YIN/2+4)]).extrude(2).translate((0,0,ZF-.6))      # arrow to the front
-    c=[]
-    for i,ch in enumerate(CLIPS):
-        m=(sh^box(x0,x1,-20,YIN+20,ZF,H))+(slide_shell(ch)^cut)+box(x0,x1,-3,YIN+3,H,H+3)
-        for j in range(i+1): m-=box(x0-1,x0+2,YIN/2-1+6*j-3*i,YIN/2+1+6*j-3*i,H-1,H+4)                    # notches: one = clip 1, two = clip 2
-        c.append(m)
-    return b,c
+def latch_test(sh):       # slice of the slide lock with two hooks, the click and two wedge rails on each side. sh = shell with the slide lock. Returns the base and the clip
+    x0,x1,H=5.4,68,42     # with 42 mm walls the clip bends as much as the wall of the full shell
+    cut=box(x0,x1,-20,YIN+20,-5,60); win=lambda z0,z1: box(x0+12,x1-9,15,YIN-15,z0,z1)
+    arrow=lambda z: (poly([(x0+1.5,YIN/2),(x0+7,YIN/2-5.5),(x0+7,YIN/2+5.5)])).extrude(2).translate((0,0,z))      # both arrows point to the front
+    b=box(x0,x1,-3,YIN+3,0,ZF)-click_slot()-win(-1,ZF+1)+(slide_base()^cut)-arrow(ZF-.6)
+    m=(sh^box(x0,x1,-20,YIN+20,ZF,H))+box(x0,x1,-3,YIN+3,H,H+3)-win(H-1,H+4)-arrow(H+2.4)
+    return b,m
 # ---------------- export ----------------
 def tm(m):
     q=m.to_mesh(); return trimesh.Trimesh(q.vert_properties[:,:3],q.tri_verts,process=False)
@@ -474,12 +488,12 @@ if __name__=='__main__':
     for (h,lk,bay),m in old_bases().items(): hull[('tall' if h=='A' else 'low')+'-'+lk+('-'+bay if bay else '')]['base0']=pk(m)
     AREA.clear(); AREA.update(keep)
     set_variant('slide','full'); lb,lc=latch_test(combos['A','slide','full']['shell']); set_variant()
-    json.dump(dict(parts=g,mount=mt,hull=hull,gate={k:pk(m) for k,m in gates.items()},test=dict(board=pk(onbed(coupon())),gauge=pk(onbed(groove_gauge())),latch0=pk(onbed(lb)),**{f'latch{i+1}':pk(onbed(m.rotate((180,0,0)))) for i,m in enumerate(lc)})),open('web/geom.json','w'))
+    json.dump(dict(parts=g,mount=mt,hull=hull,gate={k:pk(m) for k,m in gates.items()},test=dict(board=pk(onbed(coupon())),gauge=pk(onbed(groove_gauge())),latch0=pk(onbed(lb)),latch1=pk(onbed(lc.rotate((180,0,0)))))),open('web/geom.json','w'))
     os.makedirs('print/test-print',exist_ok=True)
     tp=onbed(coupon())+onbed(groove_gauge()).translate((25,42,0))
     tm(tp).export('print/test-print/fit-and-port-test.stl')
     tm(onbed(lb)).export('print/test-print/latch-test-base.stl')
-    for i,m in enumerate(lc): tm(onbed(m.rotate((180,0,0)))).export(f'print/test-print/latch-test-clip-{i+1}.stl')
+    tm(onbed(lc.rotate((180,0,0)))).export('print/test-print/latch-test-clip.stl')
     json.dump(AREA,open('models/vent_area_mm2.json','w'))
     for k,parts in allp.items():
         for n,m,c in parts:

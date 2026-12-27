@@ -24,3 +24,4 @@ pdf.py
 
 # design mockups, not for the public site
 docs/mockups/
+build/

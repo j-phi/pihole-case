@@ -7,7 +7,7 @@ if len(sys.argv)<2:      # run every combination at the same time
     n=0
     for p in P: o=p.communicate()[0]; print(o,end=''); n+=p.returncode!=0
     print('cable problems in',n,'of',len(P),'combinations'); sys.exit(n>0)
-hgt,bay,lock=sys.argv[1:]; gk,dp=('','') if bay=='open' else bay.split('-'); bay=gk; key=hgt+gk+('-short' if dp=='short' else ''); sty='A' if hgt=='tall' else 'A-117mm'
+hgt,bay,lock=sys.argv[1:]; gk,dp=('','') if bay=='open' else bay.split('-'); bay=gk; key=hgt+gk+('-short' if dp=='short' else '')+os.environ.get('ROUTES',''); sty='A' if hgt=='tall' else 'A-117mm'
 J=json.load(open('web/routes.json')); bad=0
 # server gate: two extra cables of one kind fit, so check each kind on its own
 SETS=[None] if bay!='server' else [('usbc','eth',x) for x in ('hdmi0','hdmi1','audio')]

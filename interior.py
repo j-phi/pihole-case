@@ -1,18 +1,21 @@
-"""Mock-up only: the corner lock. The cover drops in 3.5 mm in front of its final position, then a push to the rear locks it.
-Full cable bay, 125 mm. Nothing here changes the print files. Run from the repository: STYLE=soft .venv/bin/python design/mockups/corner_lock.py
+"""The four new interiors with the corner lock. The cover drops in 3.5 mm in front of its final position, then a push to the rear locks it.
+Not used by case.py: "original" is the first interior. Set the variant with the environment, then run it to check that variant:
+STYLE=soft HEIGHT=tall REAR=full LOCK=slide .venv/bin/python interior.py      (HEIGHT tall|low, REAR open|short|full, LOCK slide|screws)
 
 STYLE changes only the look. The lock, the guides, the slots and the sled grooves are the same in all of them:
 soft       pill shapes, round tops, curved feet
 aqueduct   the soft shapes with rows of equal arches, in line with the vents
-bridge     swept supports with vertical hangers, a portal tower for the straps, humped lane dividers
-brutalist  flat faces, cut corners, sloped feet, shadow lines at the heights of the windows"""
+bridge     swept supports with vertical hangers, humped lane dividers
+brutalist  flat faces, cut corners, sloped feet, shadow lines at the heights of the windows
+LOCK=screws uses the original screw cover: no hooks, but guide posts at the front, a lip and screw bosses."""
 import sys, os, json, base64, inspect
 sys.dont_write_bytecode=True; sys.path.insert(0,os.getcwd())
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import case; from case import *
 import ties as T
 from manifold3d import JoinType
-OUT=os.environ.get('OUT','/tmp/lk'); STYLE=os.environ.get('STYLE','soft'); HARD=STYLE=='brutalist'; S=SLIDE; E0=M()
+OUT=os.environ.get('OUT','/tmp/lk'); STYLE=os.environ.get('STYLE','soft'); HARD=STYLE=='brutalist'; E0=M()
+HEIGHT,REAR,LK=[os.environ.get(k,d) for k,d in (('HEIGHT','tall'),('REAR','full'),('LOCK','slide'))]; assert HEIGHT in('tall','low') and REAR in('open','short','full') and LK in LOCKS
+SL=LK=='slide'; S=SLIDE if SL else 0; BY='' if REAR=='open' else REAR; HK_='A' if HEIGHT=='tall' else 'A-117mm'; NAME=f'{STYLE}-{HEIGHT}-{LK}-{REAR}'
 COLUMN=bool(os.environ.get('COLUMN'))      # the old strap column. Not needed: the guides hold the cable ties
 SRC={}
 def redo(f,*ps):      # a changed copy of a function in case.py
@@ -34,7 +37,13 @@ def corbel(yp,q,zb):      # the lip grows out of the tower in one arc, never fla
     return yz([(yp-.2,zb-9.2),(q,zb-9.2)]+[(q-u,zb-9.1+v) for u,v in arc(q-yp+.2)],82,88)+onY(poly([(88,zb-9.2),(88,zb-9.1+arc(2.4)[-1][1])]+[(85.6+u,zb-9.1+v) for u,v in arc(2.4)[::-1]]+[(85.6,zb-9.2)]),yp-1,q)
 case.corbel=corbel
 redo('chassis',('r-=yz([(yp-1,zb-9.1),(q,zb-9.1),(q,zb-7),(yp-1,zb-1)],82,88)+onY(poly([(85.8,zb-9.1),(88,zb-9.1),(88,zb-4),(85.8,zb-6.2)]),yp-1,q)','r-=corbel(yp,q,zb)'))
-set_variant('slide','full'); set_raise('A'); RI,XR=case.X1,case.XR; G=XR-10.0; TOP=64+case.DZ
+redo('chassis',("fx=-8.4 if sl else -9","fx=-8.4"),("lip^=box(X1-2.5,X1+1,4,YIN-4,-1,20)","lip=M()"),("b+=lip","b+=lip_soft(lip)"),("b+=both(box(x-5,x+5,.25,10,0,SZ+5))","pass"),("b-=both(cylY(x,SZ,-1,9,SCREW_PILOT))","pass"),
+     ("elif sl: b+=box(85.5,XR,YP[0]+2.9,YP[1]-19.3,0,ZB+56.7)","elif sl: pass"),("if REFINE: b-=click_slot()","b-=click_slot()"))
+# open rear with the slide lock: the rear wall behind the towers is on the base (rear_wall). The recess for the front posts goes away, because the cover now moves away from them
+redo('shell',("YP[1]+2.6,-1,ZB+57)\n    else","YIN,-1,REAR_Z+.3+DZ)\n    else"),("s-=onY(poly([(X0+.1,2)","_=onY(poly([(X0+.1,2)"))
+redo('close_marks',("'close' if","'push' if"),("else 'close2'","else 'push2'"))
+case.REAR_Z=107.7      # top of the rear wall on the base, above the sleds
+set_variant(LK,BY); set_raise(HK_); RI,XR=case.X1,case.XR; G=XR-10.0; TOP=64+case.DZ
 rect=lambda x0,x1,y0,y1: [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
 cs=lambda p: CS([[tuple(map(float,q)) for q in p]]); one=lambda c: c.to_polygons()[0]
 # ---------------- the shared shape
@@ -74,9 +83,9 @@ def post(x,H):
     p=loft([(0,at(plan_post(),c,PY))]+[(z,at(q,c,PY)) for z,q in dome(PL,PR,H-11,H,2.6,.8)])
     if HARD: p=p^loft([(z,at(plan_post(),c,PY)) for z in (0,H)])
     if HARD: p-=U([ring(at(plan_post(),c,PY),z) for z in shadow(12,H-11.5)])
-    return p-box(x-.1,x+3.25,-1,3.0,2.99,6.3)-yz(HK,x-.1,x+3.25)
+    return p-box(x-.1,x+3.25,-1,3.0,2.99,6.3)-yz(HK,x-.1,x+3.25) if SL else p
 JAMB=rounded([(P0+2.5,2.6),(P1,2.6),(P1,7.2),(G-1.7,7.2),(P0+2.5,4.6)],1.0)      # holds the cable exit, ends level with its top
-jamb=soften(loft([(0,JAMB),(26.7,JAMB),(27.5,one(cs(JAMB).offset(-.6,JoinType.Miter)))])-box(G-.1,G+2.4,5,8,2.99,60),.4)-box(P0-.1,P0+3.25,-1,3.0,2.99,6.3)-yz(HK,P0-.1,P0+3.25)      # same space for the hook as in the post
+jamb=soften(loft([(0,JAMB),(26.7,JAMB),(27.5,one(cs(JAMB).offset(-.6,JoinType.Miter)))])-box(G-.1,G+2.4,5,8,2.99,60),.4)-(box(P0-.1,P0+3.25,-1,3.0,2.99,6.3)+yz(HK,P0-.1,P0+3.25) if SL else E0)      # same space for the hook as in the post
 def ledge(x): return yz(LG,x+.1,x+3.2)
 # ---------------- click: the proven spring, turned round, two vent columns to the front so that it is clear of the sled fins
 C=RIB_X-13.2; TT,CH=1.63,11.6; turn=lambda m: m.translate((-RIB_X,0,0)).mirror((1,0,0)).translate((C,0,0))      # lower and thicker than now: same force
@@ -87,9 +96,9 @@ def click_s(): return turn(poly([(RIB_X-TF-(CLICK_H+.05)/SHUT,-.05),(RIB_X+TF+(C
 case.click_slot=lambda: both(turn(cs(rounded(rect(SPR_X+.4,RIB_X+5.9,-.3,5.8),1.1)).extrude(ZF+1.01).translate((0,0,-1))))
 # ---------------- ribs: they keep the side walls straight
 MX=92.0      # hook on the long side: the first place behind the sled supports, because the SECONDARY support is in the way at the middle
-def side_hook():      # a low block with the same pocket as the corner posts
+def side_hook(MX=MX):      # a low block with the same pocket as the corner posts
     c=MX+PL/2; p=loft([(0,at(pill(PL,PR),c,PY))]+[(z,at(q,c,PY)) for z,q in dome(PL,PR,10.5,14.5,PL-3.4,.9)]); return p-box(MX-.1,MX+3.25,-1,3.0,2.99,6.3)-yz(HK,MX-.1,MX+3.25)
-RIBS=((SR+1.1,MX-S-3.7),(MX+PL+S+1,P0-6))      # not in front of the spring: the front wall keeps that corner straight
+RIBS=((SR+1.1,MX-S-3.7),(MX+PL+S+1,P0-6)) if BY else ((SR+1.1,P0-S-3.7),)      # not in front of the spring: the front wall keeps that corner straight
 def rib(a,b): return soften(M.hull_points(np.array([(x,y,z) for x in (a,b) for y,z in ((-1.55,2.9),(.6,2.9),(.6,6.5),(-.55,7.65),(-1.2,7.65),(-1.55,7.3))]))^loft([(z,at(pill(b-a,1.075),(a+b)/2,-.475)) for z in (0,20)]),.5)
 def pad(a,b): return yz([(-.5,3.3),(1.7,3.3),(2.6,4.2),(2.6,6.8),(0,9.4),(-.5,9.4)],a,b)
 def groove(a,b): return yz([(-1.75,2),(2.9,2),(2.0,3.3),(.7,4.9),(.7,7.0),(-.4,8.0),(-1.75,8)],a,b)
@@ -98,8 +107,8 @@ G0=[y+PCB_T+STANDOFF-FIT for y in YP]; G1=[y+PCB_T+STANDOFF+SLED_T+FIT for y in 
 BEND=0 if HARD else .75 if STYLE=='bridge' else .6      # sweep of the sloped edge: 0 = straight
 def toe(rear,z):      # x of the sloped edge
     a,b,H=(45,72,TOP+40) if rear else (14,-2,TOP); t=min(1,max(0,z/H)); return a+(b-a)*((1-BEND)*t+BEND*(1-(1-t)**2))
-def fin_plan(g,rear,z):      # a full round edge at the toe, square where it joins the tower
-    x=toe(rear,z); y=g+1.2; back=85.6 if rear else F0; sg=1 if rear else -1
+def fin_plan(g,rear,z,end=0):      # a full round edge at the toe, square where it joins the tower
+    x=toe(rear,z); y=g+1.2; back=85.6-end if rear else F0+end; sg=1 if rear else -1
     if HARD: e=[(x+sg*.7,g),(x,g+.7),(x,g+1.7),(x+sg*.7,g+2.4)]
     else: e=[(x+sg*1.2-sg*1.2*math.cos(a),y+1.2*math.sin(a)) for a in np.linspace(-np.pi/2,np.pi/2,17)]
     return one(cs((e+[(back,g+2.4),(back,g)])[::-sg]))
@@ -109,13 +118,14 @@ def fin(g,rear):
     return (p^onY(e,g-1,g+4))-fin_cuts(g,rear)
 arch=lambda w,h,n=17: [(-w/2,0),(w/2,0)]+[(w/2*math.cos(a),h-w/2+w/2*math.sin(a)) for a in np.linspace(0,np.pi,n)]      # opening with a round head
 COLS=[37.5+6.6*(i+.5) for i in range(-9,10)]      # the vent columns
+blind=lambda g,rear,x: rear and g==G1[1] and (abs(x-SX)<7.7 if not SL else not BY and x+2.6>P0-1)      # the far hook of the open rear, or a screw boss, stands against the support
 BORDER=3.4      # solid edge round the openings
 def fin_cuts(g,rear):
     c=E0; sg=1 if rear else -1; inner=79.4 if rear else -4.6; ok=lambda x,z,m: (x-toe(rear,z))*sg>m and (inner-x)*sg>0
     if STYLE=='aqueduct':
         for z0 in WZ:
             for x in COLS:
-                if (inner-x)*sg<1.5: continue
+                if (inner-x)*sg<1.5 or blind(g,rear,x) and z0==WZ[0]: continue      # the hook closes this one
                 room=lambda q: min((x+u-toe(rear,z0+v))*sg for u,v in arch(4.4,q))      # to the sloped edge, along the whole arch
                 q=WH if room(WH)>=BORDER else 0      # full height or no arch, so that all arches are equal
                 if q: c+=onY(poly([(x+u,z0+v) for u,v in arch(4.4,q)]),g-1,g+4)
@@ -124,8 +134,9 @@ def fin_cuts(g,rear):
             u=np.linspace(x-2.5,x+2.5,9)
             if min((inner-q)*sg for q in u)<0: continue
             zs=np.linspace(WZ[0],WZ[1]+WH,130); top=[max([z for z in zs if (q-toe(rear,z))*sg>3.6],default=0) for q in u]; top=[min(t,WZ[1]+WH-((q-x)/2.5)**2*2.2) for t,q in zip(top,u)]
-            if min(top)<WZ[0]+6: continue
-            c+=onY(poly([(x-2.5,WZ[0]),(x+2.5,WZ[0])]+[(q,t) for q,t in zip(u[::-1],top[::-1])]),g-1,g+4)
+            z0=17.5 if blind(g,rear,x) else WZ[0]
+            if min(top)<z0+6: continue
+            c+=onY(poly([(x-2.5,z0),(x+2.5,z0)]+[(q,t) for q,t in zip(u[::-1],top[::-1])]),g-1,g+4)
     if HARD:
         for z in shadow(12,TOP+36 if rear else TOP-4): c+=ring(fin_plan(g,rear,z),z)
     return c
@@ -133,25 +144,26 @@ def tower_feet():      # tower and fin use the same outline for the foot, so it 
     f=E0
     for a,g in zip(G0,G1):
         f+=foot(rounded(rect(F0,-3.6,a-2.4,g+2.4),1.0))+foot(rounded(rect(80.6,85.6,a-2.4,g+2.4),1.0))
-        for rear in (0,1): f+=foot(lambda z: fin_plan(g,rear,z+ZF))
+        for rear in (0,1): f+=foot(lambda z: fin_plan(g,rear,z+ZF,1.0))
     return f
 def tower_lines(ch):      # the same lines go on round the towers, but not inside a joint
     if not HARD: return E0
     c=j=o=E0
     for a,g in zip(G0,G1):
         for x0,x1,t in ((F0,-3.6,TOP-4),(80.6,85.6,TOP+36)):
-            c+=U([ring(rounded(rect(x0,x1,a-2.4,g+2.4),1.0),z) for z in shadow(12,t)]); o+=ch^(box(x0-9,x1+9,a-9,g+9,12,150)-box(x0,x1,a-2.4,g+2.4,0,200))
+            c+=U([ring(rounded(rect(x0,x1,a-2.4,g+2.4),1.0),z) for z in shadow(12,t)])-(box(F0-1,F0+.9,a-1.6,g+1.6,LBL[0]-LBL[1],LBL[0]+LBL[1])+(box(84.7,86.6,a-1.6,g+1.6,LBL[0]-LBL[1],LBL[0]+LBL[1])));      # not across the names
+            o+=ch^(box(x0-9,x1+9,a-9,g+9,12,150)-box(x0,x1,a-2.4,g+2.4,0,200))
     o=U([o.translate((x,y,0)) for x in (-.6,0,.6) for y in (-.6,0,.6)])
     return c-o
 def soft():
     c=E0
     for a,g in zip(G0,G1):
-        for x,y,sx,sy,h in ((F0,a-2.4,1,1,90),(-3.6,a-2.4,-1,1,90),(F0,g+2.4,1,-1,90),(80.6,a-2.4,1,1,130)):
+        for x,y,sx,sy,h in ((F0,a-2.4,1,1,90),(-3.6,a-2.4,-1,1,90),(F0,g+2.4,1,-1,90),(80.6,a-2.4,1,1,130),(85.6,a-2.4,-1,1,case.ZB-9.2),(85.6,g+2.4,-1,-1,130)):
             x0,x1=sorted((x-sx*.1,x+sx)); y0,y1=sorted((y-sy*.1,y+sy)); c+=(cs(rect(x0,x1,y0,y1))-(cs([(x+sx,y),(x+sx+sx,y+sy),(x+sx,y+sy+sy),(x,y+sy)][::sx*sy]) if HARD else CS.circle(1.0,32).translate((x+sx,y+sy)))).extrude(h).translate((0,0,ZF))
     return c
 # ---------------- cable bay: lane dividers, strap stand, card holder
-ROW=140; LANES=[10,18,26]+[36]*(not COLUMN)+[46,54,62]      # one row, square to the cable exit. Each divider is in line with a wall between two cable channels
-GR,GL=.93 if STYLE=='aqueduct' else .85,11; TX=(0,); GW=4.4; ZC=1.7      # guide: half thickness, length; tie opening: position, width; floor of the tie channel
+ROW={'short':109.6,'full':136}.get(REAR,81); LANES=[10,18,26]+[36]*(not COLUMN)+[46,54,62] if BY else [y-13.4 for y in YP]      # one row, square to the cable exit. Each divider is in line with a wall between two cable channels
+GR,GL=.93 if STYLE=='aqueduct' else .85,11 if BY else 8; TX=(0,); GW=4.4; ZC=1.7      # guide: half thickness, length; tie opening: position, width; floor of the tie channel
 def lanes():      # guides between the cables. Each has an opening for a 2.5 mm cable tie, down to a channel in the floor, so that the tie goes below the cables
     p=E0; h=7.0-ZC; w=GW/2
     o={'soft':one(cs(rect(-w,w,0,h)).offset(-1.2,JoinType.Miter).offset(1.2,JoinType.Round,2.0,32)+cs(rect(-w,w,0,2))),'brutalist':[(-w,0),(w,0),(w,h-1.3),(w-1.3,h),(-w+1.3,h),(-w,h-1.3)]}.get(STYLE) if STYLE in('soft','brutalist') else arch(GW,h)
@@ -160,11 +172,13 @@ def lanes():      # guides between the cables. Each has an opening for a 2.5 mm 
         if STYLE=='bridge': q=q^onY(poly([(-8,0),(8,0)]+[(8*math.cos(a),5.4+3.2*math.sin(a)) for a in np.linspace(0,np.pi,25)]),-3,3)      # a humped bridge
         p+=soften((q.translate((0,0,0))+cs(one(q.slice(.01))).extrude(2).translate((0,0,-1.99)))-(U([onY(poly([(t+u,ZC+v) for u,v in o]),-3,3) for t in TX])^box(-9,9,-3,3,ZF-3,9)),.35).trim_by_plane((0,0,1),ZF-.6).translate((ROW,y,0))
     return p
-def channel():      # boat shape: round ends that sweep up to the floor, so that the tip of a tie comes up by itself. Brutalist: cut corners and a straight ramp
-    D=ZF-ZC; END,RAMP=32.2,3.4; R=(RAMP**2+D**2)/(2*D); e=.7; o=[]      # half length at the floor, length of the sweep, radius of the bottom edges
+def channel():      # open rear: one short channel for each board
+    return channel1() if BY else channel1(12,YP[0]-7.4)+channel1(12,YP[1]-7.4)
+def channel1(END=32.2,Y0=36):      # boat shape: round ends that sweep up to the floor, so that the tip of a tie comes up by itself. Brutalist: cut corners and a straight ramp
+    D=ZF-ZC; RAMP=3.4; R=(RAMP**2+D**2)/(2*D); e=.7; o=[]      # half length at the floor, length of the sweep, radius of the bottom edges
     for d in np.linspace(0,D,14):
         u=RAMP*d/D if HARD else math.sqrt(R*R-(R-d)**2); w=GW/2-e+(min(d,e) if HARD else math.sqrt(e*e-(e-min(d,e))**2)); o.append((ZC+d,pill(2*(END-RAMP+u),w,24)[:,::-1]))
-    o.append((ZF+.03,o[-1][1])); q=loft(o); return U([q.translate((ROW+t,36,0)) for t in TX])
+    o.append((ZF+.03,o[-1][1])); q=loft(o); return U([q.translate((ROW+t,Y0,0)) for t in TX])
 def stand():      # 18 mm wide, round top, three windows for the straps
     X,Y,W,H=ROW,36,18,64; zc=H-W/2; r=lambda z: 1.4+1.2*max(0,(36-z)/36)
     if STYLE!='soft': return stand2(X,Y,W,H,r)
@@ -191,11 +205,30 @@ def spool(): o=lambda L,R: at(pill(L,R),27.5,40); return loft([(1,o(17,3.6)),(14
 def cards(): return U([onY(poly([(22.3,8.05),(32.7,8.05),(33.0,8.4),(33.0,22.7),(32.7,23.05),(23.3,23.05),(23.3,17.2),(22.0,15.8),(22.0,8.4)][::1]),y-.4,y+.4) for y in (38.6,41.4)])      # microSD, 15 x 11 x 0.8 mm
 # ---------------- put together
 def side_feet():      # not where the cover, the cable exit or the spring moves. The cover stays below y 2.7
-    f=foot(at(plan_post(),F0+PL/2,PY))+foot(at(plan_post(),P0+PL/2,PY))+foot(at(pill(PL,PR),MX+PL/2,PY),.6)+foot(JAMB)+foot(ROOT,.6)
-    return (f^box(-10.7,P1,2.9,20,0,20))-box(G-.1,P1+5,5,20,2.99,60)-box(C-6,SR+.1,-1,9,0,20)
-lock=both(post(F0,30)+side_hook()+click_b()+U([rib(*q) for q in RIBS])+side_feet())
-sb=lock; case.slide_base=lambda *a,**k: E0; case.bay_base=lambda: lanes()+(stand() if COLUMN else E0)+both(post(P0,40)+jamb); case.card_body=spool; case.fin=fin
-ss=both(ledge(F0)+ledge(P0)+ledge(MX)+click_s()+U([pad(a,b+S) for a,b in RIBS])); sc=both(U([groove(a-1,b+S+1) for a,b in RIBS]))
+    f=foot(at(plan_post(),F0+PL/2,PY))+(foot(JAMB) if BY else E0)
+    if SL: f+=(foot(at(pill(PL,PR),MX+PL/2,PY),.6) if BY else E0)+foot(ROOT,.6)
+    if SL and BY: f+=foot(at(plan_post(),P0+PL/2,PY))
+    f=f^box(-10.7,P1,2.9,20,0,20)
+    if BY: f-=box(G-.1,P1+5,5,20,2.99,60)
+    return f-box(C-6,SR+.1,-1,9,0,20) if SL else f
+def boss(x): o=rounded(rect(x-5,x+5,.25,10),1.6); return soften(loft([(0,o),(SZ+5,o)]),.8)+(foot(o,.6)^box(x-9,x+9,.25,13,0,20))      # for a side screw
+def rear_wall():      # open rear, slide lock: the parts of the rear wall between and beside the ports. The towers hold them
+    w=E0
+    for y0,y1 in ((YP[0]+2.9,YP[1]-19.3),(YP[1]+2.9,YIN-.3)): w+=soften(box(85.5,XR,y0,y1,0,case.REAR_Z+case.DZ),.6)+box(85.5,XR-.6,y0+.6,y1-.6,0,ZF)
+    return w
+def lip_soft(l):      # open rear: the towers are the stop at the rear, so the lip has only its sides and front there
+    if not BY: l=l-box(80,90,2.26,YIN-2.26,0,20)
+    return soften(l,.5) if l.volume()>1 else l
+case.lip_soft=lip_soft
+if SL:
+    lock=both(post(F0,30)+click_b()+U([rib(*q) for q in RIBS])+side_feet())
+    if BY: lock+=both(side_hook()+post(P0,40)); HOOKS=[F0,MX,P0]
+    else:
+        far=side_hook(P0); near=post(P0,40)+(foot(at(plan_post(),P0+PL/2,PY))^box(P0-5,P1,2.9,20,0,20)); lock+=near+mir(far)+rear_wall(); HOOKS=[F0,P0]
+    ss=both(U([ledge(x) for x in HOOKS])+click_s()+U([pad(a,b+S) for a,b in RIBS])); sc=both(U([groove(a-1,b+S+1) for a,b in RIBS]))
+else: lock=both(post(F0,30)+U([boss(x) for x in shell_screws()])+side_feet()); ss=sc=E0; HOOKS=[]
+DRILL=U([both(cylY(x,SZ,-1,9,SCREW_PILOT)) for x in shell_screws()]) if not SL else E0
+sb=lock; case.slide_base=lambda *a,**k: E0; case.bay_base=lambda: lanes()+(stand() if COLUMN else E0)+both(jamb); case.card_body=spool; case.fin=fin
 case.slide_shell=lambda *a,**k: ss; case.slide_cut=lambda: sc
 _ch=case.chassis; 
 def towers_soft(c):      # each tower with its support: all edges, before the feet and the locking parts are added
@@ -210,17 +243,37 @@ def cover_rim(sh,o,r=.5):      # the bottom edge of the cover, where the fingers
     k=[(ZF-.1,o.offset(-r,JoinType.Miter)),(ZF,o.offset(-r,JoinType.Miter))]+[(ZF+r*(1-math.cos(t)),o.offset(-r*(1-math.sin(t))-1e-4,JoinType.Miter)) for t in np.linspace(.2,np.pi/2,6)]+[(ZF+r+.1,o)]
     return sh-(o.offset(3,JoinType.Miter).extrude(r+.1).translate((0,0,ZF-.05))-loft([(z,one(q)) for z,q in k]))
 def cards_soft(c): w=box(17.5,37.5,35,45,13.7,16); return (c-w)+(soften(c^box(17.5,37.5,35,45,9,16),.35)^w)
+LBL=(WZ[1]+7,24)      # names on the supports: centre at the middle window, half of the free height
+def upright(k,x,y,d,rear): return ENG[k].extrude(2*d).transform(np.array([[0,0,1,x-d],[0,-1 if rear else 1,0,y],[1,0,0,LBL[0]]],float) if not rear else np.array([[0,0,-1,x+d],[0,-1,0,y],[1,0,0,LBL[0]]],float))
+def marks(d=.5):      # names on the front of the front supports and on the back of the rear supports (open rear, slide lock: on the rear wall). Mark on the floor of the cable bay
+    m=E0; wall=not BY and SL
+    for k,a,g,yw in zip(('primary','secondary'),G0,G1,((YP[0]+2.9+YP[1]-19.3)/2,(YP[1]+2.9+YIN-.3)/2)): m+=upright(k,F0,(a+g)/2,d,0)+upright(k,XR if wall else 85.6,yw if wall else (a+g)/2,d,1)
+    if BY: m+=on_floor('stack' if REAR=='full' else 'stack_s',109 if REAR=='full' else 95.8,36)
+    return m
 SEATS=U([cylZ(x,y,-1,.4,10.4) for x in (-5,XR-9) for y in (6,66)])      # for 10 mm stick-on feet
-def chassis(st): c=rim(cards_soft(towers_soft(_ch(st)-soft())),0,ZF)-channel(); return (c-tower_lines(c))+sb+(tower_feet()^box(-10.7,P1,2.9,69.1,0,20))-SEATS      # last, because the corner posts start at the bottom of the floor
+def chassis(st): c=rim(cards_soft(towers_soft(_ch(st)-soft())),0,ZF)-channel(); c=c+(E0 if BY else lanes()); return (c-tower_lines(c))+sb+(tower_feet()^box(-10.7,P1 if BY else 85.6,2.9,69.1,0,20))-SEATS-DRILL-marks()      # last, because the corner posts start at the bottom of the floor
 _gate=case.gate; GATE={}
+def one_exit():      # one opening for all cables in one bundle. Each style has its own arch, with a line round it on both faces
+    w,h=17,22.2; a=np.linspace(0,np.pi,49)
+    o={'soft':[(9*math.cos(t)+(8 if t<np.pi/2 else -8),h-9+9*math.sin(t)) for t in a],'aqueduct':[(w*math.cos(t),h-w+w*math.sin(t)) for t in a],
+       'bridge':[(20*np.sign(math.cos(t))*abs(math.cos(t))**.8,5+(h-5)*math.sin(t)**.8) for t in a],'brutalist':[(w,h-8),(w-8,h),(8-w,h),(-w,h-8)]}[STYLE]; W=max(q[0] for q in o); o=np.array([(-W,-3),(W,-3)]+[(float(x),float(z)) for x,z in o])+[36,0]
+    c=cs(o); J=JoinType.Miter if HARD else JoinType.Round; off=lambda e: one(c.offset(e,J,2.0,96)) if e else one(c); X0,X1=G-.01,XR-.1
+    along=lambda q,x0,x1: onX(cs(q) if isinstance(q,list) else CS([q]),x0,x1)
+    p=box(G+2.2,X1,36-26.7,36+26.7,3.1,25.3)+box(G,G+2.3,36-30.8,36+30.8,3.1,27.5); p-=along(off(0),G-1,XR+1)
+    for k in range(4): e=.8*(1-k/4); t=.2; p-=along(off(e),G-1,G+t*(k+1))+along(off(e),X1-t*(k+1),XR+1)      # wide mouths, so that no sharp edge touches a cable
+    ln=(CS([off(2.0)])-CS([off(1.3)]))^CS([rect(0,72,-2,40)]); return p-onX(ln,G-1,G+.5)-onX(ln,X1-.5,XR+1)
 def gate(k):
-    if k not in GATE: GATE[k]=soften(_gate(k),.45)
+    if k not in GATE: GATE[k]=soften(one_exit() if k=='bundle' else _gate(k),.45)
     return GATE[k]
 case.gate=gate
 case.chassis=chassis
 if __name__=='__main__':
-    d={n:m for n,m,_ in case.build({'A':STYLES['A']},'snap','slide','full')['A']}; set_variant('slide','full'); set_raise('A'); d['gate']=case.gate('all')
-    b=d['base']; d['shell']=cover_rim(d['shell'],CS.hull_points(np.array([p for q in b.slice(1.5).to_polygons() for p in q]))); sh=d['shell']; CK=both(box(C-7,C+7,-1,5.5,2,20)); bad=0
+    d={n:m for n,m,_ in case.build({HK_:STYLES[HK_]},'snap',LK,BY)[HK_] if 'case' not in n}; set_variant(LK,BY); set_raise(HK_); print('==',NAME); KEY=HEIGHT+('all'+'-short'*(REAR=='short')+'-g' if BY else '')
+    if BY: d['gate']=case.gate('all')
+    b=d['base']=U([p for p in d['base'].decompose() if p.volume()>1e-6]); sh=d['shell']      # rounding can leave a piece with no volume
+    if SL and HARD and os.path.exists(f'{OUT}/v/cover-{HEIGHT}-{REAR}.npz'): q=np.load(f'{OUT}/v/cover-{HEIGHT}-{REAR}.npz'); d['shell']=M(manifold3d.Mesh(q['v'],q['f'])); assert d['shell'].volume()>1e4      # all styles use the cover of soft
+    elif SL: d['shell']=cover_rim(d['shell'],CS.hull_points(np.array([p for q in b.slice(1.5).to_polygons() for p in q]))); sh=d['shell']
+    CK=both(box(C-7,C+7,-1,5.5,2,20)); bad=0
     def rep(l,v,lim=.03):
         global bad
         if v>lim: bad+=1; print('   FAIL',l,round(v,2))
@@ -230,26 +283,33 @@ if __name__=='__main__':
     for i in (0,1):
         for n in fx:
             if n.startswith(('sled','cap')) and i==0: rep(f'{n} x base',(fx[n]^b).volume()); rep(f'{n} lowered',max((fx[n].translate((0,0,float(z)))^b).volume() for z in (2,10,30,60)) if n.startswith('sled') else 0)
-        for k,v in {**B[i],**{k:v^box(-50,121,-50,200,-50,200) for k,v in plugs(YP[i]).items()}}.items(): rep(f'pi{i+1} {k} x base',(v^b).volume()); rep(f'pi{i+1} {k} x shell',(v^sh).volume())
+        pl={k:v^box(-50,{'open':200,'short':112,'full':121}[REAR],-50,200,-50,200) for k,v in plugs(YP[i]).items() if REAR!='short' or k[:3]!='usb' or k=='usbc'}      # as in check_variants.py
+        for k,v in {**B[i],**pl}.items(): rep(f'pi{i+1} {k} x base',(v^b).volume()); rep(f'pi{i+1} {k} x shell',(v^sh).volume())
         fx.update({f'pi{i+1}-{k}':v for k,v in B[i].items() if k!='tails'})
     fx['cards']=cards(); rep('cards x base',(cards()^b).volume()); rep('cards x other parts',max((cards()^m).volume() for n,m in fx.items() if n not in('cards','base'))); rep('cards x plugs',max((cards()^v).volume() for y in YP for v in plugs(y).values()))
-    J=json.load(open('web/routes.json')); rep('cards x cables',max((cards()^U([M.sphere(c['r'],10).translate(tuple(p)) for p in c['path'] if 0<p[0]<60])).volume() for c in J['tallall'] if c['where']=='bottom'))
-    rep('cable exit x base, lowered',max((d['gate'].translate((0,0,float(z)))^b).volume() for z in range(0,45,3)))
-    mv=U([sh,d['switch'],d['accent-button-cap']]); allf=U(list(fx.values()))-CK
+    J=json.load(open('web/routes.json')); rep('cards x cables',max((cards()^U([M.sphere(c['r'],10).translate(tuple(p)) for p in c['path'] if 0<p[0]<60])).volume() for c in J[KEY] if c['where']=='bottom')) if BY else 0
+    if BY: rep('cable exit x base, lowered',max((d['gate'].translate((0,0,float(z)))^b).volume() for z in range(0,45,3)))
+    mv=U([sh,d['switch'],d['accent-button-cap']]); allf=U(list(fx.values()))-(CK if SL else E0)
+    rep('cover x fixed parts, closed',(mv.translate((0,0,.01))^allf).volume())
     for z in (0,.5,1,2,4,6,8,10,12,16,20,25,30,40,55,70,85,100,115): rep(f'drop at {z} up',(mv.translate((-S,0,z+.01))^allf).volume())
-    for s in np.arange(-S,.01,.25): rep(f'slide {s}',(mv.translate((float(s),0,.01))^allf).volume())
-    rep('click clear at drop',(sh.translate((-S,0,.01))^b^CK).volume()); bk=b-CK
-    def win(z):
-        ok=lambda s: (sh.translate((float(s),0,z+.01))^bk).volume()<.03
-        a=c=-S
-        if not ok(a): return None
-        while a>-9 and ok(a-.1): a-=.1
-        while c<2 and ok(c+.1): c+=.1
-        return round(-c,1),round(-a,1)
-    print('landing window, mm in front of locked:',{z:win(z) for z in (38,34,30,24,20,10,2)})
-    hooks=lambda x,z: [k for k in (p.bounding_box() for p in (sh.translate((x,0,z))^bk).decompose() if p.volume()>.05)]
-    for u in (.8,2.5): q=hooks(-u,u); w=hooks(0,u); print(f'lift {u}: {len(w)} hooks hold; if it also moves {u} forward: {len(q)}'); rep('lift',6-min(len(q),len(w)),0)
-    rep('no rear stop',(sh.translate((.6,0,0))^bk).volume()<5,0); rep('no click',not any((sh.translate((-float(q),0,.01))^b^CK).volume()>1e-3 for q in np.arange(.5,1.7,.1)),0)
+    for s in np.arange(-S,.01,.25) if SL else (): rep(f'slide {s}',(mv.translate((float(s),0,.01))^allf).volume())
+    if SL:
+        rep('click clear at drop',(sh.translate((-S,0,.01))^b^CK).volume()); bk=b-CK
+        def win(z):
+            ok=lambda s: (sh.translate((float(s),0,z+.01))^bk).volume()<.03
+            a=c=-S
+            if not ok(a): return None
+            while a>-9 and ok(a-.1): a-=.1
+            while c<2 and ok(c+.1): c+=.1
+            return round(-c,1),round(-a,1)
+        print('landing window, mm in front of locked:',{z:win(z) for z in (38,34,30,24,20,10,2)})
+        hooks=lambda x,z: [k for k in (p.bounding_box() for p in (sh.translate((x,0,z))^bk).decompose() if p.volume()>.05)]
+        for u in (.8,2.5): q=hooks(-u,u); w=hooks(0,u); print(f'lift {u}: {len(w)} hooks hold; if it also moves {u} forward: {len(q)}'); rep('lift',2*len(HOOKS)-min(len(q),len(w)),0)
+        rep('no rear stop',(sh.translate((.6,0,0))^bk).volume()<5,0); rep('no click',not any((sh.translate((-float(q),0,.01))^b^CK).volume()>1e-3 for q in np.arange(.5,1.7,.1)),0)
+    else:
+        side=sh^box(-20,XR+5,-5,YIN+5,2,8); bk=b; o=[next((float(v) for v in np.arange(0,2,.02) if (side.translate((x*v,y*v,.01))^b).volume()>.02),9.) for x,y in ((1,0),(-1,0),(0,1),(0,-1))]; print('play of the cover before the screws, mm: rear %.2f front %.2f sides %.2f %.2f'%tuple(o)); rep('cover not located',max(o),.5)
+        for x in shell_screws():
+            for y in (-.5,YIN-8): rep(f'screw hole at x {x} blocked',(b^cylY(x,SZ,y,y+8.5,SCREW_PILOT-.05)).volume())
     # strength: 10 N sideways at the top of each part
     def section(m,z):
         t=(m.trim_by_plane((0,0,1),float(z)).trim_by_plane((0,0,-1),-float(z)-.02)).to_mesh(); v=t.vert_properties[:,:3].astype(float); f=t.tri_verts
@@ -274,23 +334,33 @@ if __name__=='__main__':
         k=sorted((q.bounding_box()[2],q.bounding_box()[5]) for q in (b^box(ROW-.05,ROW+.05,35.95,36.05,2,80)).decompose()); w=[(round(p[1],1),round(q[0],1)) for p,q in zip(k,k[1:])]; g=(d['gate']^box(G+3,G+3.1,13.95,14.05,0,40)).bounding_box()[2]
         print(f'windows of the stand {w}, top of the cable channels {g:.1f}'); rep('windows not on the lines',len(w)!=3 or abs(w[0][1]-g)>.06 or any(abs(a-z)>.06 or abs(c-a-WH)>.11 for (a,c),z in zip(w,WZ)),0)
     # the row: every guide centred on its line, the stand in the middle
-    o=[[round(float(v),2) for v in ((k[0]+k[3])/2,(k[1]+k[4])/2)] for k in ((b^box(120,154,y-3,y+3,8,10)).bounding_box() for y in (10,18,26,36,46,54,62))]; print('row, centre of each part:',sorted(o,key=lambda q:q[1])); rep('row not in line',sorted(q[1] for q in o)!=[10,18,26,36,46,54,62] or any(abs(q[0]-ROW)>.02 for q in o),0)
+    if BY: o=[[round(float(v),2) for v in ((k[0]+k[3])/2,(k[1]+k[4])/2)] for k in ((b^box(ROW-5.4,ROW+5.4,y-.5,y+.5,8,10)).bounding_box() for y in (10,18,26,36,46,54,62))]; print('row, centre of each part:',sorted(o,key=lambda q:q[1])); rep('row not in line',sorted(q[1] for q in o)!=[10,18,26,36,46,54,62] or any(abs(q[0]-ROW)>.02 for q in o),0)
     # nothing over a hole, nothing too steep to print
     air=(b^box(-20,200,-5,80,3.02,3.06)).translate((0,0,-.3))-(b^box(-20,200,-5,80,2.5,2.9)); o=[[round(q,1) for q in p.bounding_box()] for p in air.decompose() if p.volume()>.004]; print('over a hole in the floor, apart from the spring:',[k for k in o if not C-6<k[0]<SR] or 'none')
     t=b.to_mesh(); v=t.vert_properties[:,:3].astype(float); f=t.tri_verts; n=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]); A=np.linalg.norm(n,axis=1)/2; nz=n[:,2]/(2*A+1e-12); c=v[f].mean(1); k=(nz<-.75)&(c[:,2]>.9)&(A>.02); o={}
     for q,a in zip(c[k],A[k]): e=tuple(int(round(h/8)*8) for h in q); o[e]=o.get(e,0)+a
     print('steeper than 45 degrees, near x y z: mm2',{e:round(float(a),1) for e,a in o.items() if a>1.5})
     print('base %.1f cm3, cover %.1f cm3, problems %d'%(b.volume()/1e3,sh.volume()/1e3,bad))
-    def raw(m): q=m.to_mesh(); return dict(v=base64.b64encode(np.asarray(q.vert_properties[:,:3],'<f4').tobytes()).decode(),f=base64.b64encode(np.asarray(q.tri_verts,'<u4').tobytes()).decode())
-    bd=U([v for i in (0,1) for k,v in B[i].items() if k in('pcb','metal','dark','chips','sinks')]); sl=U([m for n,m in d.items() if n.startswith(('sled','cap'))])
-    MID=box(ROW-9,ROW+9,33,39,ZF,90)      # own part, so that the page can show the old column in its place
-    hx=dict(usbc=(6,3.33),hdmi0=(6,3.9),hdmi1=(6,3.9),audio=(4.2,4.2),usb2a=(7.8,3.6),usb2b=(7.8,3.6),usb3a=(7.8,3.6),usb3b=(7.8,3.6),eth=(5.9,4.6)); cb=[]; pg=[]      # plug sizes as in check_cables.py
-    for c in J['tallall']:
-        P=[p for p in c['path'] if p[0]<192 and p[2]>2]; q=M.sphere(c['r'],14); q=[q.translate(tuple(p)) for p in P]; cb.append(U([M.batch_hull(k) for k in zip(q,q[1:])])); m=c['mouth']; u,v=hx[c['kind']]; L=c['body']
-        pg.append(box(m[0]-u,m[0]+u,m[1]-v,m[1]+v,m[2]-L,m[2]) if c['where']=='bottom' else box(m[0],m[0]+L,m[1]-v,m[1]+v,m[2]-u,m[2]+u))
-    tl=T.new_ties(J['tallall'],ROW+TX[-1]); ti=U(tl); rep('ties x base',(ti^b).volume()); rep('ties x other parts',max((ti^m).volume() for n,m in fx.items() if n!='base')); rep('ties x cover',max((sh.translate((x,0,z))^ti).volume() for x,z in ((-S,0),(-S,10),(-S,30),(0,0)))); rep('ties x plugs',(ti^U(pg)).volume()); rep('ties x cables',(ti^U(cb)).volume())
-    print('ties: length round',[round(float((k.volume()-T.HEAD[0]*T.HEAD[1]*T.HEAD[2])/T.TW/T.TT)) for k in tl],'mm; gap to base',round(float(ti.min_gap(b,5)),2),'mm; to cables',round(float(ti.min_gap(U(cb),5)),2))
-    under=(box(ROW-5,ROW+5,3,69,0,ZC)-b).volume(); print('missing floor below the tie channel, mm3:',round(under,1))
-    e=sorted((round(float((q.min_gap(b^box(ROW-9,ROW+9,5,67,3.5,12),6))),1),c['id']) for c,q in zip(J['tallall'],cb)); print('gap between guides and cables, mm:',e[:4]); t=stand(); print('gap between the old column and cables, mm:',sorted((round(float(q.min_gap(t,20)),1),c['id']) for c,q in zip(J['tallall'],cb))[:4])
-    cb=U(cb); pg=U(pg)
-    json.dump({k:raw(m) for k,m in dict(base=b-MID,mid=b^MID,tower=stand().trim_by_plane((0,0,1),ZF),cables=cb,plugs=pg,ties=ti,shell=sh,gate=d['gate'],boards=bd,sleds=sl,cards=cards()).items()},open(f'{OUT}/{STYLE}.json','w'))
+    hx=dict(usbc=(6,3.33),hdmi0=(6,3.9),hdmi1=(6,3.9),audio=(4.2,4.2),usb2a=(7.8,3.6),usb2b=(7.8,3.6),usb3a=(7.8,3.6),usb3b=(7.8,3.6),eth=(5.9,4.6)); keepc=None      # plug sizes as in check_cables.py
+    for ex in (('all','server','bundle') if BY else ('',)):
+        sfx=ex+'-short'*(REAR=='short'); CB=[c for c in J[HEIGHT+sfx+'-g'*bool(BY)] if (REAR!='short' or c['kind'][:4] not in('usb2','usb3')) and (ex!='server' or c['kind'] in('usbc','eth','hdmi0'))]; cb=[]; pg=[]
+        for c in CB:
+            P=[p for p in c['path'] if p[0]<XR+27 and p[2]>2]; q=M.sphere(c['r'],14); q=[q.translate(tuple(p)) for p in P]; cb.append(U([M.batch_hull(k) for k in zip(q,q[1:])])); m=c['mouth']; u,v=hx[c['kind']]; L=c['body']
+            pg.append(box(m[0]-u,m[0]+u,m[1]-v,m[1]+v,m[2]-L,m[2]) if c['where']=='bottom' else box(m[0],m[0]+L,m[1]-v,m[1]+v,m[2]-u,m[2]+u))
+        tl=[k for k in (T.one(CB,q) for q in J['ties']['new'+sfx]) if k]; ti=U(tl); n=f'ties, {ex or "open"}:'; g=case.gate(ex) if BY else E0
+        rep(n+' x base',(ti^b).volume()); rep(n+' x exit',(ti^g).volume()); rep(n+' x other parts',max((ti^m).volume() for k,m in fx.items() if k not in('base','gate'))); rep(n+' x cover',max((sh.translate((x,0,z))^ti).volume() for x,z in ((-S,0),(-S,10),(-S,30),(0,0)))); rep(n+' x plugs',(ti^U(pg)).volume()); rep(n+' x cables',(ti^U(cb)).volume()); rep(n+' x each other',sum(k.volume() for k in tl)-ti.volume())
+        print(n,'length round',[round(float((k.volume()-T.HEAD[0]*T.HEAD[1]*T.HEAD[2])/T.TW/T.TT)) for k in tl],'mm; gap to base',round(float(ti.min_gap(b,5)),2),'mm; to cables',round(float(ti.min_gap(U(cb),5)),2))
+        e=sorted((round(float((q.min_gap(b^box(ROW-9,ROW+9,5,67,3.5,12),6))),1),c['id']) for c,q in zip(CB,cb)); print('   gap between guides and cables, mm:',e[:3]); rep(ex+' guide too near a cable',(.2 if ex=='bundle' else .3)-e[0][0],0)
+        if ex=='all': keepc=(U(cb),U(pg),ti)
+    under=(box(ROW-5,ROW+5,5,69,.45,ZC)-b).volume() if BY else 0; print('missing floor below the tie channel, mm3:',round(under,1)); rep('floor below the tie channel',under)
+    # result for the page and the print files
+    os.makedirs(OUT+'/v',exist_ok=True)
+    def keep(n,m): q=m.to_mesh(); np.savez_compressed(f'{OUT}/v/{n}.npz',v=np.asarray(q.vert_properties[:,:3],'<f4'),f=np.asarray(q.tri_verts,'<u4'))
+    keep(NAME,b)
+    if SL and STYLE=='soft': keep(f'cover-{HEIGHT}-{REAR}',sh)
+    if NAME==f'{STYLE}-tall-slide-full':
+        for g in GATES+('bundle',): keep(f"exit-{STYLE if g=='bundle' else 'hard' if HARD else 'round'}-{g}",case.gate(g))
+        def raw(m): q=m.to_mesh(); return dict(v=base64.b64encode(np.asarray(q.vert_properties[:,:3],'<f4').tobytes()).decode(),f=base64.b64encode(np.asarray(q.tri_verts,'<u4').tobytes()).decode())
+        bd=U([v for i in (0,1) for k,v in B[i].items() if k in('pcb','metal','dark','chips','sinks')]); sl=U([m for n,m in d.items() if n.startswith(('sled','cap'))]); MID=box(ROW-9,ROW+9,33,39,ZF,90)      # own part, so that the mock-up page can show the old column in its place
+        json.dump({k:raw(m) for k,m in dict(base=b-MID,mid=b^MID,tower=stand().trim_by_plane((0,0,1),ZF),cables=keepc[0],plugs=keepc[1],ties=keepc[2],shell=sh,gate=d['gate'],boards=bd,sleds=sl,cards=cards()).items()},open(f'{OUT}/{STYLE}.json','w'))
+    sys.exit(bad>0)

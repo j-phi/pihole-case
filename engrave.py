@@ -63,6 +63,11 @@ def underside():             # mark, upright rule, TAU CASE over 2 x (RASPBERRY)
     times = stroke([(a, y+k/2), (a+k, y-k/2)], sub*.17)+stroke([(a, y-k/2), (a+k, y+k/2)], sub*.17)
     return union([ring, rule, text('TAU CASE', cap, BOOK, .14, tx, 3.8), text('2', sub, x=tx, y=y), times,
                   text('(RASPBERRY) PI', sub, MED, tr, a+k+gap, y)])
+def stack(ms, cap):         # the same mark above TAU and CASE, for the floor of the cable bay. Both words are as wide as each other
+    st, g = max(cap*.13, .55), cap*.75; y = (ms+2*g*1.25+2*cap)/2
+    ring = union([stroke([((px-12)*(ms-st)/20, y-ms/2-(py-12)*(ms-st)/20) for px, py in l], st) for l in TAU])
+    W = ms*.74; fit = lambda s: (W-width(s, cap, MED, 0))/(cap*(len(s)-1))      # tracking that gives this width
+    return union([ring]+[text(s, cap, MED, fit(s), -W/2, y-ms-g*1.25-cap/2-i*(cap+g)) for i, s in enumerate(('TAU', 'CASE'))])
 def name(s): return text(s, 4.2, MED, .2, -width(s, 4.2, MED, .2)/2)
 def lock():                  # read from the front of the case. The arrows point at the reader: that is the way the cover slides
     s, cap, size, gap = 'SLIDE TO LOCK', 3.0, 4.8, 2.6
@@ -79,11 +84,14 @@ def row(parts, cap=3.3, tr=.09, size=5.6, gap=3.4):     # words and arrows in on
 
 A, B = 'LOWER ONTO BASE', 'AND PULL FORWARD TO LOCK'
 def art():
-    d = dict(underside=underside(), primary=name('PRIMARY'), secondary=name('SECONDARY'), lock=lock(), card=card())
+    d = dict(underside=underside(), primary=name('PRIMARY'), secondary=name('SECONDARY'), lock=lock(), card=card(), stack=stack(27, 5.0), stack_s=stack(14, 2.6))
     # the steps to close the shell. "close" points to -X on the far wall, "close_r" is for the near wall (read from inside)
     for sfx, end in (('', 'left'), ('_r', 'right')):
         d['close'+sfx] = row(['down', A, 'down', B, end])                              # full cable bay
         d['close2'+sfx] = row(['down', A, 'down']).translate((0, 3.4))+row([B, end]).translate((0, -3.4))   # shorter shells
+        back = 'right' if end == 'left' else 'left'; P = 'AND PUSH BACK TO LOCK'                 # corner lock: the cover moves the other way
+        d['push'+sfx] = row(['down', A, 'down', P, back])
+        d['push2'+sfx] = row(['down', A, 'down']).translate((0, 3.4))+row([P, back]).translate((0, -3.4))
     return d
 
 if __name__ == '__main__':

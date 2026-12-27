@@ -12,9 +12,10 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 | 117 mm (compact) | `print/style-A-117mm/` | 9.5 mm for USB-C and HDMI, 8 mm for audio |
 
 ## Files
-- `docs/index.html`: interactive model of style A, with a height switch. The Interior menu in the settings also shows four previews with a new lock. The previews have no print files, only a [test print](#corner-lock-test). `models/style-A.glb`: file for 3D Builds.
+- `docs/index.html`: interactive model of style A, with a height switch. The Interior menu in the settings changes the interior. The page has the default design inside and loads the other shapes from `docs/shapes/`. `models/style-A.glb`: file for 3D Builds.
 - `print/test-print/`: print this first. `print/style-*/` and `print/shared/`: STLs, already in print orientation.
-- `case.py`: parametric source. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate. `thermal_cap.py`: snap cap temperatures. `thermal_map.py`: temperatures for the **Heat** view. `air_flow.py`: air paths for the **Heat** view.
+- `interior.py`: parametric source of the interiors Soft, Aqueduct, Bridge and Brutalist. It uses `case.py`. `check_interiors.py`: checks of all 48 bases and all cable exits. `export_interiors.py`: writes the shapes for the page and for the plates. `plate_times.py`: makes and slices the plates. See [Interiors](#interiors).
+- `case.py`: parametric source of the Original interior and all other parts. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate. `thermal_cap.py`: snap cap temperatures. `thermal_map.py`: temperatures for the **Heat** view. `air_flow.py`: air paths for the **Heat** view.
 
 ## Dimensions (mm)
 | Item | Value | Status |
@@ -199,8 +200,28 @@ If you did the fit test before, print only the latch test. Open [`latch-test.3mf
 
 Print the shell and base only after this test is good. The first version of the shell does not fit the new base.
 
+## Interiors
+There are 48 bases: four styles, two heights, three rears (open, short bay, full bay) and two locks. The board mount and the front button do not change the base.
+
+- **Slide lock:** the corner lock. It needs its own shell. There are six shells: two heights and three rears. All four styles use the same shells.
+- **Screws:** the base has guide posts at the front, a lip and screw bosses. It uses the same shells as Original.
+- **Open rear with the slide lock:** the parts of the rear wall between the ports are on the base. On the shell, they would hit the rear support when you lower the shell.
+- **Names:** PRIMARY and SECONDARY are on the front of the front supports and on the back of the rear supports. Depth: 0.5 mm.
+- **Cable bay:** seven guides in one row. Each guide has an opening for a 2.5 mm cable tie. A channel in the floor lets the tie go below the cables. The open rear has one guide and one channel for each board.
+- **One bundle:** the exit has one arch, 34 to 40 mm wide and 19 mm high. Each style has a different arch.
+
+To make all files again after a change in `interior.py`:
+
+```bash
+.venv/bin/python check_interiors.py && .venv/bin/python design/mockups/corner_lock_test.py && .venv/bin/python export_interiors.py
+```
+
+```bash
+.venv/bin/python plate_times.py new && .venv/bin/python web/pack.py
+```
+
 ## Corner lock test
-This test is for the preview interiors: Soft, Aqueduct, Bridge and Brutalist. They use a new lock, the corner lock. You lower the shell in front of its final position and push it to the rear. The locking parts are the same in all four interiors. The parts of the first [latch test](#latch-test) do not fit this test.
+This test is for the slide lock of the interiors Soft, Aqueduct, Bridge and Brutalist. They use the corner lock. You lower the shell in front of its final position and push it to the rear. The locking parts are the same in all four interiors. The parts of the first [latch test](#latch-test) do not fit this test.
 
 The test is a short case, 96 x 78 x 42 mm. It is made from the front end and the rear end of the Aqueduct interior. Open [`corner-lock-test.3mf`](print/test-print/corner-lock-test.3mf) in Bambu Studio, or print the three `corner-lock-test-*.stl` files without supports. Print time: about 4 h 39 min, 70 g. Use the same PCTG as for the case.
 

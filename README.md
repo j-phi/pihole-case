@@ -16,7 +16,8 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - Two heights: 125 mm (default) and 117 mm.
 - The viewer starts with the design that needs no screws: snap caps for the boards and a slide lock for the shell.
 - You can also hold the boards with screws or push rivets. There is no glue and there are no inserts.
-- The shell slides forward and clicks. You can also lock it with side screws.
+- Five interiors: Aqueduct (default), Soft, Bridge, Brutalist and Original. Each one works with every height, lock and rear.
+- The shell slides and clicks. In Original you pull it forward to lock it. In the other interiors you push it back. You can also lock it with side screws.
 - A cable bay at the rear hides all plugs and has one cable exit. It has two depths: 182 mm (default) and 155 mm total length. You can also use the 102 mm case with an open rear.
 - The base shows you how to build the case. It names the two board positions, shows which way to slide the cover, and has funnels for the sleds. The inside of the shell tells you how to close the case.
 
@@ -63,17 +64,18 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - **Quality** and **Setting** change the detail and the room.
 
 **Case settings (the gear icon)**
-- **Interior** changes the style of the base: **Aqueduct** (default), **Soft**, **Bridge**, **Brutalist** or **Original**. The first four are previews. Only **Original** has print files.
+- **Interior** changes the style of the base: **Aqueduct** (default), **Soft**, **Bridge**, **Brutalist** or **Original**. Each interior works with every other setting. The slide lock of the first four is not tested in print yet: print plate 1 first.
 - **Height** changes between 125 mm and 117 mm.
 - **Shell lock** changes between the slide lock and screws.
 - **Rear** changes between the cable bay (default) and the open rear.
-- **Cable exit** changes the size of the opening. It also sets the usual bay depth: **Server set** sets short, and **Everything** sets full.
+- **Cable exit** changes the size of the opening. It also sets the usual bay depth: **Server set** sets short, and **Everything** sets full. **One bundle** is a single arch for all cables. It is not available with **Original**.
+- **Cable ties** shows small cable ties on the cables.
 - **Bay depth** changes between short and full. If you select a USB cable, the viewer changes to the full depth. If you select short, the viewer removes the USB cables.
 - **Board mount** changes how the boards are held. The model takes the sleds out and puts the new ones in.
 - **Front button** changes between the working button and the look-only button.
-- **Base details** compares the refined base with the first version.
+- **Base details** compares the refined base with the first version. It is available only with **Original**.
 
-To use the viewer offline, download [`docs/index.html`](docs/index.html) and open it in a browser.
+To use the viewer offline, download the [`docs`](docs) folder and open `index.html` in a browser. The page loads the shapes from `docs/shapes`.
 
 ## What you need
 - PCTG filament: about 260 g for the open rear, 330 g for the short cable bay, or 360 g for the full cable bay, with the test prints
@@ -149,12 +151,13 @@ The cable bay is part of a longer shell and base. All plugs and bends are inside
 
 Before you print the short bay, measure your Ethernet cables. The cable must be 3.6 mm thick or less. The plug and its boot must end 24 mm or less behind the port. If you will use USB later, print the full bay.
 
-Then select the cable exit. The two exits fit both depths.
+Then select the cable exit. All exits fit both depths.
 
 | Cable exit | Space |
 |---|---|
 | **Server set** | 6 cables: 2 power, 2 Ethernet and 2 spare |
 | **Everything** (default) | 18 cables: all ports of both boards |
+| **One bundle** | 18 cables in one bundle, through one arch. Hold the bundle with a cable tie. Not for Original. |
 
 The exit is a separate plate. You can change it later and keep the shell and base. Each place is 6.2 mm wide, and the plugs do not need to go through it. The Everything exit has six slots, and each slot holds three cables.
 
@@ -168,7 +171,7 @@ With the cable bay, you must remove the shell to connect or disconnect a cable. 
 
 Each project has the parts and settings for the 125 mm case with the look-only button. The shell and base use the slide lock, so the case needs no screws with the snap caps.
 
-For other options, use **Print bed** in the viewer. It gives one print-ready 3MF file for each plate, for all heights, locks, bays, mounts and buttons. The plate with all parts is for the snap mount only. The files are in [`print/plates`](print/plates).
+For other options, use **Print bed** in the viewer. It gives one print-ready 3MF file for each plate, for all heights, locks, bays, mounts and buttons. The plate with all parts is for the snap mount only. The files are in [`print/plates`](print/plates). The projects above have the Original interior. For the other interiors, use the plates.
 
 The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
 
@@ -240,10 +243,11 @@ Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print
 4. For the look-only button, push it into the front hole. For the working button, install the switch and [connect the four leads](BUILD.md#front-button-in-two-phases).
 5. Close the case:
    - **Open rear:** close the shell first. Then connect the USB and Ethernet cables.
-   - **Cable bay:** connect all cables first. Put each cable in its place at the rear. Attach the cables to the post with straps. Push the cable exit down over the cables, into the two grooves. Then close the shell.
+   - **Cable bay:** connect all cables first. Put each cable in its place at the rear. Original: attach the cables to the post with straps. Other interiors: put a 2.5 mm cable tie through the openings in the guides, below the cables. Push the cable exit down over the cables, into the two grooves. Then close the shell.
 6. Lock the shell:
    - **Screws:** lower the shell. Install the side screws.
-   - **Slide lock:** lower the shell until its front wall is in front of the two tall front posts. Push the shell back until the inner side of the front wall touches these posts. Lower the shell to the base. Make sure that the full line shows in front of the shell. Then pull the shell forward until it clicks.
+   - **Slide lock, all interiors except Original:** hold the shell about 3.5 mm in front of its final position. Lower it to the base. Then push it back until it clicks.
+   - **Slide lock, Original:** lower the shell until its front wall is in front of the two tall front posts. Push the shell back until the inner side of the front wall touches these posts. Lower the shell to the base. Make sure that the full line shows in front of the shell. Then pull the shell forward until it clicks.
 
 To get to a microSD card, remove the shell. The card is at the open front.
 

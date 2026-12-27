@@ -5,14 +5,14 @@ Does not test: the two hooks on the long sides, and the long side walls between 
 Writes print/test-print/corner-lock-test-{base,cover,exit}.stl and corner-lock-test.3mf (needs Bambu Studio)."""
 import os,sys; os.environ['STYLE']='aqueduct'; sys.dont_write_bytecode=True
 sys.path[:0]=[os.getcwd(),os.path.dirname(os.path.abspath(__file__))]
-import json, base64, numpy as np, corner_lock as L
+import json, base64, numpy as np, interior as L
 from manifold3d import Mesh
 from case import *
 XA,H=43,42; D=13*6.6; XB=XA+D; bad=0      # D = 13 vent columns, so that the vents fit together
 def rep(l,v,lim=.03):
     global bad
     if v>lim: bad+=1; print('   FAIL',l,round(float(v),2))
-def read(*n):      # the shapes that corner_lock.py made and checked: run check_mockups.sh first
+def read(*n):      # the shapes that interior.py made and checked: run check_interiors.py first
     q=json.load(open('/tmp/lk/aqueduct.json')); return U([M(Mesh(np.frombuffer(base64.b64decode(q[k]['v']),'<f4').reshape(-1,3).copy(),np.frombuffer(base64.b64decode(q[k]['f']),'<u4').reshape(-1,3).copy())) for k in n]).simplify(.003)
 b,sh,gate=read('base','mid'),read('shell'),read('gate')
 gate=gate.translate((-D,0,0)); ALL=(-20,90,-5,150); y0,y1,z0,z1=ALL

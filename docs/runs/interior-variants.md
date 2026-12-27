@@ -18,8 +18,8 @@ Goal: Soft, Aqueduct, Bridge and Brutalist work with every setting. The page loa
 ## Phases
 1. [x] Model takes height, rear and lock (`interior.py`), names, mark, bundle exit
 2. [x] `check_interiors.py`: every variant. Commit, push
-3. [ ] Page loads the correct shapes in every mode (Sonnet agent: `web/`). Commit, push
+3. [x] Page loads the correct shapes in every mode (Sonnet agent: `web/`). Commit, push
 4. [ ] Plates and times (Sonnet agent: `plate_times.py`). Commit, push
-5. [ ] Cable tie option in every configuration. Commit, push
+5. [x] Cable tie option in every configuration. Commit, push
 6. [ ] Remaining artifacts: corner of the support foot, stripes in the shading. Commit, push
 7. [ ] Slider directly below Explode, 0 to 100 %. Commit, push

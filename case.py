@@ -150,14 +150,19 @@ SX,SZ,SX_BAY=71,9.5,147   # case screw positions
 def mir(m): return m.mirror((0,1,0)).translate((0,YIN,0))     # near side wall -> far side wall
 def both(m): return m+mir(m)
 def hook_x(): return [2,22,50,80]+{'':[],'short':[101.6,123.6],'full':[96,128,150]}[BAY]
+GUIDE_H, GUIDE_LEAD = 40, 3.2                                    # guide posts: height, and how far too far forward the cover can be when it meets them
+def guide(a,H=GUIDE_H):        # a hook that goes on upward. The front face of the ledge on the shell slides down its rear face, so the cover comes down in the correct position
+    r=a+3.2; q=lambda z,x1,y0,y1: [(x,y,z) for x in (a-1.6,x1) for y in (y0,y1)]
+    return M.hull_points(np.array(q(9.5,r,.35,6)+q(H-6,r,.35,3.9)+q(H-3,r-GUIDE_LEAD/2,.35,3.7)+q(H,r-GUIDE_LEAD,1.5,3.5)))
 RIB_X=37.5                                                     # click point, between two vent columns
-def slide_base():     # hooks with 45 degree faces, a front stop on each, and one spring fin on each side
+def slide_base(guides=None,H=GUIDE_H):     # guides: the hooks that are also guide posts, default the first and the last. Hooks with 45 degree faces, a front stop on each, and one spring fin on each side
     p=[]
     for a in hook_x():
         p+=[box(a-1.6,a+3.2,3,6,0,11.6),box(a-1.6,a,.35,3.1,0,11.6),yz([(.35,9),(3.1,6.25),(3.1,11.6),(.35,11.6)],a-1.6,a+3.2)]
+    if REFINE: p=[U(p)-U([onY(poly([(a-1.7,9.9),(a-.6,11.61),(a-1.7,11.61)]),0,7) for a in hook_x()])]     # slope at the front top edge: catches a cover that is too far back
     x=RIB_X+.7
     if REFINE:        # spring along the layers: a tongue from the second hook, free of the plate (see click_slot). The rails hold the walls, so the tongue does all the bending
-        p+=[rail(r) for r in rail_x()]
+        p+=[rail(r) for r in rail_x()]+[guide(a,H) for a in guides or (hook_x()[0],hook_x()[-1])]
         p+=[box(SPR_X-1.6,RIB_X+4.8,3,3+TONGUE,0,18),poly([(SPR_X-1.6,3),(SPR_X+1.4,3),(SPR_X+1.4,4.6),(SPR_X+.2,5.7),(SPR_X-1.6,5.7)]).extrude(18),poly([(TIP-TF-2.45/OPEN,3.1),(TIP-TF,.65),(TIP+TF,.65),(TIP+TF+2.45/SHUT,3.1)]).extrude(18)]
         return both(U(p))
     p+=[box(RIB_X-5,RIB_X+5,2.4,4,0,18),poly([(x-1.8,2.5),(x,.65),(x+1.8,2.5)]).extrude(11).translate((0,0,7))]
@@ -403,11 +408,11 @@ def coupon():
 def groove_gauge():
     w=SLED_T+2*FIT
     return box(0,8,0,w+4.8,0,15)-box(2.4,9,2.4,2.4+w,-1,16)
-def latch_test(sh):       # slice of the slide lock with two hooks, the click and two wedge rails on each side. sh = shell with the slide lock. Returns the base and the clip
+def latch_test(sh):       # slice of the slide lock with a hook, a guide post, the click and two wedge rails on each side. sh = shell with the slide lock. Returns the base and the clip
     x0,x1,H=5.4,68,42     # with 42 mm walls the clip bends as much as the wall of the full shell
     cut=box(x0,x1,-20,YIN+20,-5,60); win=lambda z0,z1: box(x0+12,x1-9,15,YIN-15,z0,z1)
     arrow=lambda z: (poly([(x0+1.5,YIN/2),(x0+7,YIN/2-5.5),(x0+7,YIN/2+5.5)])).extrude(2).translate((0,0,z))      # both arrows point to the front
-    b=box(x0,x1,-3,YIN+3,0,ZF)-click_slot()-win(-1,ZF+1)+(slide_base()^cut)-arrow(ZF-.6)
+    b=box(x0,x1,-3,YIN+3,0,ZF)-click_slot()-win(-1,ZF+1)+(slide_base((50,),H-6)^cut)-arrow(ZF-.6)
     m=(sh^box(x0,x1,-20,YIN+20,ZF,H))+box(x0,x1,-3,YIN+3,H,H+3)-win(H-1,H+4)-arrow(H+2.4)
     return b,m
 # ---------------- export ----------------

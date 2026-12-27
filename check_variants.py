@@ -49,6 +49,13 @@ for name,mv,st in (('working button',U([d['shell'],d['switch'],d['accent-button-
             o0,o1,i0=play(0,-1),play(SLIDE,-1),play(0,1); print(f'  wall play: out {o0:.2f} locked, out {o1:.2f} lowered, in {i0:.2f}'); bad+=o0>.06 or not .2<o1<.4 or i0>.25
             for a in rail_x():
                 tip=(d['base']^box(a+.1,a+RAIL_L-.1,-2,2,7.6,9)).bounding_box()[1]; mouth=(d['shell']^box(a+.1,a+RAIL_L-.1,.1,4,3,3.32)).bounding_box()[1]; print(f'  rail at {a}: catches a wall {mouth-tip:.1f} mm out'); bad+=mouth-tip<2
+            # lowering: the posts stop a cover that is too far forward, and a cover that rests against them goes all the way down
+            sb=lambda x,z: (mv.translate((float(x),0,z+.01))^st).volume(); H=case.GUIDE_H-3.3
+            front={z:next(float(x) for x in np.arange(3.6,-1,-.1) if sb(x,z)>.02) for z in (30,24,18,12,9,6,3,1)}; print('  guide posts stop the cover at',{z:round(x,1) for z,x in front.items()}); bad+=min(front.values())<2.95
+            for z in np.arange(0,H+4,1): rep(f'lowered against the posts, {z} up',sb(3.2,float(z)))
+            tip=next(float(x) for x in np.arange(3.6,-3,-.1) if sb(x,H-.2)>.02); print(f'  post top catches a cover from {tip:.1f} mm'); bad+=tip>.5
+            lim=lambda z: next(float(x) for x in np.arange(3.5,8,.05) if sb(x,z)>.02)-.05
+            print(f'  too far back: free to {lim(9):.2f} above the hooks, {lim(7.8):.2f} on the slope, {lim(2):.2f} down'); bad+=lim(7.8)<lim(9)-.06
             pk=max((mv.translate((float(x),0,.01))^st^box(RIB_X-6,RIB_X+6,-1,3,2,20)).bounding_box()[4]-0 if (mv.translate((float(x),0,.01))^st^box(RIB_X-6,RIB_X+6,-1,3,2,20)).volume()>1e-4 else 0 for x in np.arange(.5,1.6,.1)); print('  click contact seen' if pk else '  NO CLICK'); bad+=not pk
             up=(mv.translate((0,0,.8))^st).volume(); print(f'  lift .8 mm when locked: hooks hold, contact {up:.1f} mm3'); bad+=up<5
             up=(mv.translate((-.8,0,0))^st).volume(); print(f'  push .8 mm too far: stops hold, contact {up:.1f} mm3'); bad+=up<1

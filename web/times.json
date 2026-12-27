@@ -4,8 +4,8 @@
 12.7
 ],
 "test-latch": [
-10893,
-42.8
+11186,
+43.9
 ],
 "small-snap-cap": [
 5558,
@@ -88,52 +88,52 @@
 119.3
 ],
 "base-tall-slide": [
-17659,
-62.3
+18357,
+64.3
 ],
 "one-tall-slide": [
-48389,
-206.4
+49356,
+208.5
 ],
 "shell-tall-slide-short": [
 40170,
 174.5
 ],
 "base-tall-slide-short-server": [
-20979,
-80.2
+21738,
+82.5
 ],
 "one-tall-slide-short-server": [
-62313,
-279.8
+63340,
+282.1
 ],
 "base-tall-slide-short-all": [
-20782,
-78.9
+21543,
+81.2
 ],
 "one-tall-slide-short-all": [
-62105,
-278.5
+63145,
+280.8
 ],
 "shell-tall-slide-full": [
 45296,
 195.8
 ],
 "base-tall-slide-full-server": [
-21826,
-85.8
+22582,
+88.1
 ],
 "one-tall-slide-full-server": [
-68196,
-306.5
+69188,
+308.8
 ],
 "base-tall-slide-full-all": [
-21628,
-84.6
+22384,
+86.9
 ],
 "one-tall-slide-full-all": [
-67996,
-305.2
+68979,
+307.5
 ],
 "shell-low-screws": [
 26739,
@@ -192,51 +192,51 @@
 113.9
 ],
 "base-low-slide": [
-16747,
-59.1
+17439,
+61.1
 ],
 "one-low-slide": [
-46137,
-197.8
+47104,
+199.9
 ],
 "shell-low-slide-short": [
 38061,
 166.0
 ],
 "base-low-slide-short-server": [
-20093,
-77.2
+20849,
+79.5
 ],
 "one-low-slide-short-server": [
-59664,
-268.3
+60696,
+270.6
 ],
 "base-low-slide-short-all": [
-19897,
-75.9
+20651,
+78.2
 ],
 "one-low-slide-short-all": [
-59459,
-267.0
+60499,
+269.3
 ],
 "shell-low-slide-full": [
 42907,
 186.3
 ],
 "base-low-slide-full-server": [
-20939,
-82.9
+21691,
+85.2
 ],
 "one-low-slide-full-server": [
-65198,
-294.1
+66188,
+296.4
 ],
 "base-low-slide-full-all": [
-20743,
-81.6
+21494,
+83.9
 ],
 "one-low-slide-full-all": [
-64996,
-292.9
+65983,
+295.1
 ]
 }

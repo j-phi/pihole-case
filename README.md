@@ -97,7 +97,7 @@ The rivet and snap mounts are not tested in print. The three sleds fit the same 
 The snap sled has two pins that only locate the board. Lips on the two edges opposite the ports take the force when you push a plug in. Two hooks hold the lower edge. When you pull a rear plug out, the pins and the friction of the cap take the force.
 
 ## Select a shell lock
-![The slide lock: lower the shell, put it down 3.5 mm to the rear, push it forward](docs/img/slide-lock.jpg)
+![The slide lock: lower the shell against the guide posts, then push it forward](docs/img/slide-lock.jpg)
 
 | Lock | Advantages | Disadvantages |
 |---|---|---|
@@ -122,6 +122,7 @@ The [latch test](BUILD.md#latch-test) of this version was good in print. Your pr
 | Funnels at the top of the grooves | Guide the sleds into the base. |
 | Lips behind the boards, below the USB and Ethernet ports | Hold the board when you pull out a rear plug. |
 | SLIDE COVER TO LOCK, at the front edge | Shows the direction that locks the shell. Its two arrows point to the front. Slide lock only. |
+| Four tall posts at the sides | Guide the shell down to the correct position. Slide lock only. The posts are not tested in print yet. |
 | Holder behind the front | Holds two spare microSD cards. A card icon is on both long walls. |
 | Lettering on the underside | Gives the name of the case. |
 | Four round seats on the underside | Hold 10 mm rubber feet. The feet also hold the case in place when you push the shell back. |
@@ -170,9 +171,9 @@ The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a di
 
 | Plate | Full cable bay | Short cable bay | Open rear |
 |---|---|---|---|
-| 1. Test print and latch test | 3 h 2 min, 43 g | 3 h 2 min, 43 g | 3 h 2 min, 43 g |
+| 1. Test print and latch test | 3 h 6 min, 44 g | 3 h 6 min, 44 g | 3 h 6 min, 44 g |
 | 2. Sleds and caps for the snap mount (default), and the look-only button | 1 h 42 min, 25 g | 1 h 42 min, 25 g | 1 h 42 min, 25 g |
-| 3. Base with slide lock, and cable exit for the bay | 6 h, 85 g | 5 h 50 min, 80 g | 4 h 54 min, 62 g |
+| 3. Base with slide lock, and cable exit for the bay | 6 h 13 min, 87 g | 6 h 2 min, 83 g | 5 h 6 min, 64 g |
 | 4. Shell with slide lock | 12 h 35 min, 196 g | 11 h 10 min, 174 g | 8 h 7 min, 119 g |
 
 Print the plates in this order, one filament at a time:
@@ -189,7 +190,7 @@ On plate 2, the printer completes the sleds before it starts the caps and the bu
 
 | | Full cable bay | Short cable bay | Open rear |
 |---|---|---|---|
-| All parts | 18 h 52 min, 305 g | 17 h 18 min, 280 g | 13 h 26 min, 206 g |
+| All parts | 19 h 10 min, 308 g | 17 h 36 min, 282 g | 13 h 43 min, 209 g |
 
 - Use this plate for one filament only. All parts grow at the same time, so the print head does not touch a finished part.
 - If one part comes loose, it can spoil the full print. Print plate 1 first, and use plates 2 to 4 for your first case.
@@ -239,7 +240,7 @@ Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print
    - **Cable bay:** connect all cables first. Put each cable in its place at the rear. Attach the cables to the post with straps. Push the cable exit down over the cables, into the two grooves. Then close the shell.
 6. Lock the shell:
    - **Screws:** lower the shell. Install the side screws.
-   - **Slide lock:** lower the shell 3.5 mm behind its final position. Pull it forward until it clicks.
+   - **Slide lock:** hold the shell above the base, a little to the rear. Pull it forward until it touches the four guide posts. Keep it against the posts and lower it to the base. Then pull it forward until it clicks.
 
 To get to a microSD card, remove the shell. The card is at the open front.
 

@@ -60,7 +60,7 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 
 ## Slide lock
 - Hooks on the base go over ledges on the shell. There are 4 on each side with the open rear, 6 with the short bay, and 7 with the full bay. The faces are at 45 degrees, so they print without supports.
-- Put the shell down 3.5 mm (`SLIDE`) to the rear of its final position. Push it forward. Each hook has a stop at its front end.
+- Put the shell down 3.5 mm (`SLIDE`) to the rear of its final position. The [guide posts](#guide-posts) help you to find this position. Push the shell forward. Each hook has a stop at its front end.
 - Two or more hidden wedge rails on each side pull the walls in. See [Wedge rails](#wedge-rails).
 - One spring tongue on each side clicks over a ridge on the shell. To open the case, push the shell back until the tongues release it. Then lift it.
 - The ridge has a long ramp to close and a steep ramp to open. Thus the case is easier to close than to open.
@@ -70,6 +70,16 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 - Calculated force: about 15 N to close and 25 N to open. Friction can change these values by about a third.
 - The new rails and click passed the latch test in print. Do the [latch test](#latch-test) on your printer first. To change the force, change `CLICK` in `case.py`. This is the distance that each tongue bends. Then print the shell and base again.
 - Do not lift the case by the shell until you test the lock with your print.
+
+### Guide posts
+Without a guide, the shell must land 3.1 to 3.8 mm behind its locked position. If it is too far forward, it stops on top of the hooks.
+
+The first and last hook on each side are posts, 40 mm high (`GUIDE_H`).
+1. Hold the shell a little to the rear and lower it to the top of the posts. The sloped tops catch a shell that is up to 3 mm too far forward.
+2. Keep the shell forward against the posts and lower it. The ledges slide down the rear faces of the posts.
+3. When the shell touches the base, it is about 3.1 mm behind its locked position. Push it forward until it clicks.
+
+The front top edge of the other hooks slopes also. It catches a shell that is 0.2 mm too far back. The shell did not change, so a shell that you printed before fits the new base. The posts are not tested in print yet.
 
 ### Wedge rails
 ![Section through a wedge rail, and the rail from above in the lowered and locked positions](docs/img/wedge-rail.png)
@@ -167,13 +177,15 @@ ASSUMED: switch travel of about 2.3 mm. Measure it before you print the cap.
 8. Measure the heat sinks from the board surface. Set `SINK_H` if the height is more than 8 mm.
 
 ## Latch test
-The latch test is on plate 1 of each Bambu Studio project. This test shows how the slide lock feels before you print the shell and base. The two parts are slices of the case, with the same hooks, wedge rails and tongues. The clip has 42 mm walls.
+The latch test is on plate 1 of each Bambu Studio project. This test shows how the slide lock feels before you print the shell and base. The two parts are slices of the case, with the same hooks, wedge rails and tongues. The base has one guide post on each side, 36 mm high. The clip has 42 mm walls.
 
-If you did the fit test before, print only the latch test. Open [`latch-test.3mf`](print/test-print/latch-test.3mf) in Bambu Studio, or print the two `latch-test-*.stl` files. Print time: about 2 h 3 min, 30 g. Use the same PCTG as for the case.
+If you have the clip from an earlier test with wedge rails, print only the base (`latch-test-base.stl`). The clip did not change.
+
+If you did the fit test before, print only the latch test. Open [`latch-test.3mf`](print/test-print/latch-test.3mf) in Bambu Studio, or print the two `latch-test-*.stl` files. Print time: about 2 h 8 min, 31 g. Use the same PCTG as for the case.
 
 1. Put the base on a table with the hooks up.
 2. Hold the clip with its walls down. Make sure that the two arrows point in the same direction.
-3. Lower the clip 3.5 mm behind its final position, until its walls touch the base. The rails must guide the walls in.
+3. Hold the clip against the rear faces of the two posts. Lower it until its walls touch the base. It must go down without a search for the position. The rails must guide the walls in.
 4. Push the clip in the direction of the arrows until it clicks.
 5. Look at the outer faces. The walls must be flush with the base.
 6. Lift the clip. The hooks must hold it.

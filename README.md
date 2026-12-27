@@ -55,6 +55,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - **Print bed** shows the parts on the bed of a Bambu Lab P1S. It has the print time, the filament weight, the files and the parts to buy for the options that you selected. **All** shows the full case on one plate. For each plate, **Download plate** gets the print-ready 3MF file, and **Open in Bambu** opens it in Bambu Studio on your computer. If Bambu Studio asks if you trust the site, select **Yes** to open the file.
 
 **Panel controls**
+- The button next to the gear icon hides the panel. The menu button at the top left shows it again.
 - **View** moves the camera. **Markings** shows the empty base, and **Underside** shows the lettering below it. The model tints the text so that you can read it.
 - **Shell** has three buttons. **On** shows the shell, **Clear** makes it see-through, and **Off** removes it. The model unlocks the shell first, and then lifts it.
 - **Theme** changes all colors. Point to a theme to see it on the model. Click it to keep it.
@@ -62,6 +63,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - **Quality** and **Setting** change the detail and the room.
 
 **Case settings (the gear icon)**
+- **Interior** changes the style of the base: **Aqueduct** (default), **Soft**, **Bridge**, **Brutalist** or **Original**. The first four are previews. Only **Original** has print files.
 - **Height** changes between 125 mm and 117 mm.
 - **Shell lock** changes between the slide lock and screws.
 - **Rear** changes between the cable bay (default) and the open rear.

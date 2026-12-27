@@ -12,7 +12,7 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 | 117 mm (compact) | `print/style-A-117mm/` | 9.5 mm for USB-C and HDMI, 8 mm for audio |
 
 ## Files
-- `docs/index.html`: interactive model of style A, with a height switch. The Interior menu also shows four previews with a new lock. The previews have no print files, only a [test print](#corner-lock-test). `models/style-A.glb`: file for 3D Builds.
+- `docs/index.html`: interactive model of style A, with a height switch. The Interior menu in the settings also shows four previews with a new lock. The previews have no print files, only a [test print](#corner-lock-test). `models/style-A.glb`: file for 3D Builds.
 - `print/test-print/`: print this first. `print/style-*/` and `print/shared/`: STLs, already in print orientation.
 - `case.py`: parametric source. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate. `thermal_cap.py`: snap cap temperatures. `thermal_map.py`: temperatures for the **Heat** view. `air_flow.py`: air paths for the **Heat** view.
 

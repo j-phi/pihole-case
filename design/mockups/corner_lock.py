@@ -210,7 +210,8 @@ def cover_rim(sh,o,r=.5):      # the bottom edge of the cover, where the fingers
     k=[(ZF-.1,o.offset(-r,JoinType.Miter)),(ZF,o.offset(-r,JoinType.Miter))]+[(ZF+r*(1-math.cos(t)),o.offset(-r*(1-math.sin(t))-1e-4,JoinType.Miter)) for t in np.linspace(.2,np.pi/2,6)]+[(ZF+r+.1,o)]
     return sh-(o.offset(3,JoinType.Miter).extrude(r+.1).translate((0,0,ZF-.05))-loft([(z,one(q)) for z,q in k]))
 def cards_soft(c): w=box(17.5,37.5,35,45,13.7,16); return (c-w)+(soften(c^box(17.5,37.5,35,45,9,16),.35)^w)
-def chassis(st): c=rim(cards_soft(towers_soft(_ch(st)-soft())),0,ZF)-channel(); return (c-tower_lines(c))+sb+(tower_feet()^box(-10.7,P1,2.9,69.1,0,20))
+SEATS=U([cylZ(x,y,-1,.4,10.4) for x in (-5,XR-9) for y in (6,66)])      # for 10 mm stick-on feet
+def chassis(st): c=rim(cards_soft(towers_soft(_ch(st)-soft())),0,ZF)-channel(); return (c-tower_lines(c))+sb+(tower_feet()^box(-10.7,P1,2.9,69.1,0,20))-SEATS      # last, because the corner posts start at the bottom of the floor
 _gate=case.gate; GATE={}
 def gate(k):
     if k not in GATE: GATE[k]=soften(_gate(k),.45)
@@ -223,6 +224,7 @@ if __name__=='__main__':
     def rep(l,v,lim=.03):
         global bad
         if v>lim: bad+=1; print('   FAIL',l,round(v,2))
+    rep('foot seat not empty',(U([cylZ(x,y,0,.38,10.3) for x in (-5,XR-9) for y in (6,66)])^b).volume())
     rep('base pieces',len(b.decompose())-1); rep('shell pieces',len(sh.decompose())-1)
     fx={n:m for n,m in d.items() if n not in('shell','switch','accent-button-cap')}; B=[board(y) for y in YP]
     for i in (0,1):

@@ -12,7 +12,7 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 | 117 mm (compact) | `print/style-A-117mm/` | 9.5 mm for USB-C and HDMI, 8 mm for audio |
 
 ## Files
-- `docs/index.html`: interactive model of style A, with a height switch. `models/style-A.glb`: file for 3D Builds.
+- `docs/index.html`: interactive model of style A, with a height switch. The Interior menu also shows four previews with a new lock. The previews have no print files, only a [test print](#corner-lock-test). `models/style-A.glb`: file for 3D Builds.
 - `print/test-print/`: print this first. `print/style-*/` and `print/shared/`: STLs, already in print orientation.
 - `case.py`: parametric source. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate. `thermal_cap.py`: snap cap temperatures. `thermal_map.py`: temperatures for the **Heat** view. `air_flow.py`: air paths for the **Heat** view.
 
@@ -198,6 +198,24 @@ If you did the fit test before, print only the latch test. Open [`latch-test.3mf
 8. Do steps 3 to 7 twenty times. The click must stay the same.
 
 Print the shell and base only after this test is good. The first version of the shell does not fit the new base.
+
+## Corner lock test
+This test is for the preview interiors: Soft, Aqueduct, Bridge and Brutalist. They use a new lock, the corner lock. You lower the shell in front of its final position and push it to the rear. The locking parts are the same in all four interiors. The parts of the first [latch test](#latch-test) do not fit this test.
+
+The test is a short case, 96 x 78 x 42 mm. It is made from the front end and the rear end of the Aqueduct interior. Open [`corner-lock-test.3mf`](print/test-print/corner-lock-test.3mf) in Bambu Studio, or print the three `corner-lock-test-*.stl` files without supports. Print time: about 4 h 39 min, 70 g. Use the same PCTG as for the case.
+
+1. Put the base on a table. The end with the cable guides is the rear.
+2. Lower the cable exit into the two grooves at the rear.
+3. Hold the cover with its opening at the rear. Lower it about 3.5 mm in front of its final position. It must go down between the four posts without force.
+4. Push the cover to the rear until it clicks.
+5. Look at the outer faces. The walls must be flush with the base.
+6. Lift the cover at the front, at the rear and at each corner. The four hooks must hold it.
+7. Pull the cover forward. It must release and come off.
+8. Do steps 3 to 7 twenty times. The click must stay the same.
+9. Put a 2.5 mm cable tie through a guide, along the channel in the floor and up through a different guide. The tip must come up without a tool.
+10. Put a stick-on foot, 10 mm wide and about 1 mm high, into each front seat. It must lie flat.
+
+This test does not include the two hooks on the long sides. It also does not show if the long side walls stay straight between the hooks.
 
 ## Assembly
 1. Attach each board to its sled. See [the three mounts](README.md#assemble).

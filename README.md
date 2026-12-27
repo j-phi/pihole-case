@@ -58,6 +58,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 **Panel controls**
 - The button next to the gear icon hides the panel. The menu button at the top left shows it again.
 - **View** moves the camera. **Markings** shows the empty base, and **Underside** shows the lettering below it. The model tints the text so that you can read it.
+- **Explode** shows a slider directly below the buttons. Drag it from 0% to 100% to move the parts by hand.
 - **Shell** has three buttons. **On** shows the shell, **Clear** makes it see-through, and **Off** removes it. The model unlocks the shell first, and then lifts it.
 - **Theme** changes all colors. Point to a theme to see it on the model. Click it to keep it.
 - The controls below **Theme** change the material and color of one part.

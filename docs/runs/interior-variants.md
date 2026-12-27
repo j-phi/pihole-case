@@ -22,4 +22,4 @@ Goal: Soft, Aqueduct, Bridge and Brutalist work with every setting. The page loa
 4. [ ] Plates and times (Sonnet agent: `plate_times.py`). Commit, push
 5. [x] Cable tie option in every configuration. Commit, push
 6. [ ] Remaining artifacts: corner of the support foot, stripes in the shading. Commit, push
-7. [ ] Slider directly below Explode, 0 to 100 %. Commit, push
+7. [x] Slider directly below Explode, 0 to 100 %. Commit, push

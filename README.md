@@ -180,8 +180,16 @@ The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a di
 |---|---|---|---|
 | 1. Test print and latch test | 3 h 6 min, 44 g | 3 h 6 min, 44 g | 3 h 6 min, 44 g |
 | 2. Sleds and caps for the snap mount (default), and the look-only button | 1 h 42 min, 25 g | 1 h 42 min, 25 g | 1 h 42 min, 25 g |
-| 3. Base with slide lock, and cable exit for the bay | 6 h 13 min, 87 g | 6 h 2 min, 83 g | 5 h 6 min, 64 g |
-| 4. Shell with slide lock | 12 h 35 min, 196 g | 11 h 10 min, 174 g | 8 h 7 min, 119 g |
+| 3. Base with slide lock, and cable exit for the bay | 6 h 13 min, 87 g | 6 h 2 min, 82 g | 5 h 6 min, 64 g |
+| 4. Shell with slide lock | 12 h 35 min, 196 g | 11 h 10 min, 174 g | 8 h 6 min, 119 g |
+
+The Aqueduct interior, from **Print bed** in the viewer (the other new interiors are within 13 min and 5 g of these values for the full cable bay):
+
+| Plate | Full cable bay | Short cable bay | Open rear |
+|---|---|---|---|
+| 1. Corner lock test (`pi-case-test-corner.3mf`) | 4 h 39 min, 71 g | 4 h 39 min, 71 g | 4 h 39 min, 71 g |
+| 3. Base with slide lock, and cable exit for the bay | 6 h 6 min, 82 g | 5 h 56 min, 78 g | 5 h 17 min, 64 g |
+| 4. Shell with push-back slide lock | 12 h 17 min, 197 g | 10 h 54 min, 175 g | 7 h 34 min, 116 g |
 
 Print the plates in this order, one filament at a time:
 1. Print plate 1. Do the [test print checks](BUILD.md#test-print) and the [latch test](BUILD.md#latch-test).
@@ -197,7 +205,7 @@ On plate 2, the printer completes the sleds before it starts the caps and the bu
 
 | | Full cable bay | Short cable bay | Open rear |
 |---|---|---|---|
-| All parts | 19 h 10 min, 308 g | 17 h 36 min, 282 g | 13 h 43 min, 209 g |
+| All parts, Original | 19 h 9 min, 308 g | 17 h 37 min, 282 g | 13 h 42 min, 208 g |
 
 - Use this plate for one filament only. All parts grow at the same time, so the print head does not touch a finished part.
 - If one part comes loose, it can spoil the full print. Print plate 1 first, and use plates 2 to 4 for your first case.

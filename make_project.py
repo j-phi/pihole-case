@@ -60,10 +60,10 @@ def small(mount,*buttons):        # sleds, then caps and button
     a,pa=group((SL,71,82),(SL,71,174)); b,pb=group(*([(CP,178,128),(CP,192,128)] if mount=='snap' else []),*[(load(f'print/style-A/accent-button-{n}.stl'),178+14*i if mount!='snap' else 208,128+16*i) for i,n in enumerate(buttons)])
     gap=pb[0][0]-b.extents[0]/2-pa[0][0]-a.extents[0]/2; assert gap>=CLEAR+1 and a.extents[2]<30 and b.extents[2]<30,gap
     return plate('2 Sleds, '+('caps, ' if mount=='snap' else '')+'button',obj(f'sleds-{mount}',a,pa),obj('caps-and-button' if mount=='snap' else 'button',b,pb,2,sparse_infill_density='100%'),seq=True)
-def everything(d,sfx,exit_):      # the full case, one filament, all parts at the same time
+def everything(d,sfx,exit_,base=None,shell=None,gate=None):      # the full case, one filament, all parts at the same time. base, shell, gate: other shapes
     S=load('print/shared/sled-snap-2x.stl'); C=load('print/shared/cap-for-snap-sled-2x.stl',90); B=[load(f'{d}accent-button-{n}.stl') for n in ('cap','look-only')]
-    return plate('All parts, one filament',obj('sled-1',S,[(67,36)]),obj('sled-2',S,[(161,36)]),obj('base',load(f'{d}base{sfx}.stl'),[(100,116)],**BRIM(5)),obj('shell',load(f'{d}shell{sfx}.stl'),[(100,206)]),
-        *([obj('cable-exit-'+exit_,load(f'print/shared/cable-exit-{exit_}.stl'),[(225,116)])] if exit_ else []),*[obj(f'cap-{i}',C,[(x,206)],sparse_infill_density='100%') for i,x in ((1,208),(2,224))],obj('button-working',B[0],[(241,196)]),obj('button-look-only',B[1],[(241,216)]))
+    return plate('All parts, one filament',obj('sled-1',S,[(67,36)]),obj('sled-2',S,[(161,36)]),obj('base',load(base or f'{d}base{sfx}.stl'),[(100,116)],**BRIM(5)),obj('shell',load(shell or f'{d}shell{sfx}.stl'),[(100,206)]),
+        *([obj('cable-exit-'+exit_,load(gate or f'print/shared/cable-exit-{exit_}.stl'),[(225,116)])] if exit_ else []),*[obj(f'cap-{i}',C,[(x,206)],sparse_infill_density='100%') for i,x in ((1,208),(2,224))],obj('button-working',B[0],[(241,196)]),obj('button-look-only',B[1],[(241,216)]))
 BRIM=lambda w: dict(brim_type='outer_only',brim_width=str(w))
 A='print/style-A/'
 t=trimesh.load('print/test-print/fit-and-port-test.stl').split(only_watertight=False)

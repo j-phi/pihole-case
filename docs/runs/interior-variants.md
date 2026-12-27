@@ -21,7 +21,11 @@ Goal: Soft, Aqueduct, Bridge and Brutalist work with every setting. The page loa
 1. [x] Model takes height, rear and lock (`interior.py`), names, mark, bundle exit
 2. [x] `check_interiors.py`: every variant. Commit, push
 3. [x] Page loads the correct shapes in every mode (Sonnet agent: `web/`). Commit, push
-4. [ ] Plates and times (Sonnet agent: `plate_times.py`). Commit, push
+4. [x] Plates and times (Sonnet agent: `plate_times.py`). Commit, push
 5. [x] Cable tie option in every configuration. Commit, push
-6. [ ] Remaining artifacts: support foot, stripes, Brutalist shadow lines (now one outline round tower and support), front lip, foot of the side hook. New mark and smooth lettering. Commit, push
+6. [x] Remaining artifacts: support foot, stripes, Brutalist shadow lines (now one outline round tower and support), front lip, foot of the side hook. New mark and smooth lettering. Commit, push
 7. [x] Slider directly below Explode, 0 to 100 %. Commit, push
+
+## State (27 Dec 2026)
+All phases are complete. All 48 models, 112 cable checks and 291 plates are good.
+Open: the corner lock is not print-tested. Print `print/plates/pi-case-test-corner.3mf` first.

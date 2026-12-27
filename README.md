@@ -50,13 +50,13 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 
 **Mode buttons at the top of the panel**
 - **Explode** opens the case. Click it again to close the case.
-- **Wiring** connects the cables. Use the checkboxes to select cables. If you remove cables with **See-through** on, the shell stays closed. With the USB-C power connected, click the front button to turn the Pis on and off.
+- **Wiring** connects the cables. Use the checkboxes to select cables. If you remove cables with **Shell** at **Clear**, the shell stays closed. With the USB-C power connected, click the front button to turn the Pis on and off.
 - **Heat** colors each part by its estimated temperature. The lines show the path of the air: in through the lower holes, up over the boards, and out through the roof. The pulses move faster where the air is faster. Select **Idle**, **Typical** or **Full load** for the two Pis. Point to a part to read its temperature at that point. You can use **Heat** together with **Explode** and **Wiring**. Select **°C** or **°F** for the temperatures. **PLA and PCTG limits** shows the ideal temperature range of each plastic below the scale. **Heat** does not work in **Studio** quality, so the viewer changes to **High**.
 - **Print bed** shows the parts on the bed of a Bambu Lab P1S. It has the print time, the filament weight, the files and the parts to buy for the options that you selected. **All** shows the full case on one plate. For each plate, **Download plate** gets the print-ready 3MF file, and **Open in Bambu** opens it in Bambu Studio on your computer. If Bambu Studio asks if you trust the site, select **Yes** to open the file.
 
 **Panel controls**
 - **View** moves the camera. **Markings** shows the empty base, and **Underside** shows the lettering below it. The model tints the text so that you can read it.
-- **Shell** shows the shell, makes it see-through, or removes it. The model unlocks the shell first, and then lifts it.
+- **Shell** has three buttons. **On** shows the shell, **Clear** makes it see-through, and **Off** removes it. The model unlocks the shell first, and then lifts it.
 - **Theme** changes all colors. Point to a theme to see it on the model. Click it to keep it.
 - The controls below **Theme** change the material and color of one part.
 - **Quality** and **Setting** change the detail and the room.

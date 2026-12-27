@@ -14,6 +14,8 @@ Goal: Soft, Aqueduct, Bridge and Brutalist work with every setting. The page loa
 - Third cable exit "bundle": one arch, a different one for each style. New interiors only: in Original the strap post is in the way.
 - The open rear has a floor channel and one guide for each board, so that a cable tie can hold the cables.
 - User (27 Dec): commit and push to main when each phase is done. Use parallel agents, Sonnet for execution.
+- User (27 Dec): the mark in the cable bay has no word CASE. "TAU" uses the lettering of PRIMARY and SECONDARY. The mark stays centred. The underside keeps "TAU CASE".
+- User (27 Dec): all curves in the lettering and in the mark must be smooth. `engrave.py` uses the true curves, with an error of 0.003 mm or less. This changes every part with lettering, also in Original: slice all plates again.
 
 ## Phases
 1. [x] Model takes height, rear and lock (`interior.py`), names, mark, bundle exit
@@ -21,5 +23,5 @@ Goal: Soft, Aqueduct, Bridge and Brutalist work with every setting. The page loa
 3. [x] Page loads the correct shapes in every mode (Sonnet agent: `web/`). Commit, push
 4. [ ] Plates and times (Sonnet agent: `plate_times.py`). Commit, push
 5. [x] Cable tie option in every configuration. Commit, push
-6. [ ] Remaining artifacts: corner of the support foot, stripes in the shading. Commit, push
+6. [ ] Remaining artifacts: support foot, stripes, Brutalist shadow lines (now one outline round tower and support), front lip, foot of the side hook. New mark and smooth lettering. Commit, push
 7. [x] Slider directly below Explode, 0 to 100 %. Commit, push

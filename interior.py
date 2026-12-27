@@ -65,9 +65,9 @@ def foot(p,k=1):      # p = outline, or a function that gives the outline at a h
     for t in np.linspace(0,1,10):
         z=FH*k*t*t; d=FW*k*((1-t*t) if HARD else 1-math.sqrt(max(0,1-(1-t*t)**2))); c=cs(p(z) if callable(p) else p); o.append((ZF-.01+z,one(c.offset(d,JoinType.Square if HARD else JoinType.Round,2.0,48) if d>1e-4 else c)))
     return loft(o)
-def ring(p,z,d=.45):      # a V groove all the way round a part, so that it looks the same from every side. p = outline at that height
-    c=cs(p); o,i=[one(q) for q in (c.offset(.02,JoinType.Miter),c.offset(-d,JoinType.Miter))]
-    return c.offset(1.5,JoinType.Miter).extrude(2*d).translate((0,0,z-d))-loft([(z-d-.01,o),(z,i),(z+d+.01,o)])
+def ring(ps,z,d=.45):      # a V groove all the way round a part, so that it looks the same from every side. ps = outlines at that height, each without a hollow
+    c=[cs(p) for p in ps]; k=[[one(q) for q in (w.offset(.02,JoinType.Miter),w.offset(-d,JoinType.Miter))] for w in c]
+    return U([w.offset(1.5,JoinType.Miter).extrude(2*d).translate((0,0,z-d)) for w in c])-U([loft([(z-d-.01,o),(z,i),(z+d+.01,o)]) for o,i in k])
 def soften(m,r=.55):      # rounds every outside edge with radius r (brutalist: bevels it). It only removes material, so no fit becomes tighter
     e=M.sphere(r,4 if HARD else 16); return m.minkowski_difference(e).minkowski_sum(e)^m
 def top_only(m,z,r): return m.trim_by_plane((0,0,-1),-z)+soften(m,r).trim_by_plane((0,0,1),z-.001)
@@ -82,7 +82,7 @@ def post(x,H):
     c=x+PL/2;
     p=loft([(0,at(plan_post(),c,PY))]+[(z,at(q,c,PY)) for z,q in dome(PL,PR,H-11,H,2.6,.8)])
     if HARD: p=p^loft([(z,at(plan_post(),c,PY)) for z in (0,H)])
-    if HARD: p-=U([ring(at(plan_post(),c,PY),z) for z in shadow(12,H-11.5)])
+    if HARD: p-=U([ring([at(plan_post(),c,PY)],z) for z in shadow(12,H-11.5)])
     return p-box(x-.1,x+3.25,-1,3.0,2.99,6.3)-yz(HK,x-.1,x+3.25) if SL else p
 JAMB=rounded([(P0+2.5,2.6),(P1,2.6),(P1,7.2),(G-1.7,7.2),(P0+2.5,4.6)],1.0)      # holds the cable exit, ends level with its top
 jamb=soften(loft([(0,JAMB),(26.7,JAMB),(27.5,one(cs(JAMB).offset(-.6,JoinType.Miter)))])-box(G-.1,G+2.4,5,8,2.99,60),.4)-(box(P0-.1,P0+3.25,-1,3.0,2.99,6.3)+yz(HK,P0-.1,P0+3.25) if SL else E0)      # same space for the hook as in the post
@@ -137,22 +137,21 @@ def fin_cuts(g,rear):
             z0=17.5 if blind(g,rear,x) else WZ[0]
             if min(top)<z0+6: continue
             c+=onY(poly([(x-2.5,z0),(x+2.5,z0)]+[(q,t) for q,t in zip(u[::-1],top[::-1])]),g-1,g+4)
-    if HARD:
-        for z in shadow(12,TOP+36 if rear else TOP-4): c+=ring(fin_plan(g,rear,z),z)
     return c
+name_zone=lambda a,g: box(F0-3,F0+.9,a-1.6,g+1.6,LBL[0]-LBL[1],LBL[0]+LBL[1])+box(84.7,88,a-1.6,g+1.6,LBL[0]-LBL[1],LBL[0]+LBL[1])      # the shadow lines do not cross the names
 def tower_feet():      # tower and fin use the same outline for the foot, so it goes round without a break
     f=E0
     for a,g in zip(G0,G1):
         f+=foot(rounded(rect(F0,-3.6,a-2.4,g+2.4),1.0))+foot(rounded(rect(80.6,85.6,a-2.4,g+2.4),1.0))
         for rear in (0,1): f+=foot(lambda z: fin_plan(g,rear,z+ZF,1.0))
     return f
-def tower_lines(ch):      # the same lines go on round the towers, but not inside a joint
+def tower_lines(ch):      # brutalist: each line goes round the tower and its support as one outline, but not inside a joint with another part
     if not HARD: return E0
     c=j=o=E0
     for a,g in zip(G0,G1):
-        for x0,x1,t in ((F0,-3.6,TOP-4),(80.6,85.6,TOP+36)):
-            c+=U([ring(rounded(rect(x0,x1,a-2.4,g+2.4),1.0),z) for z in shadow(12,t)])-(box(F0-1,F0+.9,a-1.6,g+1.6,LBL[0]-LBL[1],LBL[0]+LBL[1])+(box(84.7,86.6,a-1.6,g+1.6,LBL[0]-LBL[1],LBL[0]+LBL[1])));      # not across the names
-            o+=ch^(box(x0-9,x1+9,a-9,g+9,12,150)-box(x0,x1,a-2.4,g+2.4,0,200))
+        for rear,(x0,x1,t) in enumerate(((F0,-3.6,TOP-4),(80.6,85.6,TOP+36))):
+            c+=U([ring([rounded(rect(x0,x1,a-2.4,g+2.4),1.0),fin_plan(g,rear,z,1.0)],z) for z in shadow(12,t)])-name_zone(a,g)
+            o+=ch^(box(-14 if not rear else 40,24 if not rear else x1+9,a-9,g+9,12,150)-box(x0,x1,a-2.4,g+2.4,0,200)-box(x0-1 if not rear else 40,24 if not rear else x1,g-.05,g+2.45,0,200))
     o=U([o.translate((x,y,0)) for x in (-.6,0,.6) for y in (-.6,0,.6)])
     return c-o
 def soft():
@@ -208,7 +207,7 @@ def side_feet():      # not where the cover, the cable exit or the spring moves.
     f=foot(at(plan_post(),F0+PL/2,PY))+(foot(JAMB) if BY else E0)
     if SL: f+=(foot(at(pill(PL,PR),MX+PL/2,PY),.6) if BY else E0)+foot(ROOT,.6)
     if SL and BY: f+=foot(at(plan_post(),P0+PL/2,PY))
-    f=f^box(-10.7,P1,2.9,20,0,20)
+    f=f^box(-10.7,P1,3.0,20,0,20)
     if BY: f-=box(G-.1,P1+5,5,20,2.99,60)
     return f-box(C-6,SR+.1,-1,9,0,20) if SL else f
 def boss(x): o=rounded(rect(x-5,x+5,.25,10),1.6); return soften(loft([(0,o),(SZ+5,o)]),.8)+(foot(o,.6)^box(x-9,x+9,.25,13,0,20))      # for a side screw
@@ -216,15 +215,16 @@ def rear_wall():      # open rear, slide lock: the parts of the rear wall betwee
     w=E0
     for y0,y1 in ((YP[0]+2.9,YP[1]-19.3),(YP[1]+2.9,YIN-.3)): w+=soften(box(85.5,XR,y0,y1,0,case.REAR_Z+case.DZ),.6)+box(85.5,XR-.6,y0+.6,y1-.6,0,ZF)
     return w
+LIP=[E0]
 def lip_soft(l):      # open rear: the towers are the stop at the rear, so the lip has only its sides and front there
     if not BY: l=l-box(80,90,2.26,YIN-2.26,0,20)
-    return soften(l,.5) if l.volume()>1 else l
+    LIP[0]=soften(l,.5) if l.volume()>1 else E0; return E0      # chassis() adds it last: towers_soft() would round it where its region ends
 case.lip_soft=lip_soft
 if SL:
     lock=both(post(F0,30)+click_b()+U([rib(*q) for q in RIBS])+side_feet())
     if BY: lock+=both(side_hook()+post(P0,40)); HOOKS=[F0,MX,P0]
     else:
-        far=side_hook(P0); near=post(P0,40)+(foot(at(plan_post(),P0+PL/2,PY))^box(P0-5,P1,2.9,20,0,20)); lock+=near+mir(far)+rear_wall(); HOOKS=[F0,P0]
+        far=side_hook(P0); near=post(P0,40)+(foot(at(plan_post(),P0+PL/2,PY))^box(P0-5,P1,3.0,20,0,20)); lock+=near+mir(far)+rear_wall(); HOOKS=[F0,P0]
     ss=both(U([ledge(x) for x in HOOKS])+click_s()+U([pad(a,b+S) for a,b in RIBS])); sc=both(U([groove(a-1,b+S+1) for a,b in RIBS]))
 else: lock=both(post(F0,30)+U([boss(x) for x in shell_screws()])+side_feet()); ss=sc=E0; HOOKS=[]
 DRILL=U([both(cylY(x,SZ,-1,9,SCREW_PILOT)) for x in shell_screws()]) if not SL else E0
@@ -251,7 +251,7 @@ def marks(d=.5):      # names on the front of the front supports and on the back
     if BY: m+=on_floor('stack' if REAR=='full' else 'stack_s',109 if REAR=='full' else 95.8,36)
     return m
 SEATS=U([cylZ(x,y,-1,.4,10.4) for x in (-5,XR-9) for y in (6,66)])      # for 10 mm stick-on feet
-def chassis(st): c=rim(cards_soft(towers_soft(_ch(st)-soft())),0,ZF)-channel(); c=c+(E0 if BY else lanes()); return (c-tower_lines(c))+sb+(tower_feet()^box(-10.7,P1 if BY else 85.6,2.9,69.1,0,20))-SEATS-DRILL-marks()      # last, because the corner posts start at the bottom of the floor
+def chassis(st): c=rim(cards_soft(towers_soft(_ch(st)-soft())),0,ZF)-channel(); c=c+(E0 if BY else lanes())+LIP[0]; return (c-tower_lines(c))+sb+(tower_feet()^box(-10.7,P1 if BY else 85.6,2.9,69.1,0,20))-SEATS-DRILL-marks()      # last, because the corner posts start at the bottom of the floor
 _gate=case.gate; GATE={}
 def one_exit():      # one opening for all cables in one bundle. Each style has its own arch, with a line round it on both faces
     w,h=17,22.2; a=np.linspace(0,np.pi,49)

@@ -496,7 +496,7 @@ if __name__=='__main__':
     for k,n in (('server','server'),('all','everything')): tm(onbed(gates[k].rotate((0,-90,0)))).export(f'print/shared/cable-exit-{n}.stl')
     g={n:pk(m) for n,m in combos['A','screws','full'].items() if n not in('switch','shell','base') and not n.startswith('sled') and not re.match(r'screw-\d',n)}; g['accent-button-look-only']=pk(look)
     mt={k:{n:pk(m) for i,yp in enumerate(YP) for n,m,c in mount_parts(i,yp,k,'')} for k in MOUNTS}
-    hull={('tall' if h=='A' else 'low')+'-'+lk+('-'+bay if bay else ''):{n:pk(ps[n]) for n in ('shell','base')} for (h,lk,bay),ps in combos.items()}
+    hull={('tall' if h=='A' else 'low')+'-'+lk+('-'+bay if bay else ''):{n:pk(ps[n].simplify(.005)) for n in ('shell','base')} for (h,lk,bay),ps in combos.items()}
     keep=dict(AREA)
     for (h,lk,bay),m in old_bases().items(): hull[('tall' if h=='A' else 'low')+'-'+lk+('-'+bay if bay else '')]['base0']=pk(m)
     AREA.clear(); AREA.update(keep)

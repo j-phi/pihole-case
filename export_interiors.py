@@ -11,7 +11,7 @@ from case import pk,tm,onbed
 SRC=os.environ.get('OUT','/tmp/lk')+'/v'; STYLES=('soft','aqueduct','bridge','brutalist'); INSIDE=('base-aqueduct-tall-slide-full','cover-tall-full')
 def one(f):
     n=os.path.basename(f)[:-4]; n='base-'+n if n.split('-')[0] in STYLES else n; q=np.load(f); m=Manifold(Mesh(q['v'],q['f'])); s=m.simplify(.005)
-    p={'base':m,'cover':m.rotate((180,0,0)),'exit':m.rotate((0,-90,0))}[n.split('-')[0]].simplify(.02); t=tm(onbed(p)); assert t.is_watertight,n; t.export(f'build/interiors/{n}.stl')
+    p={'base':m,'cover':m.rotate((180,0,0)),'exit':m.rotate((0,-90,0))}[n.split('-')[0]].simplify(.01); t=tm(onbed(p)); assert t.is_watertight,n; t.export(f'build/interiors/{n}.stl')
     d=pk(s); d['cm3']=round(m.volume()/1000,1)
     if not n.startswith('exit'): open(f'docs/shapes/{n}.js','w').write(f"(window.SHAPES??={{}})['{n}']={json.dumps(d,separators=(',',':'))};\n")
     return n,d

@@ -34,3 +34,13 @@ The cover is difficult to put down in the correct position. It must land 3.1 to 
 - A cover that is fully back touches the slope of the hook, not its flat top.
 
 `check_cables.py` tests the posts against all cables and plugs.
+
+## Addition: landing line (approved 2026-12-27)
+The posts do not show the user where to put the cover. Three options were tested in the model:
+1. **Rear guides:** they fit, but they decrease the play by only 0.2 mm. The front sled posts already stop a cover that is too far back.
+2. **Ridge with slots:** the ledges are inside the cover, so the user cannot see which slot they go into. A solid ridge 36 mm high also covers about half of the side intake vents.
+3. **Line at the front edge (selected).** The user can see it when the cover comes down.
+
+- The line is 0.8 mm wide. Its rear edge is where the front of the cover lands at 3.1 mm. The full line shows when the position is correct.
+- The text is shorter (SLIDE TO LOCK), so the line has space at each front corner.
+- `check_variants.py` tests the position of the line and its distance to the text.

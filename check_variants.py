@@ -56,6 +56,9 @@ for name,mv,st in (('working button',U([d['shell'],d['switch'],d['accent-button-
             tip=next(float(x) for x in np.arange(3.6,-3,-.1) if sb(x,H-.2)>.02); print(f'  post top catches a cover from {tip:.1f} mm'); bad+=tip>.5
             lim=lambda z: next(float(x) for x in np.arange(3.5,8,.05) if sb(x,z)>.02)-.05
             print(f'  too far back: free to {lim(9):.2f} above the hooks, {lim(7.8):.2f} on the slope, {lim(2):.2f} down'); bad+=lim(7.8)<lim(9)-.06
+            # landing line at the front edge: all of it shows when the cover is in the correct position. A cover that is too far forward, or locked, hides it
+            fr=d['shell'].bounding_box()[0]; gr=(box(-13.5,-9.5,.5,case.LAND_L-.5,2.6,2.9)-d['base']).bounding_box(); gap=YIN/2-case.ENG['lock'].bounds()[2]-case.LAND_L
+            print(f'  landing line {gr[0]:.1f} to {gr[3]:.1f}, front of the cover {fr+3.1:.1f} to {fr+lim(2):.1f}, locked {fr:.1f}, {gap:.1f} to the text'); bad+=not fr+2.9<gr[3]<fr+3.11 or gr[0]<fr or gap<2
             pk=max((mv.translate((float(x),0,.01))^st^box(RIB_X-6,RIB_X+6,-1,3,2,20)).bounding_box()[4]-0 if (mv.translate((float(x),0,.01))^st^box(RIB_X-6,RIB_X+6,-1,3,2,20)).volume()>1e-4 else 0 for x in np.arange(.5,1.6,.1)); print('  click contact seen' if pk else '  NO CLICK'); bad+=not pk
             up=(mv.translate((0,0,.8))^st).volume(); print(f'  lift .8 mm when locked: hooks hold, contact {up:.1f} mm3'); bad+=up<5
             up=(mv.translate((-.8,0,0))^st).volume(); print(f'  push .8 mm too far: stops hold, contact {up:.1f} mm3'); bad+=up<1

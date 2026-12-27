@@ -222,11 +222,13 @@ def underneath(k,x,y,d=.4): return ENG[k].mirror((1,0)).translate((x,y)).extrude
 def close_marks(low_top,d=.4):     # the steps to close the shell, inside both side walls, just above the lower vents
     k='close' if BAY=='full' else 'close2'; at=((X0+X1)/2,low_top+7.5)
     return onY(ENG[k].translate(at),YIN-1,YIN+d)+onY(ENG[k+'_r'].mirror((1,0)).translate(at),-d,1)
+LAND, LAND_L = (-11.7,-10.9), 8.5                              # landing line: all of it shows in front of a cover that is in the correct position to lower. The locked cover hides it
 def details(sl):      # what is cut into the base plate, and what stands on it
     cut=[on_floor('primary',38.5,22),on_floor('secondary',38.5,58)]                      # which Pi goes where
     cut+=[cylZ(x,y,-1,.8,10.4) for x in (-5,XR-9) for y in (6,66)]                        # seats for 10 mm rubber feet
     cut.append(underneath('underside',(-14+XR)/2,36))                                    # name of the case
     if sl: cut.append(ENG['lock'].rotate(-90).translate((-11.2,YIN/2)).extrude(1.5).translate((0,0,ZF-.5)))    # along the front edge, in front of the sled posts
+    if sl: cut+=[box(*LAND,y0,y1,ZF-.5,ZF+1) for y0,y1 in ((-2.2,LAND_L),(YIN-LAND_L,YIN+2.2))]      # landing line, from each front corner to the text
     card=box(20,35,36.4,43.6,1,10)                                                       # holder for two spare microSD cards. Starts inside the floor: it must not fill the underside lettering
     for y in (38.6,41.4): card-=box(21.7,33.3,y-.65,y+.65,ZF,11)+onX(poly([(y-1.15,10.01),(y+1.15,10.01),(y+.65,9.4),(y-.65,9.4)]),21.7,33.3)
     card-=onY(ENG['card'].translate((27.5,6.5)),35,36.8)+onY(ENG['card'].mirror((1,0)).translate((27.5,6.5)),43.2,45)      # card icon on both long walls

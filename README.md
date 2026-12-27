@@ -97,7 +97,7 @@ The rivet and snap mounts are not tested in print. The three sleds fit the same 
 The snap sled has two pins that only locate the board. Lips on the two edges opposite the ports take the force when you push a plug in. Two hooks hold the lower edge. When you pull a rear plug out, the pins and the friction of the cap take the force.
 
 ## Select a shell lock
-![The slide lock: lower the shell against the guide posts, then push it forward](docs/img/slide-lock.jpg)
+![The slide lock: lower the shell to the line at the front edge, then push it forward](docs/img/slide-lock.jpg)
 
 | Lock | Advantages | Disadvantages |
 |---|---|---|
@@ -121,8 +121,9 @@ The [latch test](BUILD.md#latch-test) of this version was good in print. Your pr
 | PRIMARY and SECONDARY | Show the position of each Pi. |
 | Funnels at the top of the grooves | Guide the sleds into the base. |
 | Lips behind the boards, below the USB and Ethernet ports | Hold the board when you pull out a rear plug. |
-| SLIDE COVER TO LOCK, at the front edge | Shows the direction that locks the shell. Its two arrows point to the front. Slide lock only. |
-| Four tall posts at the sides | Guide the shell down to the correct position. Slide lock only. The posts are not tested in print yet. |
+| Line at the front edge | Shows where the front of the shell must land. When the full line shows in front of the shell, the position is correct. Slide lock only. |
+| SLIDE TO LOCK, at the front edge | Shows the direction that locks the shell. Its two arrows point to the front. Slide lock only. |
+| Four posts at the sides | Stop a shell that is too far forward. Slide lock only. The posts are not tested in print yet. |
 | Holder behind the front | Holds two spare microSD cards. A card icon is on both long walls. |
 | Lettering on the underside | Gives the name of the case. |
 | Four round seats on the underside | Hold 10 mm rubber feet. The feet also hold the case in place when you push the shell back. |
@@ -240,7 +241,7 @@ Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print
    - **Cable bay:** connect all cables first. Put each cable in its place at the rear. Attach the cables to the post with straps. Push the cable exit down over the cables, into the two grooves. Then close the shell.
 6. Lock the shell:
    - **Screws:** lower the shell. Install the side screws.
-   - **Slide lock:** hold the shell above the base, a little to the rear. Pull it forward until it touches the four guide posts. Keep it against the posts and lower it to the base. Then pull it forward until it clicks.
+   - **Slide lock:** lower the shell until its front wall is in front of the two tall front posts. Push the shell back until the inner side of the front wall touches these posts. Lower the shell to the base. Make sure that the full line shows in front of the shell. Then pull the shell forward until it clicks.
 
 To get to a microSD card, remove the shell. The card is at the open front.
 

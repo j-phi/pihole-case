@@ -65,7 +65,7 @@ def underside():             # mark, upright rule, TAU CASE over 2 x (RASPBERRY)
                   text('(RASPBERRY) PI', sub, MED, tr, a+k+gap, y)])
 def name(s): return text(s, 4.2, MED, .2, -width(s, 4.2, MED, .2)/2)
 def lock():                  # read from the front of the case. The arrows point at the reader: that is the way the cover slides
-    s, cap, size, gap = 'SLIDE COVER TO LOCK', 3.0, 4.8, 2.6
+    s, cap, size, gap = 'SLIDE TO LOCK', 3.0, 4.8, 2.6
     down = [[(py, 24-px) for px, py in l] for l in ARROW_TO_LINE]
     w = width(s, cap, MED, .09); x = w/2+gap+size*.3
     return union([icon(down, size, 2.6, -x), text(s, cap, MED, .09, -w/2), icon(down, size, 2.6, x)])

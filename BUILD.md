@@ -60,7 +60,7 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 
 ## Slide lock
 - Hooks on the base go over ledges on the shell. There are 4 on each side with the open rear, 6 with the short bay, and 7 with the full bay. The faces are at 45 degrees, so they print without supports.
-- Put the shell down 3.5 mm (`SLIDE`) to the rear of its final position. The [guide posts](#guide-posts) help you to find this position. Push the shell forward. Each hook has a stop at its front end.
+- Put the shell down 3.5 mm (`SLIDE`) to the rear of its final position. The [landing line and guide posts](#landing-line-and-guide-posts) help you to find this position. Push the shell forward. Each hook has a stop at its front end.
 - Two or more hidden wedge rails on each side pull the walls in. See [Wedge rails](#wedge-rails).
 - One spring tongue on each side clicks over a ridge on the shell. To open the case, push the shell back until the tongues release it. Then lift it.
 - The ridge has a long ramp to close and a steep ramp to open. Thus the case is easier to close than to open.
@@ -71,15 +71,19 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 - The new rails and click passed the latch test in print. Do the [latch test](#latch-test) on your printer first. To change the force, change `CLICK` in `case.py`. This is the distance that each tongue bends. Then print the shell and base again.
 - Do not lift the case by the shell until you test the lock with your print.
 
-### Guide posts
-Without a guide, the shell must land 3.1 to 3.8 mm behind its locked position. If it is too far forward, it stops on top of the hooks.
+### Landing line and guide posts
+The shell must land 3.1 to 3.8 mm behind its locked position. If it is too far forward, it stops on top of the hooks.
 
-The first and last hook on each side are posts, 40 mm high (`GUIDE_H`).
-1. Hold the shell a little to the rear and lower it to the top of the posts. The sloped tops catch a shell that is up to 3 mm too far forward.
-2. Keep the shell forward against the posts and lower it. The ledges slide down the rear faces of the posts.
-3. When the shell touches the base, it is about 3.1 mm behind its locked position. Push it forward until it clicks.
+A line on the base (`LAND`) goes from each front corner to the text SLIDE TO LOCK. It shows where the front of the shell must land.
+1. Lower the shell until its front wall is in front of the two tall front posts. These posts hold the sleds.
+2. Push the shell back until the inner side of the front wall touches these posts.
+3. Lower the shell to the base. The posts stop a shell that is too far back.
+4. Look at the front edge. The full line must show in front of the shell. If the shell covers the line, it is too far forward.
+5. Pull the shell forward until it clicks. The locked shell hides the line.
 
-The front top edge of the other hooks slopes also. It catches a shell that is 0.2 mm too far back. The shell did not change, so a shell that you printed before fits the new base. The posts are not tested in print yet.
+The first and last hook on each side are guide posts, 40 mm high (`GUIDE_H`). They stop a shell that is too far forward. Their sloped tops catch a shell that is up to 3 mm too far forward.
+
+The front top edge of the other hooks slopes also. It catches a shell that is 0.2 mm too far back. The shell did not change, so a shell that you printed before fits the new base. The line and the guide posts are not tested in print yet.
 
 ### Wedge rails
 ![Section through a wedge rail, and the rail from above in the lowered and locked positions](docs/img/wedge-rail.png)
@@ -111,7 +115,8 @@ The strength values are simple beam calculations. They are not tested in print.
 |---|---|
 | Sled funnels | 0.9 mm wider on each side, 3 mm deep |
 | Lips behind the boards | 2.2 mm thick, 0.2 mm gap, 2 mm lead-in at the top, 45 degree start |
-| Names and the lock line on the base | 0.5 mm deep, Gotham Medium, strokes 0.6 mm or more |
+| Landing line | 0.8 mm wide, 0.5 mm deep, 2.3 to 3.1 mm behind the front edge |
+| Names and SLIDE TO LOCK on the base | 0.5 mm deep, Gotham Medium, strokes 0.6 mm or more |
 | Card icon on the microSD holder | 0.4 mm deep |
 | Steps inside the shell | 0.4 mm deep, 3.3 mm capitals |
 | Name on the underside | 0.4 mm deep (two layers) |

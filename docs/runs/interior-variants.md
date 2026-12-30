@@ -33,3 +33,4 @@ Open: the corner lock is not print-tested. Print `print/plates/pi-case-test-corn
 ## Fix (30 Dec 2026): the cable exits started in the air
 Bambu Studio showed "floating cantilever" for the exit in the corner lock test. The thin bars between the channels did not touch the print bed, and the bundle exits had a thin rim in the air.
 Now the inside face (on the bed) is flat, its mouths are smaller, and the line round the bundle arch is on the outside only. `plate_times.py` shows all Bambu Studio warnings.
+The Original exits and the clip of the latch test had the same type of fault, and are correct now. All 291 plates slice without a warning. The corner lock test has one file only: `print/plates/pi-case-test-corner.3mf`.

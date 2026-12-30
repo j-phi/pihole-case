@@ -2,7 +2,7 @@
 The middle is cut out, and the cover is 42 mm high. The locking parts are the same in every style.
 Tests: lowering position, push to the rear, click, four corner hooks, cable exit, cable guides with their tie openings.
 Does not test: the two hooks on the long sides, and the long side walls between the hooks.
-Writes print/test-print/corner-lock-test-{base,cover,exit}.stl and corner-lock-test.3mf (needs Bambu Studio)."""
+Writes print/test-print/corner-lock-test-{base,cover,exit}.stl. Then plate_times.py test-corner makes print/plates/pi-case-test-corner.3mf."""
 import os,sys; os.environ['STYLE']='aqueduct'; sys.dont_write_bytecode=True
 sys.path[:0]=[os.getcwd(),os.path.dirname(os.path.abspath(__file__))]
 import json, base64, numpy as np, interior as L
@@ -45,8 +45,4 @@ for n,m in P.items():
     rep(f'{n} starts in mid-air',air(m)); k=m.bounding_box(); print(n,'%.0f x %.0f x %.0f mm, %.1f cm3'%(k[3]-k[0],k[4]-k[1],k[5]-k[2],m.volume()/1e3)); q=tm(m); rep(f'{n} not closed',not q.is_watertight,0); q.export(f'print/test-print/corner-lock-test-{n}.stl')
 print('problems',bad)
 if bad: sys.exit(1)
-import plate_times as pt
-F='print/test-print/corner-lock-test'; pt.DIR='print/test-print'; pt.name=lambda k: 'corner-lock-test.3mf'
-A=lambda n: os.path.abspath(f'{F}-{n}.stl')
-pt.P={'corner':f"plate('Corner lock test',obj('base',load({A('base')!r}),[(75,95)],**BRIM(5)),obj('cover',load({A('cover')!r}),[(185,95)]),obj('exit',load({A('exit')!r}),[(75,184)]))"}
-_,v=pt.run('corner'); print(f'{v[0]//3600} h {v[0]%3600//60} min, {v[1]} g')
+print('Next: .venv/bin/python plate_times.py test-corner')

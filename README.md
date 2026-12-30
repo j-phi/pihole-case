@@ -178,7 +178,7 @@ The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a di
 
 | Plate | Full cable bay | Short cable bay | Open rear |
 |---|---|---|---|
-| 1. Test print and latch test | 3 h 6 min, 44 g | 3 h 6 min, 44 g | 3 h 6 min, 44 g |
+| 1. Test print and latch test | 3 h 10 min, 44 g | 3 h 10 min, 44 g | 3 h 10 min, 44 g |
 | 2. Sleds and caps for the snap mount (default), and the look-only button | 1 h 42 min, 25 g | 1 h 42 min, 25 g | 1 h 42 min, 25 g |
 | 3. Base with slide lock, and cable exit for the bay | 6 h 13 min, 87 g | 6 h 2 min, 82 g | 5 h 6 min, 64 g |
 | 4. Shell with slide lock | 12 h 35 min, 196 g | 11 h 10 min, 174 g | 8 h 6 min, 119 g |

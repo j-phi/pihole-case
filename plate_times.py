@@ -25,8 +25,10 @@ for h,d in (('tall','A'),('low','A-117mm')):
                 P['base-'+k+q]=f"plate('Base',obj('base',load({f%'base'},90),[(128,128)],**BRIM(5)){e})"
                 P['one-'+k+q]=f"everything('print/style-{d}/',{sf!r},{n!r})"
 # the new interiors: one base for each style, one slide cover for all styles, the original shell for screws
-INT=os.environ.get('INTERIORS','build/interiors'); NEW={'test-corner':None}; NEED={'test-corner':['print/test-print/corner-lock-test.3mf']}
+INT=os.environ.get('INTERIORS','build/interiors'); NEW={}; NEED={}
 def new(k,code,*need): NEW[k]=code; NEED[k]=list(need)
+C=[f'print/test-print/corner-lock-test-{n}.stl' for n in ('base','cover','exit')]      # made by design/mockups/corner_lock_test.py
+new('test-corner',f"plate('Corner lock test',obj('base',load({C[0]!r}),[(75,95)],**BRIM(5)),obj('cover',load({C[1]!r}),[(185,95)]),obj('exit',load({C[2]!r}),[(75,184)]))",*C)
 for h,d in (('tall','A'),('low','A-117mm')):
     D=f'print/style-{d}/'
     for bay in ('','short','full'):
@@ -60,11 +62,9 @@ def sh(k,cmd,d,cwd=None):
 def run(k):
     d=f'{TMP}/{k}'; os.makedirs(d); f=f'{d}/{name(k)}'
     try:
-        if k=='test-corner': shutil.copy(NEED[k][0],f)      # made by design/mockups/corner_lock_test.py
-        else:
-            end=src.index(']\n',src.index('for i,(m,t) in enumerate'))+2
-            code=src[:end]+f'plates=[{P[k]}]\n'+src[z:]; code=re.sub(r'^OUT=.*$',lambda m:f'OUT={f!r}',code,flags=re.M); open(d+'/gen.py','w').write(code)
-            sh(k,[sys.executable,d+'/gen.py','open'],d)
+        end=src.index(']\n',src.index('for i,(m,t) in enumerate'))+2
+        code=src[:end]+f'plates=[{P[k]}]\n'+src[z:]; code=re.sub(r'^OUT=.*$',lambda m:f'OUT={f!r}',code,flags=re.M); open(d+'/gen.py','w').write(code)
+        sh(k,[sys.executable,d+'/gen.py','open'],d)
         log=sh(k,['/Applications/BambuStudio.app/Contents/MacOS/BambuStudio','--datadir',d+'/data','--debug','2','--slice','0','--outputdir',d,'--export-3mf','o.3mf',f],d,d)
         c=zipfile.ZipFile(d+'/o.3mf').read('Metadata/slice_info.config').decode()
         w=re.findall(r'<warning[^>]*>',c)+sorted({'WARNING '+l.split('] ')[-1] for l in log.splitlines() if 'conflict' in l.lower() or 'slicing warnings' in l})      # with floating parts, for example

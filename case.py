@@ -214,7 +214,7 @@ def gate(kind):       # drops over the cables from above; the base plate closes 
     return p
 def poly_cone(y,h,g):   # flared mouths, so that no sharp edge touches a cable
     w=CHAN_W/2; f=lambda x0,x1,e0,e1: M.hull_points(np.array([(x,y+sg*(w+e),z) for x,e in ((x0,e0),(x1,e1)) for sg in (-1,1) for z in (0,h-w)]+[(x,y+(w+e)*math.cos(t),h-w+(w+e)*math.sin(t)) for x,e in ((x0,e0),(x1,e1)) for t in np.linspace(0,math.pi,13)]))
-    return f(g-.01,g+.8,.8,0)+f(XR-.9,XR,0,.8)
+    return f(g-.01,g+.3,.3,0)+f(XR-.9,XR,0,.8)      # small mouth on the print bed side: the bars between the channels are 1.2 mm wide there and touch the bed
 # engraved lettering and icons: outlines made by engrave.py
 ENG={k:CS.non_zero([np.array(p) for p in v]) for k,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'engrave.json'))).items()}
 def on_floor(k,x,y,d=.5): return ENG[k].translate((x,y)).extrude(d+1).translate((0,0,ZF-d))
@@ -416,7 +416,8 @@ def latch_test(sh):       # slice of the slide lock with a hook, a guide post, t
     arrow=lambda z: (poly([(x0+1.5,YIN/2),(x0+7,YIN/2-5.5),(x0+7,YIN/2+5.5)])).extrude(2).translate((0,0,z))      # both arrows point to the front
     b=box(x0,x1,-3,YIN+3,0,ZF)-click_slot()-win(-1,ZF+1)+(slide_base((50,),H-6)^cut)-arrow(ZF-.6)
     m=(sh^box(x0,x1,-20,YIN+20,ZF,H))+box(x0,x1,-3,YIN+3,H,H+3)-win(H-1,H+4)-arrow(H+2.4)
-    return b,m
+    v=U([box(a,b,y,y+3,ZF+.01,H)-m for y in (-3,YIN) for a,b in ((x0,x0+1.2),(x1-2.4,x1))])      # the cuts go through vents: close these vents at both ends, because a part of an arch starts in the air
+    return b,m+U([q for q in v.decompose() if q.bounding_box()[4]-q.bounding_box()[1]>2.9])
 # ---------------- export ----------------
 def tm(m):
     q=m.to_mesh(); return trimesh.Trimesh(q.vert_properties[:,:3],q.tri_verts,process=False)

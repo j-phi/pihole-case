@@ -185,7 +185,7 @@ ASSUMED: switch travel of about 2.3 mm. Measure it before you print the cap.
 ## Latch test
 The latch test is on plate 1 of each Bambu Studio project. This test shows how the slide lock feels before you print the shell and base. The two parts are slices of the case, with the same hooks, wedge rails and tongues. The base has one guide post on each side, 36 mm high. The clip has 42 mm walls.
 
-If you have the clip from an earlier test with wedge rails, print only the base (`latch-test-base.stl`). The clip did not change.
+If you have the clip from an earlier test with wedge rails, print only the base (`latch-test-base.stl`). The locking parts of the clip did not change.
 
 If you did the fit test before, print only the latch test. Open [`latch-test.3mf`](print/test-print/latch-test.3mf) in Bambu Studio, or print the two `latch-test-*.stl` files. Print time: about 2 h 8 min, 31 g. Use the same PCTG as for the case.
 
@@ -223,7 +223,7 @@ To make all files again after a change in `interior.py`:
 ## Corner lock test
 This test is for the slide lock of the interiors Soft, Aqueduct, Bridge and Brutalist. They use the corner lock. You lower the shell in front of its final position and push it to the rear. The locking parts are the same in all four interiors. The parts of the first [latch test](#latch-test) do not fit this test.
 
-The test is a short case, 96 x 78 x 42 mm. It is made from the front end and the rear end of the Aqueduct interior. Open [`corner-lock-test.3mf`](print/test-print/corner-lock-test.3mf) in Bambu Studio, or print the three `corner-lock-test-*.stl` files without supports. Print time: about 4 h 39 min, 70 g. Use the same PCTG as for the case.
+The test is a short case, 96 x 78 x 42 mm. It is made from the front end and the rear end of the Aqueduct interior. Open [`pi-case-test-corner.3mf`](print/plates/pi-case-test-corner.3mf) in Bambu Studio, or print the three `corner-lock-test-*.stl` files without supports. Print time: about 4 h 39 min, 70 g. Use the same PCTG as for the case.
 
 1. Put the base on a table. The end with the cable guides is the rear.
 2. Lower the cable exit into the two grooves at the rear.

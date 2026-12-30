@@ -252,7 +252,6 @@ def marks(d=.5):      # names on the front of the front supports and on the back
     return m
 SEATS=U([cylZ(x,y,-1,.4,10.4) for x in (-5,XR-9) for y in (6,66)])      # for 10 mm stick-on feet
 def chassis(st): c=rim(cards_soft(towers_soft(_ch(st)-soft())),0,ZF)-channel(); c=c+(E0 if BY else lanes())+LIP[0]; return (c-tower_lines(c))+sb+(tower_feet()^box(-10.7,P1 if BY else 85.6,2.9,69.1,0,20))-SEATS-DRILL-marks()      # last, because the corner posts start at the bottom of the floor
-_cone=case.poly_cone; case.poly_cone=lambda y,h,g: _cone(y,h,g)-box(g-1,g+.81,0,72,-1,40)+_cone(y,h,g).trim_by_plane((1,0,0),g+.5).trim_by_plane((-1,0,0),-g-.81).translate((-.5,0,0)).trim_by_plane((1,0,0),g-.01)      # smaller mouth on the print bed side: the bars are 1.2 mm wide there
 _gate=case.gate; GATE={}
 def one_exit():      # one opening for all cables in one bundle. Each style has its own arch, with a line round it on the outside
     w,h=17,22.2; a=np.linspace(0,np.pi,49)

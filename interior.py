@@ -252,8 +252,9 @@ def marks(d=.5):      # names on the front of the front supports and on the back
     return m
 SEATS=U([cylZ(x,y,-1,.4,10.4) for x in (-5,XR-9) for y in (6,66)])      # for 10 mm stick-on feet
 def chassis(st): c=rim(cards_soft(towers_soft(_ch(st)-soft())),0,ZF)-channel(); c=c+(E0 if BY else lanes())+LIP[0]; return (c-tower_lines(c))+sb+(tower_feet()^box(-10.7,P1 if BY else 85.6,2.9,69.1,0,20))-SEATS-DRILL-marks()      # last, because the corner posts start at the bottom of the floor
+_cone=case.poly_cone; case.poly_cone=lambda y,h,g: _cone(y,h,g)-box(g-1,g+.81,0,72,-1,40)+_cone(y,h,g).trim_by_plane((1,0,0),g+.5).trim_by_plane((-1,0,0),-g-.81).translate((-.5,0,0)).trim_by_plane((1,0,0),g-.01)      # smaller mouth on the print bed side: the bars are 1.2 mm wide there
 _gate=case.gate; GATE={}
-def one_exit():      # one opening for all cables in one bundle. Each style has its own arch, with a line round it on both faces
+def one_exit():      # one opening for all cables in one bundle. Each style has its own arch, with a line round it on the outside
     w,h=17,22.2; a=np.linspace(0,np.pi,49)
     o={'soft':[(9*math.cos(t)+(8 if t<np.pi/2 else -8),h-9+9*math.sin(t)) for t in a],'aqueduct':[(w*math.cos(t),h-w+w*math.sin(t)) for t in a],
        'bridge':[(20*np.sign(math.cos(t))*abs(math.cos(t))**.8,5+(h-5)*math.sin(t)**.8) for t in a],'brutalist':[(w,h-8),(w-8,h),(8-w,h),(-w,h-8)]}[STYLE]; W=max(q[0] for q in o); o=np.array([(-W,-3),(W,-3)]+[(float(x),float(z)) for x,z in o])+[36,0]
@@ -261,9 +262,11 @@ def one_exit():      # one opening for all cables in one bundle. Each style has 
     along=lambda q,x0,x1: onX(cs(q) if isinstance(q,list) else CS([q]),x0,x1)
     p=box(G+2.2,X1,36-26.7,36+26.7,3.1,25.3)+box(G,G+2.3,36-30.8,36+30.8,3.1,27.5); p-=along(off(0),G-1,XR+1)
     for k in range(4): e=.8*(1-k/4); t=.2; p-=along(off(e),G-1,G+t*(k+1))+along(off(e),X1-t*(k+1),XR+1)      # wide mouths, so that no sharp edge touches a cable
-    ln=(CS([off(2.0)])-CS([off(1.3)]))^CS([rect(0,72,-2,40)]); return p-onX(ln,G-1,G+.5)-onX(ln,X1-.5,XR+1)
+    ln=(CS([off(2.0)])-CS([off(1.3)]))^CS([rect(0,72,-2,40)]); return p-onX(ln,X1-.5,XR+1)      # no line on the inside: that face is on the print bed, and the thin rim would start in the air
 def gate(k):
-    if k not in GATE: GATE[k]=soften(one_exit() if k=='bundle' else _gate(k),.45)
+    if k not in GATE:      # the inside face is on the print bed: it stays flat, so that the bars between the channels touch the bed
+        g=one_exit() if k=='bundle' else _gate(k); e=g.rotate((0,-90,0)).slice(G+.01).extrude(2).rotate((0,90,0)).translate((G-1.99,0,0))
+        GATE[k]=soften(g+e,.45).trim_by_plane((1,0,0),G)
     return GATE[k]
 case.gate=gate
 case.chassis=chassis

@@ -53,12 +53,12 @@
 "cover-tall-full": 170.6,
 "cover-tall-open": 99.4,
 "cover-tall-short": 152.2,
-"exit-aqueduct-bundle": 7.1,
+"exit-aqueduct-bundle": 7.2,
 "exit-bridge-bundle": 5.8,
 "exit-brutalist-bundle": 6.5,
-"exit-hard-all": 5.4,
+"exit-hard-all": 5.5,
 "exit-hard-server": 10.2,
-"exit-round-all": 5.5,
-"exit-round-server": 10.2,
-"exit-soft-bundle": 6.2
+"exit-round-all": 5.6,
+"exit-round-server": 10.3,
+"exit-soft-bundle": 6.3
 }

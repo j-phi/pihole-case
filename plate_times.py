@@ -67,7 +67,7 @@ def run(k):
             sh(k,[sys.executable,d+'/gen.py','open'],d)
         log=sh(k,['/Applications/BambuStudio.app/Contents/MacOS/BambuStudio','--datadir',d+'/data','--debug','2','--slice','0','--outputdir',d,'--export-3mf','o.3mf',f],d,d)
         c=zipfile.ZipFile(d+'/o.3mf').read('Metadata/slice_info.config').decode()
-        w=re.findall(r'<warning[^>]*>',c)+[l for l in log.splitlines() if 'conflict' in l.lower()]
+        w=re.findall(r'<warning[^>]*>',c)+sorted({'WARNING '+l.split('] ')[-1] for l in log.splitlines() if 'conflict' in l.lower() or 'slicing warnings' in l})      # with floating parts, for example
         v=[int(re.search(r'key="prediction" value="(\d+)"',c)[1]),round(float(re.search(r'key="weight" value="([\d.]+)"',c)[1]),1)]
         if not (k in NEW and k.startswith('one-')): pack(f,f'{DIR}/{name(k)}')      # all-parts plates of the new interiors: time and weight only, to keep the repo small
     finally: shutil.rmtree(d,ignore_errors=True)

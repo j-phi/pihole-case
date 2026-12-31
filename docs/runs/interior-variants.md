@@ -41,3 +41,12 @@ The exit has two shoulders, longer dividers and the word TOP. The bases with a c
 A wrong position stops 9.8, 15 or 25 mm too high in the new interiors, and 8.5 mm or more in Original. Open: test in print, with a person who has no instructions.
 
 All 225 changed plates are sliced again without a warning. The bases with a cable bay print about 3 to 5 min longer.
+
+## Change (31 Dec 2026): Aqueduct corner posts are buttresses
+The user asked for corner posts that match the sled supports. They replace the plain posts in Aqueduct only.
+- The inner edge has the curve of the front sled support. At the rear it is turned round. All four posts are 42.8 mm high, level with the bar between the second and the third row of windows.
+- Each post has one window. The rear window is beside the pocket for the hook. The rear foot stays clear of the tie channel.
+- The outer faces, the lead-in at the top and the hook pockets did not change. The shells did not change. The shell has its final play from 30 mm above the base (before: 24 mm).
+- The corner lock test has a cover of 46 mm, because the posts are higher than the first cover (42 mm).
+- Page: in Explode, the sleds go up 60 mm before they move sideways, and the cable exit leaves its grooves before it moves to the rear. The Shell buttons work in Explode, and Explode always starts with On.
+Open: the new posts are not tested in print.

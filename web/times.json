@@ -252,12 +252,12 @@
 208.2
 ],
 "base-tall-screws-aqueduct": [
-17108,
-56.1
+17393,
+58.0
 ],
 "one-tall-screws-aqueduct": [
-46814,
-206.1
+47261,
+208.0
 ],
 "base-tall-screws-bridge": [
 17098,
@@ -284,12 +284,12 @@
 206.8
 ],
 "base-tall-slide-aqueduct": [
-19007,
-64.1
+19520,
+66.8
 ],
 "one-tall-slide-aqueduct": [
-47859,
-204.6
+48506,
+207.3
 ],
 "base-tall-slide-bridge": [
 19007,
@@ -336,28 +336,28 @@
 280.5
 ],
 "base-tall-screws-short-server-aqueduct": [
-21532,
-79.4
+21836,
+81.3
 ],
 "one-tall-screws-short-server-aqueduct": [
-61071,
-280.5
+61517,
+282.4
 ],
 "base-tall-screws-short-all-aqueduct": [
-21285,
-78.1
+21589,
+80.0
 ],
 "one-tall-screws-short-all-aqueduct": [
-60823,
-279.2
+61277,
+281.1
 ],
 "base-tall-screws-short-bundle-aqueduct": [
-21134,
-77.8
+21440,
+79.6
 ],
 "one-tall-screws-short-bundle-aqueduct": [
-60686,
-278.9
+61139,
+280.7
 ],
 "base-tall-screws-short-server-bridge": [
 21549,
@@ -432,28 +432,28 @@
 279.3
 ],
 "base-tall-slide-short-server-aqueduct": [
-21579,
-78.5
+22242,
+81.9
 ],
 "one-tall-slide-short-server-aqueduct": [
-62225,
-278.9
+63105,
+282.3
 ],
 "base-tall-slide-short-all-aqueduct": [
-21331,
-77.2
+21994,
+80.5
 ],
 "one-tall-slide-short-all-aqueduct": [
-61983,
-277.6
+62862,
+281.0
 ],
 "base-tall-slide-short-bundle-aqueduct": [
-21180,
-76.9
+21844,
+80.2
 ],
 "one-tall-slide-short-bundle-aqueduct": [
-61833,
-277.3
+62711,
+280.6
 ],
 "base-tall-slide-short-server-bridge": [
 21597,
@@ -532,28 +532,28 @@
 307.2
 ],
 "base-tall-screws-full-server-aqueduct": [
-22377,
-85.1
+22693,
+87.0
 ],
 "one-tall-screws-full-server-aqueduct": [
-66865,
-307.2
+67324,
+309.1
 ],
 "base-tall-screws-full-all-aqueduct": [
-22133,
-83.8
+22450,
+85.7
 ],
 "one-tall-screws-full-all-aqueduct": [
-66627,
-305.9
+67086,
+307.8
 ],
 "base-tall-screws-full-bundle-aqueduct": [
-21984,
-83.5
+22301,
+85.3
 ],
 "one-tall-screws-full-bundle-aqueduct": [
-66475,
-305.6
+66933,
+307.5
 ],
 "base-tall-screws-full-server-bridge": [
 22390,
@@ -628,28 +628,28 @@
 306.4
 ],
 "base-tall-slide-full-server-aqueduct": [
-22395,
-84.4
+23060,
+87.8
 ],
 "one-tall-slide-full-server-aqueduct": [
-67906,
-306.0
+68799,
+309.3
 ],
 "base-tall-slide-full-all-aqueduct": [
-22147,
-83.1
+22811,
+86.5
 ],
 "one-tall-slide-full-all-aqueduct": [
-67645,
-304.7
+68550,
+308.0
 ],
 "base-tall-slide-full-bundle-aqueduct": [
-21996,
-82.8
+22660,
+86.1
 ],
 "one-tall-slide-full-bundle-aqueduct": [
-67514,
-304.4
+68405,
+307.7
 ],
 "base-tall-slide-full-server-bridge": [
 22396,
@@ -712,12 +712,12 @@
 199.6
 ],
 "base-low-screws-aqueduct": [
-16253,
-53.4
+16524,
+55.1
 ],
 "one-low-screws-aqueduct": [
-44603,
-197.5
+45053,
+199.2
 ],
 "base-low-screws-bridge": [
 16241,
@@ -744,12 +744,12 @@
 198.4
 ],
 "base-low-slide-aqueduct": [
-18056,
-60.9
+18544,
+63.4
 ],
 "one-low-slide-aqueduct": [
-45701,
-196.2
+46342,
+198.7
 ],
 "base-low-slide-bridge": [
 18064,
@@ -796,28 +796,28 @@
 269.1
 ],
 "base-low-screws-short-server-aqueduct": [
-20683,
-76.7
+20979,
+78.4
 ],
 "one-low-screws-short-server-aqueduct": [
-58348,
-269.1
+58799,
+270.8
 ],
 "base-low-screws-short-all-aqueduct": [
-20436,
-75.4
+20730,
+77.1
 ],
 "one-low-screws-short-all-aqueduct": [
-58096,
-267.8
+58538,
+269.5
 ],
 "base-low-screws-short-bundle-aqueduct": [
-20287,
-75.0
+20579,
+76.7
 ],
 "one-low-screws-short-bundle-aqueduct": [
-57950,
-267.5
+58405,
+269.2
 ],
 "base-low-screws-short-server-bridge": [
 20701,
@@ -892,28 +892,28 @@
 267.9
 ],
 "base-low-slide-short-server-aqueduct": [
-20737,
-75.8
+21384,
+78.9
 ],
 "one-low-slide-short-server-aqueduct": [
-59208,
-267.5
+60113,
+270.7
 ],
 "base-low-slide-short-all-aqueduct": [
-20490,
-74.5
+21129,
+77.6
 ],
 "one-low-slide-short-all-aqueduct": [
-58958,
-266.2
+59856,
+269.4
 ],
 "base-low-slide-short-bundle-aqueduct": [
-20333,
-74.1
+20985,
+77.3
 ],
 "one-low-slide-short-bundle-aqueduct": [
-58821,
-265.9
+59722,
+269.1
 ],
 "base-low-slide-short-server-bridge": [
 20743,
@@ -992,28 +992,28 @@
 294.9
 ],
 "base-low-screws-full-server-aqueduct": [
-21527,
-82.4
+21817,
+84.1
 ],
 "one-low-screws-full-server-aqueduct": [
-63858,
-294.9
+64313,
+296.6
 ],
 "base-low-screws-full-all-aqueduct": [
-21283,
-81.1
+21573,
+82.8
 ],
 "one-low-screws-full-all-aqueduct": [
-63589,
-293.6
+64060,
+295.3
 ],
 "base-low-screws-full-bundle-aqueduct": [
-21133,
-80.7
+21425,
+82.4
 ],
 "one-low-screws-full-bundle-aqueduct": [
-63446,
-293.3
+63923,
+295.0
 ],
 "base-low-screws-full-server-bridge": [
 21548,
@@ -1088,28 +1088,28 @@
 294.1
 ],
 "base-low-slide-full-server-aqueduct": [
-21539,
-81.7
+22184,
+84.9
 ],
 "one-low-slide-full-server-aqueduct": [
-64902,
-293.6
+65780,
+296.9
 ],
 "base-low-slide-full-all-aqueduct": [
-21292,
-80.4
+21935,
+83.6
 ],
 "one-low-slide-full-all-aqueduct": [
-64656,
-292.4
+65535,
+295.6
 ],
 "base-low-slide-full-bundle-aqueduct": [
-21140,
-80.0
+21785,
+83.2
 ],
 "one-low-slide-full-bundle-aqueduct": [
-64503,
-292.0
+65385,
+295.2
 ],
 "base-low-slide-full-server-bridge": [
 21553,
@@ -1160,7 +1160,7 @@
 295.8
 ],
 "test-corner": [
-16916,
-71.7
+18853,
+78.4
 ]
 }

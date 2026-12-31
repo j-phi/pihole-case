@@ -4,7 +4,7 @@ STYLE=soft HEIGHT=tall REAR=full LOCK=slide .venv/bin/python interior.py      (H
 
 STYLE changes only the look. The lock, the guides, the slots and the sled grooves are the same in all of them:
 soft       pill shapes, round tops, curved feet
-aqueduct   the soft shapes with rows of equal arches, in line with the vents
+aqueduct   the soft shapes with rows of equal arches, in line with the vents. The corner posts are buttresses with the curve and the window of the sled supports
 bridge     swept supports with vertical hangers, humped lane dividers
 brutalist  flat faces, cut corners, sloped feet, shadow lines at the heights of the windows
 LOCK=screws uses the original screw cover: no hooks, but guide posts at the front, a lip and screw bosses."""
@@ -15,7 +15,7 @@ import ties as T
 from manifold3d import JoinType
 OUT=os.environ.get('OUT','/tmp/lk'); STYLE=os.environ.get('STYLE','soft'); HARD=STYLE=='brutalist'; E0=M()
 HEIGHT,REAR,LK=[os.environ.get(k,d) for k,d in (('HEIGHT','tall'),('REAR','full'),('LOCK','slide'))]; assert HEIGHT in('tall','low') and REAR in('open','short','full') and LK in LOCKS
-SL=LK=='slide'; S=SLIDE if SL else 0; BY='' if REAR=='open' else REAR; HK_='A' if HEIGHT=='tall' else 'A-117mm'; NAME=f'{STYLE}-{HEIGHT}-{LK}-{REAR}'
+SL=LK=='slide'; S=SLIDE if SL else 0; BY='' if REAR=='open' else REAR; HK_='A' if HEIGHT=='tall' else 'A-117mm'; BUT=STYLE=='aqueduct'; NAME=f'{STYLE}-{HEIGHT}-{LK}-{REAR}'      # BUT: the corner posts are buttresses
 COLUMN=bool(os.environ.get('COLUMN'))      # the old strap column. Not needed: the guides hold the cable ties
 SRC={}
 def redo(f,*ps):      # a changed copy of a function in case.py
@@ -78,8 +78,19 @@ def plan_post():      # the cut corners of the brutalist version are larger at t
 PL,PR,PY=9.9,2.275,2.625      # the round end lies in the round corner of the cover, with an even gap
 P1=RI-S-.3; P0=P1-PL; F0=-8.4      # rear posts; front posts, level with the front of the sled towers
 HK=[(-1,6),(3.1,6),(3.1,6.25),(.35,9),(-1,9)]; LG=[(-.5,3.3),(2.7,3.3),(2.7,6.3),(0,9),(-.5,9)]
+BH,BS,BW,BX=LINES[1],3.5,1.2,2.2      # buttress: height (the bar between the second and the third row of windows), radius of the shoulder, x of the front window (the vent column of the window in the sled support), half of its width
+def buttress(x):      # the outer end and the wall side are those of the plain post, so the cover comes down on the same faces. The inner edge is the curve of the front sled support, turned round at the rear
+    rear=x>20; sg=-1 if rear else 1; X=P1 if rear else F0; hole=lambda c: onY(poly([(c+u,WZ[0]+v) for u,v in arch(4.4,WH)]),-1,9)
+    wx=P0-.3-BX if rear and SL else BW; toe_=lambda z: toe(0,z)-F0; more=max(0,max(abs(wx-X)+u+(2.8 if rear else BORDER)-toe_(WZ[0]+v) for u,v in arch(4.4,WH)))      # the rear window is beside the pocket for the hook, so the rear buttress is a little longer above the foot. At the floor it is not: the end of the tie channel stays open
+    def plan(z):
+        u=math.asin(min(1,max(0,(z-BH+11)/11))); r=.8+(PR-.8)*math.cos(u); o=3.65*(1-math.cos(u)); v=min(1,max(0,(z-BH+BS)/BS)); w=min(1,max(0,(z-3)/9)); e=toe_(z)+more*w*w*(3-2*w)-BS*(1-math.sqrt(1-v*v))
+        return at(pill(e-o,r,24),X+sg*(o+e)/2,PY)
+    p=loft([(z,plan(z)) for z in [*np.linspace(0,BH-11,24)]+[BH-11+11*math.sin(t) for t in np.linspace(.08,np.pi/2,24)]]); f=foot(lambda z: plan(z+ZF))
+    if rear and SL: k=box(x-60,x,-1,3.1,-1,99); p-=k; f-=k      # the hook and the wall pad of the cover come down here
+    return soften(p-hole(wx),.45),f
 def post(x,H):
     c=x+PL/2;
+    if BUT: p=buttress(x)[0]; return p-box(x-.1,x+3.25,-1,3.0,2.99,6.3)-yz(HK,x-.1,x+3.25) if SL else p
     p=loft([(0,at(plan_post(),c,PY))]+[(z,at(q,c,PY)) for z,q in dome(PL,PR,H-11,H,2.6,.8)])
     if HARD: p=p^loft([(z,at(plan_post(),c,PY)) for z in (0,H)])
     if HARD: p-=U([ring([at(plan_post(),c,PY)],z) for z in shadow(12,H-11.5)])
@@ -203,10 +214,11 @@ def stand2(X,Y,W,H,r):      # the same three windows, with the shape of the cabl
 def spool(): o=lambda L,R: at(pill(L,R),27.5,40); return loft([(1,o(17,3.6)),(14.3,o(17,3.6)),(15,o(15.8,3.0))])+foot(o(17,3.6),.35)      # two spare cards, 8 mm of each stays free to hold
 def cards(): return U([onY(poly([(22.3,8.05),(32.7,8.05),(33.0,8.4),(33.0,22.7),(32.7,23.05),(23.3,23.05),(23.3,17.2),(22.0,15.8),(22.0,8.4)][::1]),y-.4,y+.4) for y in (38.6,41.4)])      # microSD, 15 x 11 x 0.8 mm
 # ---------------- put together
+def post_foot(x): return buttress(x)[1] if BUT else foot(at(plan_post(),x+PL/2,PY))
 def side_feet():      # not where the cover, the cable exit or the spring moves. The cover stays below y 2.7
-    f=foot(at(plan_post(),F0+PL/2,PY))+(foot(JAMB) if BY else E0)
+    f=post_foot(F0)+(foot(JAMB) if BY else E0)
     if SL: f+=(foot(at(pill(PL,PR),MX+PL/2,PY),.6) if BY else E0)+foot(ROOT,.6)
-    if SL and BY: f+=foot(at(plan_post(),P0+PL/2,PY))
+    if SL and BY: f+=post_foot(P0)
     f=f^box(-10.7,P1,3.0,20,0,20)
     if BY: f-=box(G-.1,P1+5,5,20,2.99,60)
     return f-box(C-6,SR+.1,-1,9,0,20) if SL else f
@@ -224,7 +236,7 @@ if SL:
     lock=both(post(F0,30)+click_b()+U([rib(*q) for q in RIBS])+side_feet())
     if BY: lock+=both(side_hook()+post(P0,40)); HOOKS=[F0,MX,P0]
     else:
-        far=side_hook(P0); near=post(P0,40)+(foot(at(plan_post(),P0+PL/2,PY))^box(P0-5,P1,3.0,20,0,20)); lock+=near+mir(far)+rear_wall(); HOOKS=[F0,P0]
+        far=side_hook(P0); near=post(P0,40)+(post_foot(P0)^box(P0-(40 if BUT else 5),P1,3.0,20,0,20)); lock+=near+mir(far)+rear_wall(); HOOKS=[F0,P0]
     ss=both(U([ledge(x) for x in HOOKS])+click_s()+U([pad(a,b+S) for a,b in RIBS])); sc=both(U([groove(a-1,b+S+1) for a,b in RIBS]))
 else: lock=both(post(F0,30)+U([boss(x) for x in shell_screws()])+side_feet()); ss=sc=E0; HOOKS=[]
 DRILL=U([both(cylY(x,SZ,-1,9,SCREW_PILOT)) for x in shell_screws()]) if not SL else E0

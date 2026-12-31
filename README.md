@@ -59,7 +59,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - The button next to the gear icon hides the panel. The menu button at the top left shows it again.
 - **View** moves the camera. **Markings** shows the empty base, and **Underside** shows the lettering below it. The model tints the text so that you can read it.
 - **Explode** shows a slider directly below the buttons. Drag it from 0% to 100% to move the parts by hand.
-- **Shell** has three buttons. **On** shows the shell, **Clear** makes it see-through, and **Off** removes it. The model unlocks the shell first, and then lifts it.
+- **Shell** has three buttons. **On** shows the shell, **Clear** makes it see-through, and **Off** removes it. The model unlocks the shell first, and then lifts it. In **Explode**, the buttons change only how the shell looks. **Explode** always starts with the shell **On**.
 - **Theme** changes all colors. Point to a theme to see it on the model. Click it to keep it.
 - The controls below **Theme** change the material and color of one part.
 - **Quality** and **Setting** change the detail and the room.
@@ -185,12 +185,12 @@ The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a di
 | 3. Base with slide lock, and cable exit for the bay | 6 h 16 min, 87 g | 6 h 5 min, 83 g | 5 h 6 min, 64 g |
 | 4. Shell with slide lock | 12 h 35 min, 196 g | 11 h 10 min, 174 g | 8 h 6 min, 119 g |
 
-The Aqueduct interior, from **Print bed** in the viewer (the other new interiors are within 14 min and 5 g of these values for the full cable bay):
+The Aqueduct interior, from **Print bed** in the viewer (the other new interiors are within 19 min and 5 g of these values for the full cable bay):
 
 | Plate | Full cable bay | Short cable bay | Open rear |
 |---|---|---|---|
-| 1. Corner lock test (`pi-case-test-corner.3mf`) | 4 h 42 min, 72 g | 4 h 42 min, 72 g | 4 h 42 min, 72 g |
-| 3. Base with slide lock, and cable exit for the bay | 6 h 9 min, 83 g | 6 h 0 min, 79 g | 5 h 17 min, 64 g |
+| 1. Corner lock test (`pi-case-test-corner.3mf`) | 5 h 14 min, 78 g | 5 h 14 min, 78 g | 5 h 14 min, 78 g |
+| 3. Base with slide lock, and cable exit for the bay | 6 h 20 min, 87 g | 6 h 7 min, 81 g | 5 h 25 min, 67 g |
 | 4. Shell with push-back slide lock | 12 h 17 min, 197 g | 10 h 54 min, 175 g | 7 h 34 min, 116 g |
 
 Print the plates in this order, one filament at a time:

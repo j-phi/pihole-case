@@ -1,5 +1,5 @@
 """Test print for the corner lock: a short case, made from the real front end and the real rear end of the aqueduct style.
-The middle is cut out, and the cover is 42 mm high. The locking parts are the same in every style.
+The middle is cut out, and the cover is 46 mm high, 3 mm more than the corner posts. The locking parts are the same in every style.
 Tests: lowering position, push to the rear, click, four corner hooks, cable exit, cable guides with their tie openings.
 Does not test: the two hooks on the long sides, and the long side walls between the hooks.
 Writes print/test-print/corner-lock-test-{base,cover,exit}.stl. Then plate_times.py test-corner makes print/plates/pi-case-test-corner.3mf."""
@@ -8,7 +8,7 @@ sys.path[:0]=[os.getcwd(),os.path.dirname(os.path.abspath(__file__))]
 import json, base64, numpy as np, interior as L
 from manifold3d import Mesh
 from case import *
-XA,H=43,42; D=13*6.6; XB=XA+D; bad=0      # D = 13 vent columns, so that the vents fit together
+XA,H=43,46; D=13*6.6; XB=XA+D; bad=0      # D = 13 vent columns, so that the vents fit together
 def rep(l,v,lim=.03):
     global bad
     if v>lim: bad+=1; print('   FAIL',l,round(float(v),2))

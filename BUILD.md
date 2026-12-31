@@ -209,6 +209,7 @@ There are 48 bases: four styles, two heights, three rears (open, short bay, full
 - **Slide lock:** the corner lock. It needs its own shell. There are six shells: two heights and three rears. All four styles use the same shells.
 - **Screws:** the base has guide posts at the front, a lip and screw bosses. It uses the same shells as Original.
 - **Open rear with the slide lock:** the parts of the rear wall between the ports are on the base. On the shell, they would hit the rear support when you lower the shell.
+- **Corner posts of Aqueduct:** they have the curve and the window of the front sled supports. All four are 42.8 mm high. The faces that guide the shell are the same as in the other styles, so the shells also are the same.
 - **Names:** PRIMARY and SECONDARY are on the front of the front supports and on the back of the rear supports. Depth: 0.5 mm.
 - **Cable bay:** seven guides in one row. Each guide has an opening for a 2.5 mm cable tie. A channel in the floor lets the tie go below the cables. The open rear has one guide and one channel for each board.
 - **One bundle:** the exit has one arch, 34 to 40 mm wide and 19 mm high. Each style has a different arch.
@@ -226,7 +227,7 @@ To make all files again after a change in `interior.py`:
 ## Corner lock test
 This test is for the slide lock of the interiors Soft, Aqueduct, Bridge and Brutalist. They use the corner lock. You lower the shell in front of its final position and push it to the rear. The locking parts are the same in all four interiors. The parts of the first [latch test](#latch-test) do not fit this test.
 
-The test is a short case, 96 x 78 x 42 mm. It is made from the front end and the rear end of the Aqueduct interior. Open [`pi-case-test-corner.3mf`](print/plates/pi-case-test-corner.3mf) in Bambu Studio, or print the three `corner-lock-test-*.stl` files without supports. Print time: about 4 h 42 min, 72 g. Use the same PCTG as for the case.
+The test is a short case, 96 x 78 x 46 mm. It is made from the front end and the rear end of the Aqueduct interior. Open [`pi-case-test-corner.3mf`](print/plates/pi-case-test-corner.3mf) in Bambu Studio, or print the three `corner-lock-test-*.stl` files without supports. Print time: about 5 h 14 min, 78 g. Use the same PCTG as for the case.
 
 1. Put the base on a table. The end with the cable guides is the rear.
 2. Lower the cable exit into the two grooves at the rear, with TOP up. The dividers must go into the recesses in the floor. For a user test, give the parts to a person without these instructions.
@@ -239,7 +240,7 @@ The test is a short case, 96 x 78 x 42 mm. It is made from the front end and the
 9. Put a 2.5 mm cable tie through a guide, along the channel in the floor and up through a different guide. The tip must come up without a tool.
 10. Put a stick-on foot, 10 mm wide and about 1 mm high, into each front seat. It must lie flat.
 
-Result: the lock passed in print on 31 December 2026. After that test, the cable exit and its grooves changed, so that the exit fits one way only. The new exit is not tested in print. The cover and the lock did not change: a cover that you printed before fits the new test base.
+Result: the lock passed in print on 31 December 2026. After that test, the cable exit and its grooves changed, so that the exit fits one way only. The new exit is not tested in print. The corner posts also changed. They are now higher than the space in the first test cover (42 mm), so print the new cover too. The locking parts did not change. The full-size shells did not change.
 
 This test does not include the two hooks on the long sides. It also does not show if the long side walls stay straight between the hooks.
 

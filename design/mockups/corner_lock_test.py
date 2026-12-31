@@ -2,7 +2,7 @@
 The middle is cut out, and the cover is 46 mm high, 3 mm more than the corner posts. The locking parts are the same in every style.
 Tests: lowering position, push to the rear, click, four corner hooks, cable exit, cable guides with their tie openings.
 Does not test: the two hooks on the long sides, and the long side walls between the hooks.
-Writes print/test-print/corner-lock-test-{base,cover,exit}.stl. Then plate_times.py test-corner makes print/plates/pi-case-test-corner.3mf."""
+Writes print/test-print/corner-lock-test-{base,cover,exit}.stl. The viewer makes the print file: plate 1 of the new interiors."""
 import os,sys; os.environ['STYLE']='aqueduct'; sys.dont_write_bytecode=True
 sys.path[:0]=[os.getcwd(),os.path.dirname(os.path.abspath(__file__))]
 import json, base64, numpy as np, interior as L

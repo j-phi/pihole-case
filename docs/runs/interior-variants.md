@@ -28,12 +28,12 @@ Goal: Soft, Aqueduct, Bridge and Brutalist work with every setting. The page loa
 
 ## State (27 Dec 2026)
 All phases are complete. All 48 models, 112 cable checks and 291 plates are good.
-The corner lock passed its print test on 31 December 2026 (`print/plates/pi-case-test-corner.3mf`). Open: the two hooks on the long sides, the snap mount, the front button, the cable bay and the full case are not print-tested.
+The corner lock passed its print test on 31 December 2026 (plate 1 in the viewer). Open: the two hooks on the long sides, the snap mount, the front button, the cable bay and the full case are not print-tested.
 
 ## Fix (30 Dec 2026): the cable exits started in the air
 Bambu Studio showed "floating cantilever" for the exit in the corner lock test. The thin bars between the channels did not touch the print bed, and the bundle exits had a thin rim in the air.
 Now the inside face (on the bed) is flat, its mouths are smaller, and the line round the bundle arch is on the outside only. `plate_times.py` shows all Bambu Studio warnings.
-The Original exits and the clip of the latch test had the same type of fault, and are correct now. All 291 plates slice without a warning. The corner lock test has one file only: `print/plates/pi-case-test-corner.3mf`.
+The Original exits and the clip of the latch test had the same type of fault, and are correct now. All 291 plates slice without a warning. The corner lock test is plate 1 in the viewer.
 
 ## Change (31 Dec 2026): the cable exit fits one way only
 A test user put the exit in upside down and backwards. Design: `docs/superpowers/specs/2026-12-31-cable-exit-one-way-fit-design.md`.
@@ -50,3 +50,11 @@ The user asked for corner posts that match the sled supports. They replace the p
 - The corner lock test has a cover of 46 mm, because the posts are higher than the first cover (42 mm).
 - Page: in Explode, the sleds go up 60 mm before they move sideways, and the cable exit leaves its grooves before it moves to the rear. The Shell buttons work in Explode, and Explode always starts with On.
 Open: the new posts are not tested in print.
+
+## Print files made by the page (31 Dec 2026)
+- User: build it, and remove the files in `print/plates` when every option matches.
+- [x] `web/plates.js`, `web/make-plates.mjs`, part choices and downloads in Print plates
+- [x] Compared with all 179 old files: same settings and parts, positions within 0.006 mm, volumes within 0.02 %
+- [x] Browser files are byte-identical to the files of `make-plates.mjs`
+- [x] All 291 plates sliced again from the new files: no warnings
+- [x] Independent review: 9 findings in the screen and the docs, all corrected. `print/plates` removed

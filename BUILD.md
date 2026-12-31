@@ -14,7 +14,8 @@ Style A has two heights. The sleds, caps and button are the same for both. The s
 ## Files
 - `docs/index.html`: interactive model of style A, with a height switch. The Interior menu in the settings changes the interior. The page has the default design inside and loads the other shapes from `docs/shapes/`. `models/style-A.glb`: file for 3D Builds.
 - `print/test-print/`: print this first. `print/style-*/` and `print/shared/`: STLs, already in print orientation.
-- `interior.py`: parametric source of the interiors Soft, Aqueduct, Bridge and Brutalist. It uses `case.py`. `check_interiors.py`: checks of all 48 bases and all cable exits. `export_interiors.py`: writes the shapes for the page and for the plates. `plate_times.py`: makes and slices the plates. See [Interiors](#interiors).
+- `interior.py`: parametric source of the interiors Soft, Aqueduct, Bridge and Brutalist. It uses `case.py`. `check_interiors.py`: checks of all 48 bases and all cable exits. `export_interiors.py`: writes the shapes for the page. See [Interiors](#interiors).
+- `web/plates.js`: makes the print files from the shapes in the page. `web/make-plates.mjs`: does the same without a browser, and checks all plates. `plate_times.py`: slices the plates for the print times. See [Print files](#print-files).
 - `case.py`: parametric source of the Original interior and all other parts. `check.py`: interference checks. `check_variants.py`: checks of each shell lock, rear, height and board mount. `check_cables.py`: cable routes and bend radii. `thermal.py`: temperature estimate. `thermal_cap.py`: snap cap temperatures. `thermal_map.py`: temperatures for the **Heat** view. `air_flow.py`: air paths for the **Heat** view.
 
 ## Dimensions (mm)
@@ -221,13 +222,22 @@ To make all files again after a change in `interior.py`:
 ```
 
 ```bash
-.venv/bin/python plate_times.py new && .venv/bin/python web/pack.py
+.venv/bin/python web/pack.py && node web/make-plates.mjs check && node web/make-plates.mjs hosted
 ```
+
+The downloads and the two Aqueduct files in `print/` are now correct. The print times are not: do the steps in [Print files](#print-files).
+
+## Print files
+The page makes each print file when the user downloads it. The repo has no file for each plate. The shapes come from `web/geom.json`, `web/styles.json` and `docs/shapes/`. The Bambu Studio settings come from the projects of `make_project.py`: `web/pack.py` copies them to `web/print.json`.
+
+- **Check:** `node web/make-plates.mjs check` makes all 291 plates. It checks that each shape is closed, has the correct volume, is on the plate and does not touch another part.
+- **Print times:** `plate_times.py` slices the same files that the page makes, and writes `web/times.json`. After a change of the shape, slice the plates that changed. For example, `plate_times.py aqueduct` slices all plates with the Aqueduct base. Then run `web/pack.py` again.
+- **Open in Bambu:** Bambu Studio can only open a file that is on a server. The page shows this button only for the designs that have a file in `print/`. After a change of Aqueduct, run `node web/make-plates.mjs hosted` to make its two files again.
 
 ## Corner lock test
 This test is for the slide lock of the interiors Soft, Aqueduct, Bridge and Brutalist. They use the corner lock. You lower the shell in front of its final position and push it to the rear. The locking parts are the same in all four interiors. The parts of the first [latch test](#latch-test) do not fit this test.
 
-The test is a short case, 96 x 78 x 46 mm. It is made from the front end and the rear end of the Aqueduct interior. Open [`pi-case-test-corner.3mf`](print/plates/pi-case-test-corner.3mf) in Bambu Studio, or print the three `corner-lock-test-*.stl` files without supports. Print time: about 5 h 14 min, 78 g. Use the same PCTG as for the case.
+The test is a short case, 96 x 78 x 46 mm. It is made from the front end and the rear end of the Aqueduct interior. Download plate 1 from **Print bed** in the viewer, or print the three `corner-lock-test-*.stl` files without supports. Print time: about 5 h 14 min, 78 g. Use the same PCTG as for the case.
 
 1. Put the base on a table. The end with the cable guides is the rear.
 2. Lower the cable exit into the two grooves at the rear, with TOP up. The dividers must go into the recesses in the floor. For a user test, give the parts to a person without these instructions.

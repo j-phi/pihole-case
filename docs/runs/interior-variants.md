@@ -28,7 +28,7 @@ Goal: Soft, Aqueduct, Bridge and Brutalist work with every setting. The page loa
 
 ## State (27 Dec 2026)
 All phases are complete. All 48 models, 112 cable checks and 291 plates are good.
-Open: the corner lock is not print-tested. Print `print/plates/pi-case-test-corner.3mf` first.
+The corner lock passed its print test on 31 December 2026 (`print/plates/pi-case-test-corner.3mf`). Open: the two hooks on the long sides, the snap mount, the front button, the cable bay and the full case are not print-tested.
 
 ## Fix (30 Dec 2026): the cable exits started in the air
 Bambu Studio showed "floating cantilever" for the exit in the corner lock test. The thin bars between the channels did not touch the print bed, and the bundle exits had a thin rim in the air.

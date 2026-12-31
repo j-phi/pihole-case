@@ -6,7 +6,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 
 ![The closed case on a desk next to a monitor](docs/img/hero.jpg)
 
-> **Status: the slide lock is tested in print and works well.** The full case is not printed yet. It passes its fit, cable and clearance checks in software. Print the test part first.
+> **Status: both slide locks are tested in print and work well.** The full case is not printed yet. It passes its fit, cable and clearance checks in software. Print the test part first.
 
 ## Features
 - Two Pi 4 boards stand on edge. Each board is on its own sled, so you can remove one while the other runs.
@@ -65,7 +65,7 @@ A fanless, 3D-printable case for two Raspberry Pi 4 Model B boards. All ports st
 - **Quality** and **Setting** change the detail and the room.
 
 **Case settings (the gear icon)**
-- **Interior** changes the style of the base: **Aqueduct** (default), **Soft**, **Bridge**, **Brutalist** or **Original**. Each interior works with every other setting. The slide lock of the first four is not tested in print yet: print plate 1 first.
+- **Interior** changes the style of the base: **Aqueduct** (default), **Soft**, **Bridge**, **Brutalist** or **Original**. Each interior works with every other setting. The slide lock of the first four passed its print test. The test did not include the two hooks on the long sides.
 - **Height** changes between 125 mm and 117 mm.
 - **Shell lock** changes between the slide lock and screws.
 - **Rear** changes between the cable bay (default) and the open rear.

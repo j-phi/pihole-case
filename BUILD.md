@@ -236,6 +236,8 @@ The test is a short case, 96 x 78 x 42 mm. It is made from the front end and the
 9. Put a 2.5 mm cable tie through a guide, along the channel in the floor and up through a different guide. The tip must come up without a tool.
 10. Put a stick-on foot, 10 mm wide and about 1 mm high, into each front seat. It must lie flat.
 
+Result: the test passed in print on 31 December 2026.
+
 This test does not include the two hooks on the long sides. It also does not show if the long side walls stay straight between the hooks.
 
 ## Assembly

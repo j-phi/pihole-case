@@ -26,6 +26,9 @@ cover=c+(o-o.offset(-9,L.JoinType.Miter)).extrude(2.4).translate((0,0,H-.01))   
 rep('foot seat not empty',(tray^join(L.SEATS^box(-20,200,-5,90,0,.38))).volume()); rep('corner posts',4-len([p for p in (tray^box(-20,90,-5,90,25,26)).decompose() if p.volume()>10]),0); rep('base pieces',len(tray.decompose())-1,0); rep('cover pieces',len(cover.decompose())-1,0)
 CK=both(box(L.C-7,L.C+7,-1,5.5,2,20)); fx=tray+gate; rest=fx-CK; S=SLIDE
 rep('exit in base',(gate^tray).volume()); rep('exit goes in',max((gate.translate((0,0,z))^tray).volume() for z in range(0,45,3)))
+k=gate.bounding_box()
+for n,a in (('turned',(0,0,180)),('upside down',(180,0,0)),('both',(0,180,0))):      # the exit fits one way only
+    w=gate.translate((-k[0]-1.15,-36,0)).rotate(a).translate((k[0]+1.15,36,0)); w=w.translate((0,0,k[2]-w.bounding_box()[2])); z=next((float(z) for z in np.arange(45,0,-.25) if (w.translate((0,0,float(z)))^tray).volume()>.05),0); print(f'exit {n}: {z:.1f} mm too high'); rep(f'exit goes in {n}',8-z,0)
 for z in (0,.5,1,2,4,6,8,10,14,20,28,36,44): rep(f'drop at {z} up',(cover.translate((-S,0,z+.01))^rest).volume())
 for s in np.arange(-S,.01,.25): rep(f'slide {s}',(cover.translate((float(s),0,.01))^rest).volume())
 rep('click clear at drop',(cover.translate((-S,0,.01))^tray^CK).volume())

@@ -22,7 +22,7 @@ def redo(f,*ps):      # a changed copy of a function in case.py
     s=SRC.get(f) or inspect.getsource(getattr(case,f))
     for a,b in ps: assert a in s,(f,a); s=s.replace(a,b)
     SRC[f]=s; exec(s,case.__dict__)
-redo('gate',('XR-6.7','XR-10.0'))      # the cable exit moves 3.3 mm to the front, so the rear wall can drop in front of its final position
+case.SHO=17.5; redo('gate',('XR-6.7','XR-10.0'),('return top_mark(p,g)','return p'))      # the cable exit moves 3.3 mm to the front, so the rear wall can drop in front of its final position
 if HARD:      # openings of the cable exit with cut corners, not smaller than the round ones
     redo('gate',('+cylX(y,h-CHAN_W/2,g-1,XR+1,CHAN_W)','+yz([(y-CHAN_W/2,h-CHAN_W/2-.01),(y+CHAN_W/2,h-CHAN_W/2-.01),(y+CHAN_W/2,h-1.82),(y+1.29,h),(y-1.29,h),(y-CHAN_W/2,h-1.82)],g-1,XR+1)'))
 if HARD: redo('poly_cone',('[(x,y+(w+e)*math.cos(t),h-w+(w+e)*math.sin(t)) for x,e in ((x0,e0),(x1,e1)) for t in np.linspace(0,math.pi,13)]','[(x,y+q*(u+k*e),v+j*e) for x,e in ((x0,e0),(x1,e1)) for q in (-1,1) for u,k,v,j in ((w,1,h-1.82,.41),(1.29,.41,h,1))]'))
@@ -38,7 +38,7 @@ def corbel(yp,q,zb):      # the lip grows out of the tower in one arc, never fla
 case.corbel=corbel
 redo('chassis',('r-=yz([(yp-1,zb-9.1),(q,zb-9.1),(q,zb-7),(yp-1,zb-1)],82,88)+onY(poly([(85.8,zb-9.1),(88,zb-9.1),(88,zb-4),(85.8,zb-6.2)]),yp-1,q)','r-=corbel(yp,q,zb)'))
 redo('chassis',("fx=-8.4 if sl else -9","fx=-8.4"),("lip^=box(X1-2.5,X1+1,4,YIN-4,-1,20)","lip=M()"),("b+=lip","b+=lip_soft(lip)"),("b+=both(box(x-5,x+5,.25,10,0,SZ+5))","pass"),("b-=both(cylY(x,SZ,-1,9,SCREW_PILOT))","pass"),
-     ("elif sl: b+=box(85.5,XR,YP[0]+2.9,YP[1]-19.3,0,ZB+56.7)","elif sl: pass"),("if REFINE: b-=click_slot()","b-=click_slot()"))
+     ("elif sl: b+=box(85.5,XR,YP[0]+2.9,YP[1]-19.3,0,ZB+56.7)","elif sl: pass"),("if REFINE: b-=click_slot()","b-=click_slot()"),("if BAY: b-=recesses()","pass"))
 # open rear with the slide lock: the rear wall behind the towers is on the base (rear_wall). The recess for the front posts goes away, because the cover now moves away from them
 redo('shell',("YP[1]+2.6,-1,ZB+57)\n    else","YIN,-1,REAR_Z+.3+DZ)\n    else"),("s-=onY(poly([(X0+.1,2)","_=onY(poly([(X0+.1,2)"))
 redo('close_marks',("'close' if","'push' if"),("else 'close2'","else 'push2'"))
@@ -84,8 +84,8 @@ def post(x,H):
     if HARD: p=p^loft([(z,at(plan_post(),c,PY)) for z in (0,H)])
     if HARD: p-=U([ring([at(plan_post(),c,PY)],z) for z in shadow(12,H-11.5)])
     return p-box(x-.1,x+3.25,-1,3.0,2.99,6.3)-yz(HK,x-.1,x+3.25) if SL else p
-JAMB=rounded([(P0+2.5,2.6),(P1,2.6),(P1,7.2),(G-1.7,7.2),(P0+2.5,4.6)],1.0)      # holds the cable exit, ends level with its top
-jamb=soften(loft([(0,JAMB),(26.7,JAMB),(27.5,one(cs(JAMB).offset(-.6,JoinType.Miter)))])-box(G-.1,G+2.4,5,8,2.99,60),.4)-(box(P0-.1,P0+3.25,-1,3.0,2.99,6.3)+yz(HK,P0-.1,P0+3.25) if SL else E0)      # same space for the hook as in the post
+JAMB=rounded([(P0+2.5,2.6),(P1,2.6),(P1,7.2),(G-1.7,7.2),(P0+2.5,4.6)],1.0)      # holds the cable exit, ends level with its top. The wall behind the groove is lower: the shoulder of the exit rests on it
+jamb=soften(loft([(0,JAMB),(26.7,JAMB),(27.5,one(cs(JAMB).offset(-.6,JoinType.Miter)))])-box(G-.1,G+2.4,5,8,2.99,60)-box(G+2.3,G+4.1,4.95,8,case.SHO-.1,60),.4)-(box(P0-.1,P0+3.25,-1,3.0,2.99,6.3)+yz(HK,P0-.1,P0+3.25) if SL else E0)      # same space for the hook as in the post
 def ledge(x): return yz(LG,x+.1,x+3.2)
 # ---------------- click: the proven spring, turned round, two vent columns to the front so that it is clear of the sled fins
 C=RIB_X-13.2; TT,CH=1.63,11.6; turn=lambda m: m.translate((-RIB_X,0,0)).mirror((1,0,0)).translate((C,0,0))      # lower and thicker than now: same force
@@ -251,21 +251,21 @@ def marks(d=.5):      # names on the front of the front supports and on the back
     if BY: m+=on_floor('stack' if REAR=='full' else 'stack_s',109 if REAR=='full' else 95.8,36)
     return m
 SEATS=U([cylZ(x,y,-1,.4,10.4) for x in (-5,XR-9) for y in (6,66)])      # for 10 mm stick-on feet
-def chassis(st): c=rim(cards_soft(towers_soft(_ch(st)-soft())),0,ZF)-channel(); c=c+(E0 if BY else lanes())+LIP[0]; return (c-tower_lines(c))+sb+(tower_feet()^box(-10.7,P1 if BY else 85.6,2.9,69.1,0,20))-SEATS-DRILL-marks()      # last, because the corner posts start at the bottom of the floor
-_gate=case.gate; GATE={}
+def chassis(st): c=rim(cards_soft(towers_soft(_ch(st)-soft())),0,ZF)-channel(); c=c+(E0 if BY else lanes())+LIP[0]; return (c-tower_lines(c))+sb+(tower_feet()^box(-10.7,P1 if BY else 85.6,2.9,69.1,0,20))-SEATS-DRILL-marks()-(case.recesses() if BY else E0)      # last, because the corner posts start at the bottom of the floor
+_gate=case.gate; GATE={}; FEET=case.feet() if BY else None; case.feet=lambda: FEET      # the outline before the edges are round
 def one_exit():      # one opening for all cables in one bundle. Each style has its own arch, with a line round it on the outside
     w,h=17,22.2; a=np.linspace(0,np.pi,49)
     o={'soft':[(9*math.cos(t)+(8 if t<np.pi/2 else -8),h-9+9*math.sin(t)) for t in a],'aqueduct':[(w*math.cos(t),h-w+w*math.sin(t)) for t in a],
        'bridge':[(20*np.sign(math.cos(t))*abs(math.cos(t))**.8,5+(h-5)*math.sin(t)**.8) for t in a],'brutalist':[(w,h-8),(w-8,h),(8-w,h),(-w,h-8)]}[STYLE]; W=max(q[0] for q in o); o=np.array([(-W,-3),(W,-3)]+[(float(x),float(z)) for x,z in o])+[36,0]
     c=cs(o); J=JoinType.Miter if HARD else JoinType.Round; off=lambda e: one(c.offset(e,J,2.0,96)) if e else one(c); X0,X1=G-.01,XR-.1
     along=lambda q,x0,x1: onX(cs(q) if isinstance(q,list) else CS([q]),x0,x1)
-    p=box(G+2.2,X1,36-26.7,36+26.7,3.1,25.3)+box(G,G+2.3,36-30.8,36+30.8,3.1,27.5); p-=along(off(0),G-1,XR+1)
+    p=box(G+2.2,X1,36-26.7,36+26.7,3.1,25.3)+box(G,G+2.3,36-30.8,36+30.8,3.1,27.5)+case.shoulders(G)+(FEET-cs(rect(0,300,12,60))).extrude(1.0).translate((0,0,ZF-case.FOOT+.1)); p-=along(off(0),G-1,XR+1)
     for k in range(4): e=.8*(1-k/4); t=.2; p-=along(off(e),G-1,G+t*(k+1))+along(off(e),X1-t*(k+1),XR+1)      # wide mouths, so that no sharp edge touches a cable
     ln=(CS([off(2.0)])-CS([off(1.3)]))^CS([rect(0,72,-2,40)]); return p-onX(ln,X1-.5,XR+1)      # no line on the inside: that face is on the print bed, and the thin rim would start in the air
 def gate(k):
     if k not in GATE:      # the inside face is on the print bed: it stays flat, so that the bars between the channels touch the bed
         g=one_exit() if k=='bundle' else _gate(k); e=g.rotate((0,-90,0)).slice(G+.01).extrude(2).rotate((0,90,0)).translate((G-1.99,0,0))
-        GATE[k]=soften(g+e,.45).trim_by_plane((1,0,0),G)
+        GATE[k]=case.top_mark(soften(g+e,.45).trim_by_plane((1,0,0),G),G,1)
     return GATE[k]
 case.gate=gate
 case.chassis=chassis
@@ -291,6 +291,13 @@ if __name__=='__main__':
     fx['cards']=cards(); rep('cards x base',(cards()^b).volume()); rep('cards x other parts',max((cards()^m).volume() for n,m in fx.items() if n not in('cards','base'))); rep('cards x plugs',max((cards()^v).volume() for y in YP for v in plugs(y).values()))
     J=json.load(open('web/routes.json')); rep('cards x cables',max((cards()^U([M.sphere(c['r'],10).translate(tuple(p)) for p in c['path'] if 0<p[0]<60])).volume() for c in J[KEY] if c['where']=='bottom')) if BY else 0
     if BY: rep('cable exit x base, lowered',max((d['gate'].translate((0,0,float(z)))^b).volume() for z in range(0,45,3)))
+    if BY:
+        rb=b^box(G-14,XR+3,-5,80,-1,60)
+        for ex in GATES+('bundle',):      # the exit fits one way only. Only the rear end of the base can touch it
+            g=case.gate(ex); k=g.bounding_box(); rep(f'exit {ex} pieces',len(g.decompose())-1); rep(f'exit {ex} x base',(g^rb).volume()); rep(f'exit {ex} x cover',max((sh.translate((-S*i,0,z))^g).volume() for i,z in ((0,0),(1,0),(1,3),(1,10),(1,25)))); rep(f'exit {ex} does not go in',max((g.translate((0,0,float(z)))^rb).volume() for z in range(1,45,3))); o={}
+            for n,a in (('turned',(0,0,180)),('upside down',(180,0,0)),('both',(0,180,0))):
+                w=g.translate((-G-1.15,-36,0)).rotate(a).translate((G+1.15,36,0)); w=w.translate((0,0,k[2]-w.bounding_box()[2])); o[n]=next((round(float(z),1) for z in np.arange(45,0,-.25) if (w.translate((0,0,float(z)))^rb).volume()>.05),0); rep(f'exit {ex} goes in {n}',8-o[n],0)
+            print(f'exit {ex}: a wrong position is too high by',o)
     mv=U([sh,d['switch'],d['accent-button-cap']]); allf=U(list(fx.values()))-(CK if SL else E0)
     rep('cover x fixed parts, closed',(mv.translate((0,0,.01))^allf).volume())
     for z in (0,.5,1,2,4,6,8,10,12,16,20,25,30,40,55,70,85,100,115): rep(f'drop at {z} up',(mv.translate((-S,0,z+.01))^allf).volume())

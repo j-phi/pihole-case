@@ -131,6 +131,9 @@ Set `REFINE=False` in `case.py` to make the first version of the base.
 - The short bay has space for the bottom cables and slim Ethernet cables. ASSUMED: cable diameter 3.6 mm or less, and a plug that ends 24 mm behind the port. The Ethernet bends have a radius of 14 mm.
 - The short bay has no space for USB plugs.
 - The cable exit is a plate in two grooved posts on the base. It goes down over the cables, and the base closes the channels.
+- The exit fits one way only. It has a shoulder at each end of the outside face. The wall behind each groove is lower there (`SHO`), and the shoulder rests on it. A wrong position is 8.5 mm or more too high. The checks measure this for each exit in each base.
+- The dividers go into recesses in the floor, 0.8 mm deep (`FOOT`), with a gap of 0.25 mm. The recesses show the position. They do not stop a wrong position.
+- An exit from this version does not fit a base from before 31 December 2026. The older exits fit the new bases, but without the shoulders and the longer dividers.
 - Channel centres across the case: 14, 22, 30 mm for Pi 1 and 42, 50, 58 mm for Pi 2. Channel width: 6.2 mm. The Server exit is 1 cable high. The Everything exit is 3 cables high.
 - Maximum cable diameter: about 6 mm for one cable in a channel. ASSUMED for three in a channel: Ethernet 5.4 mm, USB 3 4.6 mm, others 4 mm.
 - A post behind the ports has two slots of 13 x 4 mm for hook-and-loop straps. Low teeth on the base keep the bottom cables in their lanes.
@@ -223,10 +226,10 @@ To make all files again after a change in `interior.py`:
 ## Corner lock test
 This test is for the slide lock of the interiors Soft, Aqueduct, Bridge and Brutalist. They use the corner lock. You lower the shell in front of its final position and push it to the rear. The locking parts are the same in all four interiors. The parts of the first [latch test](#latch-test) do not fit this test.
 
-The test is a short case, 96 x 78 x 42 mm. It is made from the front end and the rear end of the Aqueduct interior. Open [`pi-case-test-corner.3mf`](print/plates/pi-case-test-corner.3mf) in Bambu Studio, or print the three `corner-lock-test-*.stl` files without supports. Print time: about 4 h 39 min, 70 g. Use the same PCTG as for the case.
+The test is a short case, 96 x 78 x 42 mm. It is made from the front end and the rear end of the Aqueduct interior. Open [`pi-case-test-corner.3mf`](print/plates/pi-case-test-corner.3mf) in Bambu Studio, or print the three `corner-lock-test-*.stl` files without supports. Print time: about 4 h 42 min, 72 g. Use the same PCTG as for the case.
 
 1. Put the base on a table. The end with the cable guides is the rear.
-2. Lower the cable exit into the two grooves at the rear.
+2. Lower the cable exit into the two grooves at the rear, with TOP up. The dividers must go into the recesses in the floor. For a user test, give the parts to a person without these instructions.
 3. Hold the cover with its opening at the rear. Lower it about 3.5 mm in front of its final position. It must go down between the four posts without force.
 4. Push the cover to the rear until it clicks.
 5. Look at the outer faces. The walls must be flush with the base.
@@ -236,7 +239,7 @@ The test is a short case, 96 x 78 x 42 mm. It is made from the front end and the
 9. Put a 2.5 mm cable tie through a guide, along the channel in the floor and up through a different guide. The tip must come up without a tool.
 10. Put a stick-on foot, 10 mm wide and about 1 mm high, into each front seat. It must lie flat.
 
-Result: the test passed in print on 31 December 2026.
+Result: the lock passed in print on 31 December 2026. After that test, the cable exit and its grooves changed, so that the exit fits one way only. The new exit is not tested in print. The cover and the lock did not change: a cover that you printed before fits the new test base.
 
 This test does not include the two hooks on the long sides. It also does not show if the long side walls stay straight between the hooks.
 

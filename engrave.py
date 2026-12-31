@@ -100,7 +100,7 @@ def row(parts, cap=3.3, tr=.09, size=5.6, gap=3.4):     # words and arrows in on
 
 A, B = 'LOWER ONTO BASE', 'AND PULL FORWARD TO LOCK'
 def art():
-    d = dict(underside=underside(), primary=name('PRIMARY'), secondary=name('SECONDARY'), lock=lock(), card=card(), stack=stack(27), stack_s=stack(14))
+    d = dict(underside=underside(), primary=name('PRIMARY'), secondary=name('SECONDARY'), top=name('TOP'), lock=lock(), card=card(), stack=stack(27), stack_s=stack(14))
     # the steps to close the shell. "close" points to -X on the far wall, "close_r" is for the near wall (read from inside)
     for sfx, end in (('', 'left'), ('_r', 'right')):
         d['close'+sfx] = row(['down', A, 'down', B, end])                              # full cable bay

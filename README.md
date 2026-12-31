@@ -125,6 +125,8 @@ The [latch test](BUILD.md#latch-test) of this version was good in print. Your pr
 |---|---|
 | PRIMARY and SECONDARY | Show the position of each Pi. |
 | Funnels at the top of the grooves | Guide the sleds into the base. |
+| Recesses in the floor of the cable bay | Show where the cable exit goes, and that its dividers point down. |
+| Shoulders and TOP on the cable exit | Let the exit go in one way only. An exit that is turned or upside down stops about 10 mm too high or more. |
 | Lips behind the boards, below the USB and Ethernet ports | Hold the board when you pull out a rear plug. |
 | Line at the front edge | Shows where the front of the shell must land. When the full line shows in front of the shell, the position is correct. Slide lock only. |
 | SLIDE TO LOCK, at the front edge | Shows the direction that locks the shell. Its two arrows point to the front. Slide lock only. |
@@ -180,15 +182,15 @@ The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a di
 |---|---|---|---|
 | 1. Test print and latch test | 3 h 10 min, 44 g | 3 h 10 min, 44 g | 3 h 10 min, 44 g |
 | 2. Sleds and caps for the snap mount (default), and the look-only button | 1 h 42 min, 25 g | 1 h 42 min, 25 g | 1 h 42 min, 25 g |
-| 3. Base with slide lock, and cable exit for the bay | 6 h 13 min, 87 g | 6 h 2 min, 82 g | 5 h 6 min, 64 g |
+| 3. Base with slide lock, and cable exit for the bay | 6 h 16 min, 87 g | 6 h 5 min, 83 g | 5 h 6 min, 64 g |
 | 4. Shell with slide lock | 12 h 35 min, 196 g | 11 h 10 min, 174 g | 8 h 6 min, 119 g |
 
-The Aqueduct interior, from **Print bed** in the viewer (the other new interiors are within 13 min and 5 g of these values for the full cable bay):
+The Aqueduct interior, from **Print bed** in the viewer (the other new interiors are within 14 min and 5 g of these values for the full cable bay):
 
 | Plate | Full cable bay | Short cable bay | Open rear |
 |---|---|---|---|
-| 1. Corner lock test (`pi-case-test-corner.3mf`) | 4 h 39 min, 71 g | 4 h 39 min, 71 g | 4 h 39 min, 71 g |
-| 3. Base with slide lock, and cable exit for the bay | 6 h 6 min, 82 g | 5 h 56 min, 78 g | 5 h 17 min, 64 g |
+| 1. Corner lock test (`pi-case-test-corner.3mf`) | 4 h 42 min, 72 g | 4 h 42 min, 72 g | 4 h 42 min, 72 g |
+| 3. Base with slide lock, and cable exit for the bay | 6 h 9 min, 83 g | 6 h 0 min, 79 g | 5 h 17 min, 64 g |
 | 4. Shell with push-back slide lock | 12 h 17 min, 197 g | 10 h 54 min, 175 g | 7 h 34 min, 116 g |
 
 Print the plates in this order, one filament at a time:
@@ -205,7 +207,7 @@ On plate 2, the printer completes the sleds before it starts the caps and the bu
 
 | | Full cable bay | Short cable bay | Open rear |
 |---|---|---|---|
-| All parts, Original | 19 h 9 min, 308 g | 17 h 37 min, 282 g | 13 h 42 min, 208 g |
+| All parts, Original | 19 h 13 min, 308 g | 17 h 40 min, 283 g | 13 h 42 min, 208 g |
 
 - Use this plate for one filament only. All parts grow at the same time, so the print head does not touch a finished part.
 - If one part comes loose, it can spoil the full print. Print plate 1 first, and use plates 2 to 4 for your first case.
@@ -252,7 +254,7 @@ Start with a 0.4 mm nozzle, 0.2 mm layers, 4 walls and 25 % gyroid infill. Print
 4. For the look-only button, push it into the front hole. For the working button, install the switch and [connect the four leads](BUILD.md#front-button-in-two-phases).
 5. Close the case:
    - **Open rear:** close the shell first. Then connect the USB and Ethernet cables.
-   - **Cable bay:** connect all cables first. Put each cable in its place at the rear. Original: attach the cables to the post with straps. Other interiors: put a 2.5 mm cable tie through the openings in the guides, below the cables. Push the cable exit down over the cables, into the two grooves. Then close the shell.
+   - **Cable bay:** connect all cables first. Put each cable in its place at the rear. Original: attach the cables to the post with straps. Other interiors: put a 2.5 mm cable tie through the openings in the guides, below the cables. Hold the cable exit with TOP up and its shoulders to the outside. Push it down over the cables, into the two grooves, until the dividers are in the recesses in the floor. If it stands about 10 mm too high, it is the wrong way round. Then close the shell.
 6. Lock the shell:
    - **Screws:** lower the shell. Install the side screws.
    - **Slide lock, all interiors except Original:** hold the shell about 3.5 mm in front of its final position. Lower it to the base. Then push it back until it clicks.

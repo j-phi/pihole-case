@@ -34,3 +34,10 @@ The corner lock passed its print test on 31 December 2026 (`print/plates/pi-case
 Bambu Studio showed "floating cantilever" for the exit in the corner lock test. The thin bars between the channels did not touch the print bed, and the bundle exits had a thin rim in the air.
 Now the inside face (on the bed) is flat, its mouths are smaller, and the line round the bundle arch is on the outside only. `plate_times.py` shows all Bambu Studio warnings.
 The Original exits and the clip of the latch test had the same type of fault, and are correct now. All 291 plates slice without a warning. The corner lock test has one file only: `print/plates/pi-case-test-corner.3mf`.
+
+## Change (31 Dec 2026): the cable exit fits one way only
+A test user put the exit in upside down and backwards. Design: `docs/superpowers/specs/2026-12-31-cable-exit-one-way-fit-design.md`.
+The exit has two shoulders, longer dividers and the word TOP. The bases with a cable bay have lower walls behind the grooves and recesses in the floor. This is in all five interiors and in the corner lock test. The covers did not change.
+A wrong position stops 9.8, 15 or 25 mm too high in the new interiors, and 8.5 mm or more in Original. Open: test in print, with a person who has no instructions.
+
+All 225 changed plates are sliced again without a warning. The bases with a cable bay print about 3 to 5 min longer.

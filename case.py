@@ -202,16 +202,22 @@ def bay_base():       # guides, strap fin, and the two grooved posts that hold t
     for y in GUIDES: p.append(box(tx,tx+3,y-.7,y+.7,0,8.6))
     for q in (0,1):
         y0=36-33.4 if q==0 else 36+29.4
-        t=box(g-2.2,g+4.1,y0,y0+4,0,20); t-=box(g-.1,g+2.4,36-31,36+31,2.99,30); p.append(t)
+        t=box(g-2.2,g+4.1,y0,y0+4,0,20); t-=box(g-.1,g+2.4,36-31,36+31,2.99,30)+box(g+2.3,g+5,36-31.05,36+31.05,SHO-.1,30); p.append(t)      # the wall behind the groove is lower: the shoulder of the gate rests on it
     return U(p)
 GUIDES=(10,16.2,28.5,41.4,47.7,60)      # between the bottom cables
 def gate(kind):       # drops over the cables from above; the base plate closes the channels
     g=XR-6.7; h={'server':9.6,'all':22.2}[kind]
-    p=box(g+2.2,XR-.1,36-26.7,36+26.7,3.1,25.3)+box(g,g+2.3,36-30.8,36+30.8,3.1,27.5)
+    p=box(g+2.2,XR-.1,36-26.7,36+26.7,3.1,25.3)+box(g,g+2.3,36-30.8,36+30.8,3.1,27.5)+shoulders(g)+box(g,XR-.1,36-26.7,36+26.7,ZF-FOOT+.1,3.2)
     for y in CHAN:
         p-=box(g-1,XR+1,y-CHAN_W/2,y+CHAN_W/2,0,h-CHAN_W/2)+cylX(y,h-CHAN_W/2,g-1,XR+1,CHAN_W)
         p-=poly_cone(y,h,g)
-    return p
+    return top_mark(p,g)
+# the gate fits one way only. Turned or upside down, its shoulders stop on the posts. The dividers go into shallow recesses in the floor, so that the base shows the position
+SHO, FOOT = 11.0, .8      # underside of the shoulders, depth of the recesses
+def shoulders(g): return both(box(g+.5,g+3.7,5.2,10,SHO,27.5))      # on the outside face, clear of the print bed
+def feet(): g=gate('all'); return g.slice(ZF-.3)      # outline of all dividers
+def recesses(): return feet().offset(.25,manifold3d.JoinType.Round).extrude(FOOT+2).translate((0,0,ZF-FOOT))
+def top_mark(p,g,k=.7): return p-ENG['top'].scale((k,k)).rotate(90).translate(((g+2.3+XR-.1)/2,36)).extrude(3).translate((0,0,25.3-.5)).trim_by_plane((1,0,0),g+2.3)      # reads from the rear. The closed cover hides it
 def poly_cone(y,h,g):   # flared mouths, so that no sharp edge touches a cable
     w=CHAN_W/2; f=lambda x0,x1,e0,e1: M.hull_points(np.array([(x,y+sg*(w+e),z) for x,e in ((x0,e0),(x1,e1)) for sg in (-1,1) for z in (0,h-w)]+[(x,y+(w+e)*math.cos(t),h-w+(w+e)*math.sin(t)) for x,e in ((x0,e0),(x1,e1)) for t in np.linspace(0,math.pi,13)]))
     return f(g-.01,g+.3,.3,0)+f(XR-.9,XR,0,.8)      # small mouth on the print bed side: the bars between the channels are 1.2 mm wide there and touch the bed
@@ -269,6 +275,7 @@ def chassis(style):
             r-=onY(poly([(85.19,zt-2),(86.3,zt+.1),(85.19,zt+.1)]),yp-1,yp+1.69)                                                        # lead-in for the board
             b+=r
     if ref: cut,card=details(sl); b=b-cut+card     # last, so that nothing fills the seats
+    if BAY: b-=recesses()
     return b
 def shell(style,vents):
     s=style['outer']-cavity(style).extrude(ZRI-ZF+.01).translate((0,0,ZF-.01))

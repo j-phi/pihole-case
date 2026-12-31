@@ -19,6 +19,10 @@ set_variant(lock,dp); set_raise(h); d={n:m for n,m,_ in ps}
 if gk: d['gate']=gate(gk)
 B=[board(y) for y in YP]; hard=[('pcb','metal','dark','chips','sinks','reserve','tails')]
 for n in ('shell','base')+(('gate',) if gk else ()): rep('loose pieces '+n,len(d[n].decompose())-1)
+if gk:      # the exit goes in from above, and it fits one way only
+    g=d['gate']; G=case.XR-6.7; k=g.bounding_box(); rep('exit does not go in',max((g.translate((0,0,float(z)))^d['base']).volume() for z in range(0,45,3)))
+    for n,a in (('turned',(0,0,180)),('upside down',(180,0,0)),('both',(0,180,0))):
+        w=g.translate((-G-1.15,-36,0)).rotate(a).translate((G+1.15,36,0)); w=w.translate((0,0,k[2]-w.bounding_box()[2])); z=next((float(z) for z in np.arange(45,0,-.25) if (w.translate((0,0,float(z)))^d['base']).volume()>.05),0); rep(f'exit goes in {n}',8-z)
 for a,b in itertools.combinations(d,2):
     if 'screw' not in a+b and not (a.startswith('rivet') and b.startswith('rivet')): rep(f'{a} x {b}',((d[a]^d[b])-CK if {a,b}=={'shell','base'} and lock=='slide' else d[a]^d[b]).volume())
 for i in (0,1):

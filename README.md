@@ -174,6 +174,8 @@ With the cable bay, you must remove the shell to connect or disconnect a cable. 
 
 Each project has the parts and settings for the 125 mm case with the look-only button. The shell and base use the slide lock, so the case needs no screws with the snap caps.
 
+**Aqueduct, the default design:** [`pi-case-aqueduct-125mm-all-plates.3mf`](print/pi-case-aqueduct-125mm-all-plates.3mf) has the full case in one file: fit test, sleds with caps and look-only button, base with the Everything exit, and shell. Print the four plates in order. Delete the plates that you do not need.
+
 For other options, use **Print bed** in the viewer. It gives one print-ready 3MF file for each plate, for all heights, locks, bays, mounts and buttons. The plate with all parts is for the snap mount only. The files are in [`print/plates`](print/plates). The projects above have the Original interior. For the other interiors, use the plates.
 
 The settings are for 3D-Fuel PCTG Pro on the textured PEI plate. If you use a different PCTG, select its filament preset.
